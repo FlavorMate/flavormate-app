@@ -10,6 +10,7 @@ import 'package:flavormate/data/repositories/features/books/p_rest_books_id_reci
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/mixins/f_order_mixin.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
+import 'package:flavormate/presentation/common/slivers/f_lazy_sliver_grid.dart';
 import 'package:flavormate/presentation/common/slivers/f_lazy_sliver_list.dart';
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
@@ -133,7 +134,7 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
               controller: _scrollController,
               slivers: [
                 FConstrainedBoxSliver(
-                  maxWidth: FBreakpoint.smValue,
+                  maxWidth: FBreakpoint.mdValue,
                   padding: const .all(PADDING),
                   sliver: SliverMainAxisGroup(
                     slivers: [
@@ -143,17 +144,28 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
 
                       const FSizedBoxSliver(height: PADDING),
 
-                      FLazySliverList(
+                      FLazySliverGrid(
                         key: orderKey,
                         provider: recipeProvider,
                         pageProvider: widget.pageRecipeProvider,
                         scrollController: _scrollController,
-
-                        itemBuilder: (item, index, first, last) =>
-                            FContentSideCard(
+                        rowHeight: 96,
+                        itemBuilder:
+                            (
+                              item, {
+                              required index,
+                              required topLeft,
+                              required topRight,
+                              required bottomLeft,
+                              required bottomRight,
+                            }) => FContentSideCard(
                               title: item.label,
                               imageSelector: item.cover?.url,
                               onTap: () => context.routes.recipesItem(item.id),
+                              topLeft: topLeft,
+                              topRight: topRight,
+                              bottomLeft: bottomLeft,
+                              bottomRight: bottomRight,
                             ),
                       ),
 
