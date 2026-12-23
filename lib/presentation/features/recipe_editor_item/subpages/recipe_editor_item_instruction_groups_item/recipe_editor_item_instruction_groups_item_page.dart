@@ -11,9 +11,9 @@ import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dar
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_color.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_rounded_list_tile.dart';
-import 'package:flavormate/presentation/common/widgets/f_states/f_loading_page.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_instruction_groups_item/providers/p_recipe_editor_item_instruction_groups_item.dart';
+import 'package:flavormate/presentation/features/recipe_editor_item/widgets/recipe_editor_item_loading_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -86,9 +86,9 @@ class _RecipeEditorItemInstructionGroupsItemPageState
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(widget.provider);
+    final state = ref.watch(widget.provider);
     if (!_ready) {
-      return const FLoadingPage();
+      return RecipeEditorItemLoadingPage(state: state);
     } else {
       return Scaffold(
         appBar: FAppBar(
