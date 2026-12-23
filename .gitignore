@@ -68,3 +68,6 @@ app.*.map.json
 /site/
 /.cache/
 /.venv/
+
+# Local bug notes
+/BUGS.md

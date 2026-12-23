@@ -6,10 +6,11 @@ The home page helps you decide what to cook:
 
 - **Recipe of the day**: a highlight chosen once a day
 - **Latest recipes**: the newest recipes on your server
-- **What should I cook?**, **What should I bake?** and **Random recipe**: a random suggestion
+- **What should I cook?** and **What should I bake?**: a random selection of main dishes or baking recipes. Select the refresh button for new ones.
+- **Random recipe**: opens one random recipe of any kind
 - **Stories**: the latest stories, if your server has them enabled
 
-Your [dietary preference](account.md#dietary-preference) determines which recipes appear here.
+The recipe of the day and the random suggestions follow your [dietary preference](account.md#dietary-preference). The latest recipes include everything.
 
 <div class="screenshots" markdown>
 
@@ -20,7 +21,13 @@ Your [dietary preference](account.md#dietary-preference) determines which recipe
 
 ## Search
 
-Search covers recipes, books, authors, categories, tags and stories. Use the filter settings to narrow the results.
+Search covers recipes, books, authors, categories, tags and stories. To see only some of them, open the search page and select the filter button.
+
+- Search looks at names only, not at ingredients, instructions or descriptions. To find recipes by an ingredient, add it as a [tag](recipe-editor.md#tags-and-categories).
+- Part of a name is enough, and capital letters don't matter. The shortest names come first.
+- You find your own books and public ones. Authors are listed under their display name.
+
+The search bar suggests results as you type. When it's empty, it shows your recent searches, which are only stored on your device. You can delete them one by one.
 
 <div class="screenshots" markdown>
 
@@ -29,4 +36,4 @@ Search covers recipes, books, authors, categories, tags and stories. Use the fil
 
 </div>
 
-To browse instead, select **All recipes** on the home page, or open **More** and choose **Categories** or **Tags**.
+To browse instead, select **All recipes** on the home page, or open **More** and choose **Categories** or **Tags**. The filter button on these pages changes the sort order.

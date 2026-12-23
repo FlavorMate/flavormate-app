@@ -23,3 +23,26 @@ This site is built with [Zensical](https://zensical.org) from the Markdown files
     ```
 
 New pages must be added to `nav` in `zensical.toml`.
+
+## Writing
+
+- Describe what people can do, not how the code does it. Technical details belong under **Development**.
+- Write labels in bold and exactly as they appear in the English app. You find them in `assets/l10n/app_en.arb`.
+- Say so if something depends on the server, the platform or being an administrator.
+- Name known problems where people run into them, and remove the note once the problem is fixed.
+- Settings and features of the server are documented in the [server documentation](https://flavormate.github.io/flavormate-server/). Link to it instead of repeating it.
+
+## Pictures
+
+Put phone and tablet pictures side by side with this block:
+
+```html
+<div class="screenshots" markdown>
+
+![Library on a phone](library/phone.webp){ loading=lazy }
+![Library on a tablet](library/tablet.webp){ loading=lazy }
+
+</div>
+```
+
+[Screenshots](screenshots.md) explains how to create them.

@@ -13,7 +13,7 @@ FlavorMate is a self-hosted, open-source recipe manager for iOS, macOS, Android,
 
 FlavorMate has two parts: a **server** that stores your recipes, and this **app**, which connects to it.
 
-1. Set up a server by following the [server guide](https://github.com/FlavorMate/flavormate-server#getting-started), or get the address of an existing one.
+1. Set up a server by following the [server documentation](https://flavormate.github.io/flavormate-server/installation/docker/), or get the address of an existing one.
 2. [Install the app](getting-started/installation.md) or [host the web app](getting-started/web-app.md).
 3. [Connect to your server](getting-started/connect.md) and log in.
 

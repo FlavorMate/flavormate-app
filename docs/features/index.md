@@ -6,13 +6,14 @@
 - [Library](books.md): collect recipes in books
 - [Stories](stories.md): write about your recipes
 - [Import and export](import-and-export.md): move recipes in and out
-- [Account](account.md): dietary preference, sessions and linked logins
+- [Account](account.md): profile, dietary preference, sessions and linked logins
 - [Personalization](personalization.md): colors, app icon and image mode
+- [Local data](local-data.md): what the app stores on your device
 - [Administration](administration.md): manage users
 
 ## Features that depend on the server
 
-The server tells the app which of these features are enabled. If one is missing from your app, ask your server's administrator. The [server documentation](https://github.com/FlavorMate/flavormate-server) explains how to enable them.
+The server tells the app which of these features are enabled. If one is missing from your app, ask your server's administrator. The [server documentation](https://flavormate.github.io/flavormate-server/configuration/features/) explains how to enable them.
 
 | Feature         | What it adds |
 |-----------------|--------------|

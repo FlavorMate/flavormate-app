@@ -55,6 +55,30 @@ The image `ghcr.io/flavormate/flavormate-webapp` supports `amd64` and `arm64` an
 
 The [example files](https://github.com/FlavorMate/flavormate-app/tree/main/examples) also include a health check.
 
+### Choose a version
+
+The [major versions of app and server must match](connect.md#matching-versions). To avoid an unexpected major update, add the major version to the image name:
+
+```yaml
+image: ghcr.io/flavormate/flavormate-webapp:6
+```
+
+| Tag               | Updates to |
+|-------------------|------------|
+| `latest` or none  | Every new version |
+| `6`               | New 6.x versions |
+| `6.3`             | New 6.3.x versions |
+| `6.3.7`           | Nothing, always this version |
+
+### Update
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+Reload the page in the browser afterwards.
+
 ### Environment variables
 
 | Key           | Required | Description                       | Example               |
@@ -67,8 +91,18 @@ With `BACKEND_URL` set, users can't connect to any other server.
 
     Requests to the server come from the user's browser, not from the container. Internal Docker hostnames such as `http://backend:8080` don't work.
 
+## Set up the server
+
+Browsers only let the web app talk to your server under these conditions:
+
+- **The server allows the web app's address.** Unless both share the same address, set [`FLAVORMATE_SERVER_CORS_ALLOWED_ORIGINS`](https://flavormate.github.io/flavormate-server/configuration/environment/#server) on the server, for example to `https://app.example.com`.
+- **The server uses HTTPS if the web app does.** Browsers block requests from an `https://` page to an `http://` server.
+
 ## Web archive
 
 1. Download `web_build.tar.gz` from the [releases](https://github.com/FlavorMate/flavormate-app/releases) page and extract it.
 2. Serve the extracted `web` folder. Send unknown paths to `index.html`, as the [nginx configuration](https://github.com/FlavorMate/flavormate-app/blob/main/build_assets/docker/nginx.conf) of the Docker image does.
-3. Optional: to fix the server address, write it to `assets/assets/web/backend_url.txt`.
+3. Serve `.mjs` files as `application/javascript` and `.wasm` files as `application/wasm`.
+4. Optional: to fix the server address, write it to `assets/assets/web/backend_url.txt`.
+
+The archive has to be served from the root of a domain, such as `https://app.example.com/`. For a subfolder, [build the web app yourself](../development/build.md#release-builds) and add `--base-href /subfolder/`.

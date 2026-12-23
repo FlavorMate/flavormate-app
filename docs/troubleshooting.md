@@ -5,19 +5,42 @@
 - Check the address, including `https://` or `http://` and the port.
 - Open the address in a browser on the same device. If that fails too, the problem is the network or the server.
 - `localhost` always means the device the app runs on. From a phone, use the server's hostname or IP address.
-- If you host the web app, make sure `BACKEND_URL` is [reachable from the browser](getting-started/web-app.md#environment-variables).
+- If only the web app has this problem, check that `BACKEND_URL` is [reachable from the browser](getting-started/web-app.md#environment-variables) and that the [server allows the web app](getting-started/web-app.md#set-up-the-server).
 
 ## "The server is incompatible with this app version"
 
 The major versions of app and server differ. Update whichever is older. See [Matching versions](getting-started/connect.md#matching-versions).
 
+## I registered but can't log in
+
+A new account has to be verified and enabled. Open the link in the email, then ask an administrator to [enable your account](features/administration.md#new-registrations). The email link expires after a few minutes. If you missed it, ask an administrator to delete the account so you can register again, or to create one for you.
+
+## I was logged out unexpectedly
+
+The app logs you out if it can't renew your login. This can happen if someone ended your session, the session expired, or the connection dropped at that moment. Log in again. You may have to choose your theme again too.
+
+## Login with a provider fails
+
+The browser login has to finish within one minute. Start again, and have your second factor ready.
+
+This login doesn't work on Windows and in the web app. Use your username and password there.
+
+## The recipe draft can't be previewed
+
+The draft is missing required information. Open the sections that aren't complete yet. See [Write a recipe](features/recipe-editor.md#write-a-recipe).
+
+## Nutrition values are missing or wrong
+
+- After you add a product by its EAN, the server can take an hour or longer to load the values.
+- With an EAN, the values are only correct if the ingredient's unit is gram. See [Add nutrition](features/recipe-editor.md#add-nutrition).
+
 ## A feature is missing
 
-Several features must be [enabled on the server](features/index.md#features-that-depend-on-the-server).
+Several features must be [enabled on the server](features/index.md#features-that-depend-on-the-server). Import and export also need permission for your account.
 
-## Changes by others don't appear in the web app
+## Changes by others don't appear
 
-The web app doesn't support live updates. Reload the page to see new content.
+Reopen the page to load the latest content. The web app doesn't support live updates, so reload it in the browser.
 
 ## A shared link doesn't open
 

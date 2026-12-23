@@ -22,7 +22,7 @@ flowchart LR
 - **Providers** (`lib/data/repositories`) load data, send changes and then invalidate whatever is out of date.
 - **Pages** (`lib/presentation/features`) watch providers and rebuild when they change.
 
-WebSocket events tell providers to reload when data changes on the server.
+WebSocket events tell providers to reload when data changes on the server. See [Server communication](server-communication.md) for details.
 
 ## Startup
 
@@ -38,6 +38,20 @@ WebSocket events tell providers to reload when data changes on the server.
 3. Allow the route in `lib/core/auth/providers/p_auth_state.dart`. Otherwise the router redirects away from it.
 4. Add a method to `Routes` in `lib/core/extensions/e_build_context.dart`.
 
-## Translations
+## Drafts
 
-Texts are in `assets/l10n/app_en.arb` and `app_de.arb`. Add new keys to both files, then run `flutter pub get`.
+Recipes and stories are edited as drafts on the server. Each editor page has its own provider that watches one part of the draft. A change travels up to the draft's provider, which sends only the changed fields and reloads the draft. Text fields wait one second after the last keystroke (`UDebouncer`).
+
+Drafts and published recipes use different models. `CommonRecipe` turns both into one, so the preview and the recipe page share the same widgets.
+
+## Optional features
+
+The server reports which features are enabled. Each one has a provider in `lib/core/config/features`, and pages use it to show or hide the feature. Import and export also check the account's permissions.
+
+## Learn more
+
+- [Server communication](server-communication.md): HTTP clients, login tokens, errors and live updates
+- [State and storage](state-and-storage.md): providers, settings and the image cache
+- [User interface](user-interface.md): shared widgets and page structure
+- [Themes and app icons](appearance.md): colors and seasonal icons
+- [Translations](translations.md): texts and languages
