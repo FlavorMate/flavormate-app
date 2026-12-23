@@ -13,20 +13,9 @@ class PRecipeEditorItemTags extends _$PRecipeEditorItemTags {
     return ref.watch(_parentProvider.selectAsync((data) => data.tags));
   }
 
-  Future<bool> addTag(String label) async {
-    if (state.value!.any((tag) => tag == label)) return true;
-
-    final list = state.value!.toList();
-    list.add(label);
-
-    return await ref.read(_parentProvider.notifier).setForm({'tags': list});
-  }
-
-  Future<bool> deleteTag(String draft) async {
-    final list = state.value!.toList();
-
-    list.remove(draft);
-
-    return await ref.read(_parentProvider.notifier).setForm({'tags': list});
+  Future<bool> setTags(List<String> tags) async {
+    return await ref.read(_parentProvider.notifier).setForm({
+      'tags': tags,
+    }, retry: false);
   }
 }

@@ -23,7 +23,19 @@ void main() {
       await app.step('New draft');
 
       await app.openPreview();
-      app.sees(l10n.recipe_editor_item_page__not_complete);
+      app.sees(
+        l10n.recipe_editor_item_page__not_complete(
+          [
+            l10n.recipe_editor_item_page__common,
+            l10n.recipe_editor_item_page__serving,
+            l10n.recipe_editor_item_page__durations,
+            l10n.recipe_editor_item_page__ingredient_groups,
+            l10n.recipe_editor_item_page__instruction_groups,
+            l10n.recipe_editor_item_page__course,
+            l10n.recipe_editor_item_page__diet,
+          ].join(', '),
+        ),
+      );
       await app.step('Not complete');
 
       await app.enterCommon('Pancakes', 'Fluffy and quick');

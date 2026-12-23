@@ -11,13 +11,24 @@ class ApiError with ApiErrorMappable {
   final String message;
   final String? id;
 
+  /// Tells errors with the same status apart, see [ApiErrorCode].
+  final String? code;
+
   const ApiError(
     this.request,
     this.statusCode,
     this.statusText,
     this.message,
-    this.id,
-  );
+    this.id, {
+    this.code,
+  });
+}
+
+/// The codes from the server that the app treats differently.
+abstract class ApiErrorCode {
+  static const credentialsInvalid = 'CREDENTIALS_INVALID';
+  static const accountNotEnabled = 'ACCOUNT_NOT_ENABLED';
+  static const accountNotVerified = 'ACCOUNT_NOT_VERIFIED';
 }
 
 /// A failed request without an error from FlavorMate, for example if the server
