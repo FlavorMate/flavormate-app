@@ -92,7 +92,6 @@ void main() {
 
   testFlow(
     'Choosing a recipe without a connection',
-    knownBug: '95, the message is hidden behind the search',
     prepare: (server) => server.addRecipe('Pancakes'),
     (app) async {
       final l10n = app.l10n;
@@ -104,6 +103,7 @@ void main() {
       await app.step('Not saved');
       app.sees(l10n.common__save_on_error);
 
+      await app.searchRecipe('Pancakes');
       await app.tap(find.widgetWithText(ListTile, 'Pancakes'));
       expect(app.storyDraft['_recipe'], isNotNull);
       app.sees('Pancakes');
@@ -231,7 +231,6 @@ void main() {
 
   testFlow(
     'Opening the recipe of a story without a photo',
-    knownBug: "93, the story doesn't link to the recipe",
     prepare: (server) =>
         server.addStory('Sunday', server.addRecipe('Pancakes')),
     (app) async {
@@ -291,7 +290,6 @@ void main() {
 
   testFlow(
     'Opening the recipes of the day with large text',
-    knownBug: '96, the arrow is outside of the screen',
     looks: const [Look.smallPhoneLargeText],
     prepare: (server) =>
         server.highlights.add(server.addRecipe('Pancakes', photo: true)),

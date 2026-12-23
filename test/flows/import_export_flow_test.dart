@@ -123,14 +123,18 @@ void main() {
 
   testFlow(
     'Adding all recipes without a connection',
-    knownBug: '104, the loading dialog never closes',
     prepare: _addRecipes,
     (app) async {
       await app.openExport();
       await app.tap('FlavorMate Plugin');
       app.server.online = false;
       await app.tap(app.l10n.btn_add_all);
+      app.sees(app.l10n.recipe_export_item_page__recipes_on_error);
       await app.step('Failed');
+
+      app.server.online = true;
+      await app.tap(app.l10n.btn_add_all);
+      app.sees('${app.l10n.btn_download} (30)');
     },
   );
 

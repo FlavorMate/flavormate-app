@@ -86,7 +86,6 @@ void main() {
   testFlow(
     'An error message disappears after the next, successful registration',
     startAt: StartAt.serverChosen,
-    knownBug: '77, the old message is shown first',
     prepare: (server) => server.failNext('POST /v3/registration'),
     (app) async {
       final l10n = app.l10n;
@@ -103,7 +102,6 @@ void main() {
   testFlow(
     'The requirements for the password are readable',
     startAt: StartAt.serverChosen,
-    knownBug: '79, the message is cut off after one line',
     (app) async {
       await app.tap(app.l10n.auth_page__register);
       await app.enterRegistration(password: 'password');
@@ -147,7 +145,6 @@ void main() {
     testFlow(
       'Registering with a $name',
       startAt: StartAt.serverChosen,
-      knownBug: '78, the app is stricter than the server',
       (app) async {
         await app.tap(app.l10n.auth_page__register);
         await app.enterRegistration(email: email, password: password);

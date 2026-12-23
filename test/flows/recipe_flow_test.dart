@@ -96,7 +96,6 @@ void main() {
 
   testFlow(
     'Rating a recipe without a connection',
-    knownBug: '88, the ratings are replaced by an error',
     prepare: (server) => server.addRecipe('Pancakes'),
     (app) async {
       final l10n = app.l10n;

@@ -231,7 +231,6 @@ void main() {
 
   testFlow(
     'A subscribed book becomes private',
-    knownBug: '83, the page is black and has no back button',
     prepare: (server) {
       server.addAccount('ben', 'Ben Example', 'Correct-Horse-2');
       server.addBook(

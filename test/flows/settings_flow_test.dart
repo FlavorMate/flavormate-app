@@ -59,7 +59,6 @@ void main() {
 
   testFlow(
     'A password that meets all requirements',
-    knownBug: '78, the page and its check accept different characters',
     (app) async {
       final l10n = app.l10n;
       await app.openAccountSettings();

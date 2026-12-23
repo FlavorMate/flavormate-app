@@ -52,8 +52,7 @@ void main() {
   });
 
   testFlow(
-    'The username is taken',
-    knownBug: '108, everything has to be entered again',
+    'The username of a new account is taken',
     prepare: _addAccounts,
     (app) async {
       final l10n = app.l10n;
@@ -61,13 +60,25 @@ void main() {
       await app.tap(Symbols.add_rounded);
       await app.enterAccount('ben', 'Another Ben');
       await app.tap(l10n.btn_save);
-      app.sees(l10n.recipes_item_page__create_failure);
+      await app.finds(
+        l10n.administration_account_management_new_account_dialog__account_exists,
+      );
       expect(app.server.accounts, hasLength(3));
       await app.step('Taken');
-      if (find.text('Another Ben').evaluate().isEmpty) {
-        await app.tap(Symbols.add_rounded);
-      }
+
+      // Everything else is still there
       app.sees('Another Ben');
+      await app.type(
+        l10n.administration_account_management_new_account_dialog__username,
+        'ben2',
+      );
+      await app.type(
+        l10n.administration_account_management_new_account_dialog__email,
+        'ben2@example.com',
+      );
+      await app.tap(l10n.btn_save);
+      app.sees(l10n.recipes_item_page__create_success);
+      expect(app.server.accounts.last['displayName'], 'Another Ben');
     },
   );
 
@@ -161,7 +172,6 @@ void main() {
 
   testFlow(
     'The own account cannot be disabled or deleted',
-    knownBug: '109, the tiles only look disabled',
     prepare: _addAccounts,
     (app) async {
       final l10n = app.l10n;
