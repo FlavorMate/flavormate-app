@@ -43,11 +43,11 @@ extension EBuildContext on BuildContext {
     );
   }
 
-  void showLoadingDialog({bool hint = false}) {
+  void showLoadingDialog({bool hint = false, VoidCallback? onCancel}) {
     showDialog(
       barrierDismissible: false,
       context: this,
-      builder: (_) => FLoadingDialog(hint: hint),
+      builder: (_) => FLoadingDialog(hint: hint, onCancel: onCancel),
     );
   }
 

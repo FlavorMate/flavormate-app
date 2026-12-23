@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:app_links/app_links.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_string.dart';
@@ -84,22 +82,5 @@ class PAppLinks extends _$PAppLinks {
     }
 
     return true;
-  }
-
-  Future<Uri> waitForNextElement() async {
-    // Create a Completer
-    Completer<Uri> completer = Completer<Uri>();
-
-    // Listen to the stream
-    late StreamSubscription<Uri> subscription;
-
-    subscription = state.uriLinkStream.listen((data) {
-      // Complete the future with the first element received
-      completer.complete(data);
-      subscription.cancel(); // Cancel the subscription to stop listening
-    });
-
-    // Return the value when it's available
-    return completer.future.timeout(const Duration(minutes: 1));
   }
 }

@@ -21,9 +21,9 @@ The app logs you out if it can't renew your login. This happens if someone ended
 
 ## Login with a provider fails
 
-The browser login has to finish within one minute. Start again, and have your second factor ready.
+The browser login has to finish within 10 minutes. Start it from the app, because the app ignores logins that it didn't start itself.
 
-This login doesn't work on Windows and in the web app. Use your username and password there.
+This login doesn't work in the web app. Use your username and password there. On Windows, it only works if you installed FlavorMate with the setup file.
 
 ## The recipe draft can't be previewed
 
