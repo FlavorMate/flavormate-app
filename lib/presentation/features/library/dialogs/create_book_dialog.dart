@@ -24,6 +24,12 @@ class _CreateBookDialogState extends State<CreateBookDialog> {
   final _formKey = GlobalKey<FormState>();
 
   @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return FAlertDialog(
       scrollable: true,

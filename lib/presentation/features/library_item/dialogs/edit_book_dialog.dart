@@ -32,6 +32,12 @@ class _EditBookDialogState extends State<EditBookDialog> {
   }
 
   @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return FAlertDialog(
       title: context.l10n.edit_book_dialog__title(widget.label),
