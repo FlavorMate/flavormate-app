@@ -783,6 +783,7 @@
   "story_editor_item_page__content": "Inhalt",
   "story_editor_item_page__label": "Label",
   "story_editor_item_page__not_complete": "Der Entwurf benötigt noch weitere Angaben.",
+  "story_editor_item_page__on_error": "Fehler beim Laden des Entwurfs.",
   "story_editor_item_page__recipe_on_error": "Fehler beim Laden des Rezepts.",
   "story_editor_item_page__title": "Storyeditor",
   "story_editor_item_preview_page__on_error": "Fehler beim Laden des Entwurfs.",

@@ -171,7 +171,7 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
         ),
       ),
       onError: FEmptyMessage(
-        title: context.l10n.story_editor_item_page__recipe_on_error,
+        title: context.l10n.story_editor_item_page__on_error,
         icon: IconConstants.errorIcon,
       ),
     );

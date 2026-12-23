@@ -219,12 +219,11 @@ void main() {
 
   testFlow(
     'The draft of a story cannot be loaded',
-    knownBug: '94, the message is about the recipe',
     prepare: (server) => server.failNext('GET /v3/story-drafts/{id}'),
     (app) async {
       await app.openStoryEditor();
       await app.tap(find.byType(M3EFab));
-      app.sees(app.l10n.story_editor_item_preview_page__on_error);
+      app.sees(app.l10n.story_editor_item_page__on_error);
       await app.step('Error');
     },
   );
