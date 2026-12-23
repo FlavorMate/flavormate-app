@@ -46,10 +46,6 @@ Categories are fixed. Choose as many as you like. Tags are your own keywords. Th
 
 Add photos one at a time from your photo library. The newest photo becomes the cover, so add the one you want on top last. If you publish several new photos at once, the cover can also be a different one of them.
 
-!!! note "New photos don't appear right away"
-
-    In the current version, the media page may still show the old photos after you add or delete one. Leave the page and open it again.
-
 ## Drafts
 
 Drafts are stored on the server, so you can start on one device and continue on another. They save automatically about a second after your last change, or when you leave the page.

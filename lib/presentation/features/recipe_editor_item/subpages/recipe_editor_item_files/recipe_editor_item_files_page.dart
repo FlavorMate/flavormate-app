@@ -123,7 +123,7 @@ class _RecipeEditorItemFilesPageState
                       const FSizedBoxSliver(height: PADDING),
 
                       FLazySliverGrid(
-                        key: null,
+                        key: orderKey,
                         provider: provider,
                         pageProvider: widget.pageProvider,
                         rowHeight: FContentImageCard.HEIGHT,
