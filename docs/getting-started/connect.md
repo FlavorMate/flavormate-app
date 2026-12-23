@@ -32,7 +32,7 @@ The login opens in your browser. Finish it within one minute, or the app stops w
 
 !!! note "Not available on Windows and in the web app"
 
-    There, the browser can't send you back to the app after the login. Use your username and password instead.
+    There, the browser can't send you back to the app after the login. The web app doesn't show the providers. Use your username and password instead.
 
 <div class="screenshots" markdown>
 

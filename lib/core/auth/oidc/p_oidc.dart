@@ -10,6 +10,7 @@ import 'package:flavormate/core/config/app_links/p_app_links.dart';
 import 'package:flavormate/data/datasources/extensions/oidc_controller_api.dart';
 import 'package:flavormate/data/models/core/auth/auth_login_form.dart';
 import 'package:flavormate/data/models/core/auth/oidc/oidc_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -20,6 +21,9 @@ part 'p_oidc.g.dart';
 class POIDC extends _$POIDC {
   @override
   Future<List<OIDCProvider>> build() async {
+    // The browser can't return to the web app through the redirect address
+    if (kIsWeb) return [];
+
     final dio = ref.watch(pDioPublicProvider);
 
     final client = OIDCControllerApi(dio);
