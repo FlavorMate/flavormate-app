@@ -42,6 +42,11 @@ class PRestRecipesId extends _$PRestRecipesId {
       newOwner: newOwner,
     );
 
+    if (!response.hasError) {
+      ref.invalidateSelf();
+      ref.invalidate(pRestRecipesProvider);
+    }
+
     return response;
   }
 
