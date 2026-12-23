@@ -67,7 +67,7 @@ class OIDCControllerApi extends ControllerApi {
     required String subject,
   }) async {
     return await delete(
-      url: '$_root/link/$providerId/$subject',
+      url: '$_root/link/$providerId/${Uri.encodeComponent(subject)}',
       mapper: (data) => bool.parse(data),
     );
   }
