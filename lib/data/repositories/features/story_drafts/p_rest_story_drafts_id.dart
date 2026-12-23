@@ -23,20 +23,27 @@ class PRestStoryDraftsId extends _$PRestStoryDraftsId {
     return response;
   }
 
-  Future<void> delete() async {
+  Future<ApiResponse<void>> delete() async {
     final dio = ref.read(pDioPrivateProvider);
 
     final client = StoryDraftControllerApi(dio);
 
-    await client.deleteStoryDraftsId(id: storyDraftId);
+    final response = await client.deleteStoryDraftsId(id: storyDraftId);
+
+    ref.invalidate(pRestStoryDraftsProvider);
+
+    return response;
   }
 
-  Future<ApiResponse<String>> upload() async {
+  Future<ApiResponse<String>> upload({bool force = false}) async {
     final dio = ref.read(pDioPrivateProvider);
 
     final client = StoryDraftControllerApi(dio);
 
-    final response = await client.postStoryDraftsId(id: storyDraftId);
+    final response = await client.postStoryDraftsId(
+      id: storyDraftId,
+      force: force,
+    );
 
     ref.invalidate(pRestStoriesProvider);
     ref.invalidate(pRestStoryDraftsProvider);

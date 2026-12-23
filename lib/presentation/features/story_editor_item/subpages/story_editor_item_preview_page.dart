@@ -2,6 +2,7 @@ import 'package:flavormate/core/constants/icon_constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/local/common_story/common_story.dart';
 import 'package:flavormate/data/repositories/features/story_drafts/p_rest_story_drafts_id.dart';
+import 'package:flavormate/presentation/common/dialogs/f_publish_conflict_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
@@ -45,7 +46,7 @@ class _StoryEditorItemPreviewPageState
       ),
       floatingActionButtonBuilder: (context, _) => M3EFab(
         size: .regular,
-        onPressed: () => uploadStory(context, ref),
+        onPressed: uploadStory,
         icon: const Icon(Symbols.upload_rounded),
       ),
       builder: (_, data) => FStory(
@@ -60,16 +61,20 @@ class _StoryEditorItemPreviewPageState
     );
   }
 
-  Future<void> uploadStory(BuildContext context, WidgetRef ref) async {
+  Future<void> uploadStory({bool force = false}) async {
     context.showLoadingDialog();
 
-    final result = await ref.read(widget.provider.notifier).upload();
+    final result = await ref
+        .read(widget.provider.notifier)
+        .upload(force: force);
 
-    if (!context.mounted) return;
+    if (!mounted) return;
 
     context.pop();
 
-    if (!result.hasError) {
+    if (!force && result.error?.statusCode == 409) {
+      await handleConflict();
+    } else if (!result.hasError) {
       context.routes.home(replace: true);
       context.showTextSnackBar(
         context.l10n.story_editor_item_preview_page__upload_success,
@@ -78,6 +83,37 @@ class _StoryEditorItemPreviewPageState
       context.showTextSnackBar(
         context.l10n.story_editor_item_preview_page__upload_failure,
       );
+    }
+  }
+
+  Future<void> handleConflict() async {
+    final action = await FPublishConflictDialog.openDialog(context);
+
+    if (!mounted) return;
+
+    switch (action) {
+      case .publishAnyway:
+        await uploadStory(force: true);
+      case .deleteDraft:
+        await deleteDraft();
+      case null:
+        break;
+    }
+  }
+
+  Future<void> deleteDraft() async {
+    context.showLoadingDialog();
+
+    final response = await ref.read(widget.provider.notifier).delete();
+
+    if (!mounted) return;
+    context.pop();
+
+    if (response.hasError) {
+      context.showTextSnackBar(context.l10n.story_editor_page__delete_error);
+    } else {
+      context.routes.home(replace: true);
+      context.showTextSnackBar(context.l10n.story_editor_page__delete_success);
     }
   }
 }

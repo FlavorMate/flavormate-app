@@ -66,7 +66,16 @@ class StoryDraftControllerApi extends ControllerApi {
     );
   }
 
-  Future<ApiResponse<String>> postStoryDraftsId({required String id}) async {
-    return await post(url: '$_root/$id', mapper: (val) => val);
+  /// Answers with 409 if somebody else changed the story since the draft was
+  /// created. [force] replaces their changes.
+  Future<ApiResponse<String>> postStoryDraftsId({
+    required String id,
+    bool force = false,
+  }) async {
+    return await post(
+      url: '$_root/$id',
+      queryParameters: {'force': force},
+      mapper: (val) => val,
+    );
   }
 }

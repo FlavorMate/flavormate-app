@@ -27,12 +27,16 @@ class PRestRecipeDraftsId extends _$PRestRecipeDraftsId {
     return response;
   }
 
-  Future<void> delete() async {
+  Future<ApiResponse<void>> delete() async {
     final dio = ref.read(pDioPrivateProvider);
 
     final client = RecipeDraftControllerApi(dio);
 
-    await client.deleteRecipeDraftsId(id: id);
+    final response = await client.deleteRecipeDraftsId(id: id);
+
+    ref.invalidate(pRestRecipeDraftsProvider);
+
+    return response;
   }
 
   Future<bool> setDiet(Diet diet) async {
@@ -43,12 +47,12 @@ class PRestRecipeDraftsId extends _$PRestRecipeDraftsId {
     return await setForm({'course': course.name});
   }
 
-  Future<ApiResponse<void>> upload() async {
+  Future<ApiResponse<void>> upload({bool force = false}) async {
     final dio = ref.read(pDioPrivateProvider);
 
     final client = RecipeDraftControllerApi(dio);
 
-    final response = await client.postRecipeDraftsId(id);
+    final response = await client.postRecipeDraftsId(id, force: force);
 
     ref.invalidate(pRestRecipesProvider);
 
