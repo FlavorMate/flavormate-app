@@ -17,7 +17,7 @@ A new account has to be verified and enabled. Open the link in the email, then a
 
 ## I was logged out unexpectedly
 
-The app logs you out if it can't renew your login. This can happen if someone ended your session, the session expired, or the connection dropped at that moment. Log in again. You may have to choose your theme again too.
+The app logs you out if it can't renew your login. This happens if someone ended your session, the session expired, or an administrator disabled or deleted your account. Log in again. You may have to choose your theme again too.
 
 ## Login with a provider fails
 

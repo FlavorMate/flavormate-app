@@ -67,10 +67,12 @@ class PDioPrivate extends _$PDioPrivate {
               final response = await dio.fetch(opts);
 
               return handler.resolve(response);
-            } on DioException catch (_) {
+            } catch (e) {
               if (retryCount >= maxRetries) {
-                // Handle refresh token failure
-                await ref.read(pAuthProvider.notifier).logout();
+                // Keep the login if the server couldn't be reached
+                if (e is DioException && _shouldRetry(e)) {
+                  await ref.read(pAuthProvider.notifier).logout();
+                }
                 return handler.reject(error);
               }
             }

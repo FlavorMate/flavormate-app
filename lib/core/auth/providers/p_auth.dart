@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flavormate/core/apis/rest/p_dio_auth.dart';
 import 'package:flavormate/core/apis/rest/p_dio_public.dart';
 import 'package:flavormate/core/cache/provider/p_cached_image_manager.dart';
@@ -11,6 +12,7 @@ import 'package:flavormate/data/datasources/core/auth_controller_api.dart';
 import 'package:flavormate/data/datasources/extensions/oidc_controller_api.dart';
 import 'package:flavormate/data/models/core/auth/auth_login_form.dart';
 import 'package:flavormate/data/models/core/auth/tokens_dto.dart';
+import 'package:flavormate/data/models/shared/models/api_error.dart';
 import 'package:flavormate/data/models/shared/models/api_response.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -68,11 +70,7 @@ class PAuth extends _$PAuth {
 
       final response = await client.postRefreshToken();
 
-      if (response.hasError) {
-        throw Exception(
-          response.error?.message ?? 'Error while refreshing token',
-        );
-      }
+      if (response.hasError) throw response.error!;
 
       await ref.read(pSSJwtProvider.notifier).setValue(response.data);
 
@@ -89,11 +87,27 @@ class PAuth extends _$PAuth {
         return currentTokens;
       }
 
+      /// Keep the login if the server couldn't be reached or had a problem.
+      /// The token may still be valid, so the next request can try again.
+      if (!_isRejected(e)) rethrow;
+
       /// Real failure for the current token => log out user.
       await logout();
       return null;
     }
   }
+
+  /// Whether the server answered that the refresh token can't be used anymore.
+  bool _isRejected(Object error) => switch (error) {
+    // The server answers with 404 if the account was deleted
+    ApiError(:final statusCode) => const [401, 403, 404].contains(statusCode),
+    // Without an error body, a 404 may come from a proxy while the server is down
+    DioException(:final response) => const [
+      401,
+      403,
+    ].contains(response?.statusCode),
+    _ => false,
+  };
 
   Future<void> logout() async {
     try {
