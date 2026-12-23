@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flavormate/core/constants/breakpoint_constants.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_string.dart';
@@ -161,7 +163,7 @@ class _FRecipeState extends ConsumerState<FRecipe> {
   }
 
   void decreaseFactor() {
-    if (newAmount > 1) setState(() => newAmount--);
+    if (newAmount > 1) setState(() => newAmount = max(1, newAmount - 1));
   }
 
   void increaseFactor() {
