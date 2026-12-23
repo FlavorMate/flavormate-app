@@ -10,7 +10,7 @@ class PSocketCommonHighlights extends _$PSocketCommonHighlights {
   Stream<SocketCommonType> build() async* {
     final value = await ref.watch(pSocketCommonProvider.future);
 
-    if (value == .NewHighlights) {
+    if (value == .NewHighlights || value == .Reconnected) {
       yield value;
     }
   }

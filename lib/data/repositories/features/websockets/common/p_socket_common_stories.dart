@@ -10,7 +10,7 @@ class PSocketCommonStories extends _$PSocketCommonStories {
   Stream<SocketCommonType> build() async* {
     final value = await ref.watch(pSocketCommonProvider.future);
 
-    if (value == .NewStories) {
+    if (value == .NewStories || value == .Reconnected) {
       yield value;
     }
   }

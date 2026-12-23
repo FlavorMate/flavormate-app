@@ -1546,14 +1546,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.3"
-  websocket_universal:
-    dependency: "direct main"
-    description:
-      name: websocket_universal
-      sha256: e450f6b316104f782b51a741eae818d05a0882a46fd1eab5ad19a4f1af9190f4
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.4.0"
   win32:
     dependency: transitive
     description:
