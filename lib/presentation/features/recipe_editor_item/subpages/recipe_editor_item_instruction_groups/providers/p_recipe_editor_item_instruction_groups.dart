@@ -45,7 +45,7 @@ class PRecipeEditorItemInstructionGroups
         .toList();
 
     await ref.read(_parentProvider.notifier).setForm({
-      'ingredientGroups': newOrder,
+      'instructionGroups': newOrder,
     });
   }
 
