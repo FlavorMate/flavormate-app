@@ -28,4 +28,4 @@ Switch between the default icon and seasonal ones. Available on Android, iOS and
 
 ## Language
 
-The app is available in English and German and follows your device's language settings. If neither language is in your device's list, the app is shown in German. To use English instead, add it to the languages in your device's settings.
+The app is available in English and German and follows your device's language settings. If neither language is in your device's list, the app is shown in English.

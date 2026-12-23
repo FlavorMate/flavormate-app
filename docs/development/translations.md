@@ -31,7 +31,7 @@ It becomes a function: `context.l10n.tags_page__recipe_counter(book.recipeCount)
 
 ## Which language is used
 
-The app takes the first of the device's preferred languages that it supports. If there is none, it uses German, because Flutter falls back to the first supported language in alphabetical order.
+The app takes the first of the device's preferred languages that it supports. If there is none, it uses English, which is set in `l10n.yaml`.
 
 The app also sends the language with its requests. The server uses it for categories and units, for example. Recipes and stories are shown in the language they were written in.
 
