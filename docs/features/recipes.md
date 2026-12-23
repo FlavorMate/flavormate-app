@@ -38,10 +38,6 @@ The table adds up all ingredients with nutrition data. Ingredients without data 
 - The values are for the whole recipe in the serving size you've chosen, not for a single portion. For one portion, divide them by the number of servings above the ingredients.
 - The percentages show the share of each nutrient by weight, not of a recommended daily amount.
 
-!!! warning "The number above the values is wrong"
-
-    In the current version, the table's header shows "1" for the original serving size, even if the recipe is for 4 portions. The values are still for all 4.
-
 ## Ratings
 
 Select one to five stars to rate a recipe. Each account has one rating per recipe, which you can change or delete at any time. The page shows the average and how many people gave each number of stars. You can also rate your own recipes.

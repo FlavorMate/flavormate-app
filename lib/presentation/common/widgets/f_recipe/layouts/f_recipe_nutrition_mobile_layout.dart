@@ -7,13 +7,13 @@ import 'package:material_ui/material_ui.dart';
 
 class FRecipeNutritionMobileLayout extends StatefulWidget {
   final CommonNutrition? nutrition;
-  final double amountFactor;
+  final double amount;
   final String servingLabel;
 
   const FRecipeNutritionMobileLayout({
     super.key,
     required this.nutrition,
-    required this.amountFactor,
+    required this.amount,
     required this.servingLabel,
   });
 
@@ -55,7 +55,7 @@ class _FRecipeNutritionMobileLayoutState
         Center(
           child: FRecipeNutritionTable(
             servingLabel: widget.servingLabel,
-            amountFactor: widget.amountFactor,
+            amount: widget.amount,
             nutrition: widget.nutrition!,
             selected: _selectedIndex,
           ),
