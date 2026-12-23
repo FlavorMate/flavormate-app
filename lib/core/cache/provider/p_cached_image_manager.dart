@@ -45,12 +45,12 @@ class PCachedImageManager extends _$PCachedImageManager {
     // make sure it exists
     await _filePath.create(recursive: true);
 
-    ref.onDispose(() {
-      state.value?.close();
-    });
-
     // open the database
-    return await databaseFactoryIo.openDatabase(dbPath);
+    final db = await databaseFactoryIo.openDatabase(dbPath);
+
+    ref.onDispose(db.close);
+
+    return db;
   }
 
   Future<Uint8List?> getImage(String url) async {
