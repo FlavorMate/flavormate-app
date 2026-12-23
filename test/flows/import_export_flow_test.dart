@@ -21,16 +21,19 @@ void main() {
 
       app.files.next = ['backup.zip', 'holiday.txt', 'OLD.ZIP'];
       await app.tap(l10n.btn_file);
+      app.sees(l10n.recipe_import_item_page__file_type_unsupported('.zip'));
+      await app.step('Unsupported file');
       await app.finds('backup.zip');
       await app.finds('OLD.ZIP');
       expect(find.text('holiday.txt'), findsNothing);
+      await app.wait(const Duration(seconds: 5));
 
-      await app.addWebsite('example.com');
+      await app.addWebsite('no address');
       app.sees(l10n.validator__is_http_url);
       await app.step('No address');
       await app.type(
         l10n.recipe_import_item_url_dialog__label,
-        'https://example.com/pancakes',
+        'example.com/pancakes',
       );
       await app.tap(l10n.btn_add);
       await app.finds('https://example.com/pancakes');
@@ -54,20 +57,43 @@ void main() {
 
   testFlow(
     'Importing recipes fails',
-    prepare: (server) => server.failNext(
-      'POST /v3/import-export/import/{pluginId}',
-      answer: SimulatedServer.error(400, 'NO_RECIPES_FOUND'),
-    ),
+    prepare: (server) {
+      for (final (status, code) in const [
+        (400, 'NO_RECIPES_FOUND'),
+        (404, 'DOWNLOAD_FAILED'),
+        (400, 'FILE_VERSION_UNSUPPORTED'),
+        (500, 'INTERNAL_ERROR'),
+      ]) {
+        server.failNext(
+          'POST /v3/import-export/import/{pluginId}',
+          answer: SimulatedServer.error(status, code),
+        );
+      }
+    },
     (app) async {
       final l10n = app.l10n;
       await app.openImport();
       await app.tap('Websites');
       app.seesNot(l10n.btn_file);
       await app.addWebsite('https://example.com');
+      for (final message in [
+        l10n.recipe_import_item_page__no_recipes_found,
+        l10n.recipe_import_item_page__download_failed,
+        l10n.recipe_import_item_page__file_version_unsupported,
+        l10n.recipe_import_item_page__import_failure,
+      ]) {
+        await app.tap(l10n.btn_import);
+        app.sees(message);
+        app.sees('https://example.com');
+        await app.step('Failed');
+        await app.wait(const Duration(seconds: 5));
+      }
+
+      app.server.online = false;
       await app.tap(l10n.btn_import);
-      app.sees(l10n.recipe_import_item_page__import_failure);
-      app.sees('https://example.com');
-      await app.step('Failed');
+      app.sees(l10n.common__no_connection);
+      app.server.online = true;
+      await app.wait(const Duration(seconds: 5));
 
       await app.tap(l10n.btn_import);
       expect(app.server.drafts, hasLength(1));

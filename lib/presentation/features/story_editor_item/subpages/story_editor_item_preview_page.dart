@@ -47,6 +47,7 @@ class _StoryEditorItemPreviewPageState
       floatingActionButtonBuilder: (context, _) => M3EFab(
         size: .regular,
         onPressed: uploadStory,
+        tooltip: context.l10n.btn_publish,
         icon: const Icon(Symbols.upload_rounded),
       ),
       builder: (_, data) => FStory(

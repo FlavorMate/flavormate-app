@@ -93,7 +93,7 @@ Four places need to change:
 ## Conventions
 
 - Prefixes: providers `P*` in `p_*.dart` (`PRest*` REST, `PSP*` shared preferences, `PSS*` secure storage), shared widgets `F*`, extensions `E*` in `e_*.dart`, static utilities `U*` in `u_*.dart`. Notifier `PRestBooks` generates `pRestBooksProvider`.
-- Import Material from `package:material_ui/material_ui.dart`, never `package:flutter/material.dart`. Use `material_3_expressive` (`M3E*`) components, `Symbols.*` icons and the shared `F*` widgets in `presentation/common`.
+- Import Material from `package:material_ui/material_ui.dart`, never `package:flutter/material.dart`. Use `material_3_expressive` (`M3E*`) components, `Symbols.*` icons and the shared `F*` widgets in `presentation/common`. For buttons that only have a symbol, use `FSymbolButton` instead of `M3EIconButton`, which screen readers announce without a name; give every `M3EFab` a `tooltip`.
 - Always use `package:flavormate/...` imports in `lib`. The code uses Dart dot shorthands (`.authenticated`, `const .all(PADDING)`).
 - Localized strings live in `assets/l10n/app_en.arb` (template) and `app_de.arb`; add keys to both, named `<page>__<key>`, and access them via `context.l10n`.
 - Seasonal app icons are switched through the `flavormate/icon` method channel. Adding one touches `UAppIcon`, the app icon settings page, `pubspec.yaml` assets, and the native Android, iOS and macOS projects.

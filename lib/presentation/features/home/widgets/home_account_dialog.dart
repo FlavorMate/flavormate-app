@@ -7,6 +7,7 @@ import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_group.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_icon.dart';
@@ -39,10 +40,13 @@ class HomeAccountDialog extends StatelessWidget {
         return Stack(
           fit: .expand,
           children: [
-            GestureDetector(
-              behavior: .opaque,
-              onTapUp: (details) => handleBackgroundPop(context, details),
-              child: const SizedBox.expand(),
+            Semantics(
+              label: context.l10n.btn_close,
+              child: GestureDetector(
+                behavior: .opaque,
+                onTapUp: (details) => handleBackgroundPop(context, details),
+                child: const SizedBox.expand(),
+              ),
             ),
             Align(
               alignment: .centerRight,
@@ -55,9 +59,9 @@ class HomeAccountDialog extends StatelessWidget {
                       scrollController: null,
                       title: account.username,
                       actions: [
-                        M3EIconButton(
-                          variant: .standard,
+                        FSymbolButton(
                           onPressed: () => context.pop(),
+                          label: context.l10n.btn_close,
                           icon: const Icon(Symbols.close_rounded),
                         ),
                       ],

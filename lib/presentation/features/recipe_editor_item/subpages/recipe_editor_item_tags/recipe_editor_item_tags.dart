@@ -93,7 +93,10 @@ class _RecipeEditorItemTagsPageState
                           cursor: SystemMouseCursors.click,
                           child: GestureDetector(
                             onTap: addTag,
-                            child: const Icon(Symbols.add_rounded),
+                            child: Icon(
+                              Symbols.add_rounded,
+                              semanticLabel: context.l10n.btn_add,
+                            ),
                           ),
                         ),
                         onFieldSubmitted: (_) => addTag(),

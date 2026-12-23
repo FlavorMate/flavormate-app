@@ -75,6 +75,7 @@ class _SuggestionPageState extends ConsumerState<SuggestionPage> {
       floatingActionButton: M3EFab(
         size: .regular,
         onPressed: () => reset(ref),
+        tooltip: context.l10n.suggestion_page__refresh,
         icon: const Icon(Symbols.refresh_rounded),
       ),
       body: SafeArea(

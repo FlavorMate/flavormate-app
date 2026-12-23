@@ -24,7 +24,7 @@ abstract class ControllerApi {
 
       return ApiResponse.fromData(result);
     } on DioException catch (e) {
-      return ApiResponse.fromError(_toError(e));
+      return ApiResponse.fromError(toError(e));
     }
   }
 
@@ -69,7 +69,7 @@ abstract class ControllerApi {
 
       return ApiResponse.fromData(result);
     } on DioException catch (e) {
-      return ApiResponse.fromError(_toError(e));
+      return ApiResponse.fromError(toError(e));
     }
   }
 
@@ -92,7 +92,7 @@ abstract class ControllerApi {
 
       return ApiResponse.fromData(result);
     } on DioException catch (e) {
-      return ApiResponse.fromError(_toError(e));
+      return ApiResponse.fromError(toError(e));
     }
   }
 
@@ -120,13 +120,13 @@ abstract class ControllerApi {
 
       return ApiResponse.fromData(result);
     } on DioException catch (e) {
-      return ApiResponse.fromError(_toError(e));
+      return ApiResponse.fromError(toError(e));
     }
   }
 
   /// Also covers requests without an answer, so that callers only have to check
   /// [ApiResponse.hasError].
-  static ApiError _toError(DioException exception) {
+  static ApiError toError(DioException exception) {
     final data = _decodeBytes(exception.response?.data);
 
     if (data is Map<String, dynamic>) {

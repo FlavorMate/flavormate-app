@@ -7,6 +7,7 @@ The app uses Material 3 Expressive. Most pages are put together from shared widg
 - Import Material from `package:material_ui/material_ui.dart`, not from `package:flutter/material.dart`.
 - Prefer the `M3E` components from `material_3_expressive`, such as `M3EButton`, `M3EFab` and `M3ELoadingIndicator`.
 - Use `Symbols` for icons, in the rounded style: `Symbols.add_rounded`.
+- For buttons that only have a symbol, use `FSymbolButton`. Its `label` is what screen readers announce, and it is shown when hovering or holding the button. `M3EIconButton` alone is announced without a name. Give every `M3EFab` a `tooltip` for the same reason.
 - Use the constants instead of fixed numbers: `PADDING` (16) for spacing, `BUTTON_WIDTH` (250) and `kFabHeight` (56).
 - Take colors from `context.colorScheme`, so they follow the chosen [theme](appearance.md).
 - Show text with `FText`, which takes its style and color from the theme.

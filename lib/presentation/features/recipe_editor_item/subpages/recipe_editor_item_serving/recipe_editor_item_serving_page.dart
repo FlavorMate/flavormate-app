@@ -122,6 +122,9 @@ class _RecipeEditorItemServingPageState
                             label: context
                                 .l10n
                                 .recipe_editor_item_serving_page__amount,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
                             onChanged: setAmount,
                             clear: () => setAmount(''),
                           ),

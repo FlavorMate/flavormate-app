@@ -12,6 +12,7 @@ import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_lazy_table.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -56,6 +57,7 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorPage>
       floatingActionButton: M3EFab(
         size: .regular,
         onPressed: () => createDraft(context),
+        tooltip: context.l10n.btn_add,
         icon: const Icon(Symbols.add_rounded),
       ),
       body: SafeArea(
@@ -100,14 +102,13 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorPage>
                 enableRowTap: false,
                 alignment: Alignment.center,
                 header: const SizedBox.shrink(),
-                cellBuilder: (context, item, rowIndex) => M3EIconButton(
-                  variant: .standard,
+                cellBuilder: (context, item, rowIndex) => FSymbolButton(
                   onPressed: () => deleteDraft(context, item.id),
                   icon: Icon(
                     Symbols.delete_rounded,
                     color: context.blendedColors.error,
                   ),
-                  tooltip: MaterialLocalizations.of(
+                  label: MaterialLocalizations.of(
                     context,
                   ).deleteButtonTooltip,
                 ),

@@ -1,4 +1,3 @@
-import 'package:flavormate/core/auth/providers/p_auth.dart';
 import 'package:flavormate/core/constants/breakpoint_constants.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/icon_constants.dart';
@@ -8,6 +7,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_date_time.dart';
 import 'package:flavormate/core/riverpod/pageable_state/p_pageable_state.dart';
 import 'package:flavormate/core/riverpod/pageable_state/pageable_state.dart';
+import 'package:flavormate/core/storage/secure_storage/providers/p_ss_jwt.dart';
 import 'package:flavormate/data/models/core/auth/session_dto.dart';
 import 'package:flavormate/data/models/shared/enums/order_by.dart';
 import 'package:flavormate/data/repositories/core/auth/p_sessions.dart';
@@ -20,6 +20,7 @@ import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/features/settings/settings_account/settings_account_sessions/dialogs/settings_account_sessions_info_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,7 +71,8 @@ class _SettingsAccountSessionsPageState
   @override
   Widget build(BuildContext context) {
     final currentSessionId = ref.watch(
-      pAuthProvider.select((it) => it.sessionId),
+      // Without a login while logging out
+      pSSJwtProvider.select((it) => it.value?.sessionId),
     );
 
     return Scaffold(
@@ -78,9 +80,9 @@ class _SettingsAccountSessionsPageState
         scrollController: _scrollController,
         title: context.l10n.settings_account_sessions_page__title,
         actions: [
-          M3EIconButton(
-            variant: .standard,
+          FSymbolButton(
             onPressed: handleFilterDialog,
+            label: context.l10n.btn_filter,
             icon: const Icon(Symbols.filter_alt_rounded),
           ),
         ],
@@ -88,6 +90,7 @@ class _SettingsAccountSessionsPageState
       floatingActionButton: M3EFab(
         size: .regular,
         onPressed: () => deleteAllSessionsButCurrent(),
+        tooltip: context.l10n.settings_account_sessions_page__delete_all,
         icon: const Icon(Symbols.logout_rounded),
       ),
       body: SafeArea(
@@ -136,19 +139,26 @@ class _SettingsAccountSessionsPageState
                           context: context,
                           tile: FTile(
                             label: link.userAgent?.device ?? '-',
-                            subLabel: link.createdAt.formatter.dateTime
-                                .yyMMddHHmm(context),
-                            onTap: () => openInfoDialog(context, link),
-                            trailing: M3EIconButton(
-                              variant: .standard,
-                              onPressed: currentSession
-                                  ? null
-                                  : () => deleteSession(link),
-                              icon: Icon(
-                                Symbols.delete_rounded,
-                                color: context.blendedColors.error,
+                            subLabel: [
+                              if (currentSession)
+                                context
+                                    .l10n
+                                    .settings_account_sessions_page__current,
+                              link.createdAt.formatter.dateTime.yyMMddHHmm(
+                                context,
                               ),
-                            ),
+                            ].join(' · '),
+                            onTap: () => openInfoDialog(context, link),
+                            trailing: currentSession
+                                ? null
+                                : FSymbolButton(
+                                    onPressed: () => deleteSession(link),
+                                    label: context.l10n.btn_delete,
+                                    icon: Icon(
+                                      Symbols.delete_rounded,
+                                      color: context.blendedColors.error,
+                                    ),
+                                  ),
                           ),
                         );
                       },

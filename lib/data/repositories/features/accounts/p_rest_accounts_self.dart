@@ -46,4 +46,12 @@ class PRestAccountsSelf extends _$PRestAccountsSelf {
 
     return response;
   }
+
+  /// Deletes the account with everything that belongs to it. The tokens can't be
+  /// used afterwards, so end the session.
+  Future<ApiResponse<void>> deleteAccount(String password) async {
+    final client = AccountControllerApi(ref.read(pDioPrivateProvider));
+
+    return await client.deleteAccountsSelf(password: password);
+  }
 }

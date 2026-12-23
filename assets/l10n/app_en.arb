@@ -64,8 +64,24 @@
   "administration_account_management_page__delete_account_hint_1": "All recipes, books, and stories will be deleted.",
   "administration_account_management_page__delete_account_success": "Account deleted.",
   "administration_account_management_page__delete_account_title": "Delete account?",
+  "administration_account_management_page__disable_success": "{name} is now disabled.",
+  "@administration_account_management_page__disable_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "administration_account_management_page__display_name": "Display name",
   "administration_account_management_page__e_mail": "Email",
+  "administration_account_management_page__enable_success": "{name} is now enabled.",
+  "@administration_account_management_page__enable_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "administration_account_management_page__last_activity": "Last activity",
   "administration_account_management_page__on_error": "Error while loading accounts.",
   "administration_account_management_page__password_failure": "The password couldn't be changed.",
@@ -102,6 +118,7 @@
   "auth_recovery_page__recovery_failure": "The email couldn't be sent.",
   "auth_recovery_page__recovery_success": "If there is an account with this address, we've sent an email to it. Please check your inbox.",
   "auth_recovery_page__title": "Restore password",
+  "auth_register_page__account_exists": "This username or email address is already taken.",
   "auth_register_page__display_name": "Display name",
   "auth_register_page__email": "Email",
   "auth_register_page__failure": "Registration failed.",
@@ -122,6 +139,7 @@
   "btn_apply": "Apply",
   "btn_back": "Back",
   "btn_cancel": "Cancel",
+  "btn_clear": "Clear",
   "btn_close": "Close",
   "btn_continue": "Continue",
   "btn_delete": "Delete",
@@ -135,9 +153,13 @@
   "btn_logout": "Log out",
   "btn_next": "Next",
   "btn_no": "No",
+  "btn_previous": "Previous",
+  "btn_publish": "Publish",
   "btn_register": "Register",
+  "btn_remove": "Remove",
   "btn_remove_all": "Remove all",
   "btn_save": "Save",
+  "btn_share": "Share",
   "btn_show_more": "Show more",
   "btn_web": "Web",
   "btn_yes": "Yes",
@@ -187,7 +209,10 @@
   "color__event__spring_2026": "Spring 2026",
   "color__event__summer_2026": "Summer 2026",
   "color__event__winter_2025": "Winter 2025",
+  "common__no_connection": "Couldn't reach the server. Check your connection and try again.",
+  "common__password_wrong": "The current password is wrong.",
   "common__save_on_error": "Couldn't save your changes. Check your connection and try again.",
+  "common__show_picture": "Show picture",
   "course__appetizer": "Appetizer",
   "course__bakery": "Bakery",
   "course__dessert": "Dessert",
@@ -230,6 +255,8 @@
   "f_recipe_guided_dialog__options__font_title": "Font settings",
   "f_recipe_guided_dialog__options__increase_font__title": "Increase font",
   "f_recipe_guided_dialog__options__title": "Options",
+  "f_recipe_ingredient_group_list__less": "Less",
+  "f_recipe_ingredient_group_list__more": "More",
   "f_recipe_ingredient_group_list__title": "Ingredient groups",
   "f_recipe_ingredient_list__amount": "Amount",
   "f_recipe_ingredient_list__ingredient": "Ingredient",
@@ -258,6 +285,14 @@
       "value": {
         "example": "1",
         "type": "num"
+      }
+    }
+  },
+  "f_recipe_ratings__stars": "{value, plural, =1{1 star} other{{value} stars}}",
+  "@f_recipe_ratings__stars": {
+    "placeholders": {
+      "value": {
+        "type": "int"
       }
     }
   },
@@ -322,7 +357,7 @@
   "lang_en": "English",
   "library_item_info_header__private": "Private",
   "library_item_info_header__public": "Public",
-  "library_item_info_header__subscribers": "{count} subscribers",
+  "library_item_info_header__subscribers": "{count, plural, =1{1 subscriber} other{{count} subscribers}}",
   "@library_item_info_header__subscribers": {
     "placeholders": {
       "count": {
@@ -432,6 +467,7 @@
   "recipe_editor_item_diet_page__title": "Dietary preference",
   "recipe_editor_item_durations_page__cook_time": "Cook time",
   "recipe_editor_item_durations_page__description": "Set the prep, cook, and rest times for your recipe.",
+  "recipe_editor_item_durations_page__not_set": "Not set",
   "recipe_editor_item_durations_page__prep_time": "Preparation time",
   "recipe_editor_item_durations_page__rest_time": "Rest time",
   "recipe_editor_item_durations_page__title": "Durations",
@@ -596,9 +632,21 @@
   "recipe_export_page__on_empty": "There aren't any exporters yet.",
   "recipe_export_page__on_error": "Error while loading the exporters.",
   "recipe_export_page__title": "Export",
+  "recipe_import_item_page__download_failed": "The server couldn't load the website. Check the address.",
+  "recipe_import_item_page__file_too_large": "The file is too large.",
+  "recipe_import_item_page__file_type_unsupported": "Only these files can be imported: {types}",
+  "@recipe_import_item_page__file_type_unsupported": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "recipe_import_item_page__file_version_unsupported": "The file comes from a newer server. Update this server first.",
   "recipe_import_item_page__files": "Files",
   "recipe_import_item_page__import_failure": "The recipes couldn't be imported.",
   "recipe_import_item_page__import_success": "Recipes imported successfully.",
+  "recipe_import_item_page__no_recipes_found": "No recipes were found.",
   "recipe_import_item_page__on_empty": "No sources yet. Add a recipe source.",
   "recipe_import_item_page__on_error": "Error while loading the importer.",
   "recipe_import_item_page__urls": "Websites",
@@ -662,12 +710,27 @@
   "server_page__recent_servers": "Recent servers",
   "server_page__title": "Welcome",
   "server_text_field__title": "Server URL",
+  "settings_account_delete_page__books": "Books",
+  "settings_account_delete_page__content": "What will be deleted",
+  "settings_account_delete_page__description": "Your account and everything that belongs to it will be deleted permanently. This cannot be undone.",
+  "settings_account_delete_page__export": "Export your recipes first",
+  "settings_account_delete_page__export_hint": "So that you can keep them",
+  "settings_account_delete_page__failure": "Your account couldn't be deleted.",
+  "settings_account_delete_page__last_admin": "You are the last admin. The server needs at least one.",
+  "settings_account_delete_page__password": "Current password",
+  "settings_account_delete_page__recipes": "Recipes and drafts",
+  "settings_account_delete_page__recipes_hint": "Also for everyone else on this server",
+  "settings_account_delete_page__stories": "Stories",
+  "settings_account_delete_page__submit": "Delete account permanently",
+  "settings_account_delete_page__success": "Your account was deleted.",
+  "settings_account_delete_page__title": "Delete account",
   "settings_account_diet_page__description": "Select your preferred dietary preference.\nThis will determine which recipes are displayed on the home page.",
   "settings_account_diet_page__title": "Change dietary preference",
   "settings_account_email_page__change_email_failure": "Couldn't change your email address. Check your password. The new address must not belong to another account.",
   "settings_account_email_page__change_email_success": "Email updated successfully.",
   "settings_account_email_page__current_email": "Current email address",
   "settings_account_email_page__description": "Change your email address.",
+  "settings_account_email_page__email_taken": "Another account already uses this email address.",
   "settings_account_email_page__new_email_1": "New email",
   "settings_account_email_page__new_email_2": "Repeat new email",
   "settings_account_email_page__password": "Current password",
@@ -706,6 +769,8 @@
   "settings_account_page__change_password_failure": "Failed to update password.",
   "settings_account_page__change_password_hint": "Update your password",
   "settings_account_page__change_password_success": "Password updated successfully.",
+  "settings_account_page__delete": "Delete account",
+  "settings_account_page__delete_hint": "With all recipes, books and stories",
   "settings_account_page__oidc_links": "External connections",
   "settings_account_page__oidc_links_hint": "Manage your account connections",
   "settings_account_page__on_error": "Error while loading the account.",
@@ -731,6 +796,8 @@
   "settings_account_sessions_info_dialog__revoked": "Revoked",
   "settings_account_sessions_info_dialog__title": "Information",
   "settings_account_sessions_info_dialog__version": "App version",
+  "settings_account_sessions_page__current": "This device",
+  "settings_account_sessions_page__delete_all": "End all other sessions",
   "settings_account_sessions_page__delete_all_failure": "The sessions couldn't be closed",
   "settings_account_sessions_page__delete_all_hint": "All other sessions will be closed.\n\nEach device must login again.",
   "settings_account_sessions_page__delete_all_success": "Sessions closed successfully",
@@ -807,6 +874,7 @@
   "suggestion_page__hint__bakery": "In the mood for something sweet? Here are some random baking recipes for you.",
   "suggestion_page__hint__main_dish": "What are we cooking today? Discover random main dishes.",
   "suggestion_page__on_empty": "Suggestions couldn't be loaded.",
+  "suggestion_page__refresh": "Other suggestions",
   "suggestion_page__title": "Suggestions",
   "suggestion_page__title_bakery": "Baking recipes",
   "suggestion_page__title_cooking": "Cooking recipes",

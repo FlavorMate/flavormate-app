@@ -80,6 +80,10 @@ abstract class RouteConstants {
     '/settings/account',
     'settings_account',
   );
+  static const RouteConstant SettingsAccountDelete = RouteConstant(
+    '/settings/account/delete',
+    'settings_account_delete',
+  );
   static const RouteConstant SettingsAccountDiet = RouteConstant(
     '/settings/account/diet',
     'settings_account_diet',

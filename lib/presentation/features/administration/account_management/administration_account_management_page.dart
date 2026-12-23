@@ -18,6 +18,7 @@ import 'package:flavormate/presentation/common/widgets/f_circle_avatar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_lazy_table.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_actions_dialog.dart';
 import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_new_account_dialog.dart';
@@ -69,9 +70,9 @@ class _AccountManagementPageState
         scrollController: _scrollController,
         title: context.l10n.administration_account_management_page__title,
         actions: [
-          M3EIconButton(
-            variant: .standard,
+          FSymbolButton(
             onPressed: handleFilterDialog,
+            label: context.l10n.btn_filter,
             icon: const Icon(Symbols.filter_alt_rounded),
           ),
         ],
@@ -79,6 +80,7 @@ class _AccountManagementPageState
       floatingActionButton: M3EFab(
         size: .regular,
         onPressed: createAccount,
+        tooltip: context.l10n.btn_add,
         icon: const Icon(Symbols.add_rounded),
       ),
       body: SafeArea(
@@ -328,6 +330,18 @@ class _AccountManagementPageState
 
     if (response.hasError) {
       context.showErrorSnackBar(context.l10n.common__save_on_error);
+    } else {
+      context.showTextSnackBar(
+        enabled
+            ? context.l10n
+                  .administration_account_management_page__enable_success(
+                    account.displayName,
+                  )
+            : context.l10n
+                  .administration_account_management_page__disable_success(
+                    account.displayName,
+                  ),
+      );
     }
   }
 

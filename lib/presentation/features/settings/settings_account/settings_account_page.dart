@@ -122,12 +122,31 @@ class SettingsAccountPage extends ConsumerWidget {
                     ),
                   ],
                 ),
+                FTileGroup(
+                  items: [
+                    FTile(
+                      label: context.l10n.settings_account_page__delete,
+                      subLabel: context.l10n.settings_account_page__delete_hint,
+                      leading: FTileIcon(
+                        icon: Symbols.person_remove_rounded,
+                        iconBackgroundColor: context.colorScheme.errorContainer,
+                        iconForegroundColor:
+                            context.colorScheme.onErrorContainer,
+                      ),
+                      onTap: () => deleteAccount(context),
+                    ),
+                  ],
+                ),
               ],
             ),
           );
         },
       ),
     );
+  }
+
+  void deleteAccount(BuildContext context) {
+    context.routes.settingsAccountDelete();
   }
 
   void manageDiet(BuildContext context) {

@@ -53,6 +53,7 @@ class _RecipeEditorItemPageState extends ConsumerState<RecipeEditorItemPage> {
       floatingActionButtonBuilder: (context, data) => M3EFab(
         size: .regular,
         onPressed: () => openPreview(context, data),
+        tooltip: context.l10n.btn_continue,
         icon: const Icon(Symbols.chevron_right_rounded),
       ),
       builder: (_, data) => SafeArea(

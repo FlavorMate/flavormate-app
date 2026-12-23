@@ -18,6 +18,7 @@ import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_builder.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -79,6 +80,7 @@ class _RecipeEditorItemFilesPageState
       floatingActionButton: M3EFab(
         size: .regular,
         onPressed: () => addImage(),
+        tooltip: context.l10n.btn_add,
         icon: const Icon(Symbols.add_rounded),
       ),
       body: SafeArea(
@@ -433,9 +435,9 @@ class _FileMenu extends StatelessWidget {
     return M3EMenu.entries(
       // Otherwise, the label would become part of the row
       anchorBuilder: (_, open) => MergeSemantics(
-        child: M3EIconButton(
-          variant: .standard,
-          semanticLabel: MaterialLocalizations.of(context).showMenuTooltip,
+        child: FSymbolButton(
+          showTooltip: false,
+          label: MaterialLocalizations.of(context).showMenuTooltip,
           onPressed: open,
           icon: const Icon(Symbols.more_vert_rounded),
         ),

@@ -1,3 +1,4 @@
+import 'package:flavormate/core/navigation/p_go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +29,7 @@ void main() {
       app.sees(l10n.settings_account_page__change_password_success);
       expect(app.server.passwords['anna'], 'Better-Horse-2');
       expect(app.server.sessions, hasLength(1));
+      app.seesNot(Symbols.check_circle_rounded);
       await app.step('Changed');
 
       // This device stays logged in
@@ -44,7 +46,7 @@ void main() {
     await app.tap(l10n.settings_account_page__change_password);
     await app.enterPasswords('wrong', 'Better-Horse-2');
     await app.tap(Symbols.save_rounded);
-    app.sees(l10n.settings_account_page__change_password_failure);
+    app.sees(l10n.common__password_wrong);
     expect(app.server.passwords['anna'], SimulatedServer.password);
     await app.step('Wrong password');
     await app.wait(const Duration(seconds: 5));
@@ -88,7 +90,7 @@ void main() {
 
       await app.enterEmail('ben@example.com');
       await app.tap(Symbols.save_rounded);
-      app.sees(l10n.settings_account_email_page__change_email_failure);
+      app.sees(l10n.settings_account_email_page__email_taken);
       expect(account['email'], 'anna@example.com');
       await app.step('Address taken');
       await app.wait(const Duration(seconds: 5));
@@ -144,6 +146,11 @@ void main() {
       await app.openAccountSettings();
       await app.tap(l10n.settings_account_page__sessions);
       await app.finds('Old phone');
+      // The session of this device is marked and can't be deleted
+      await app.finds(
+        find.textContaining(l10n.settings_account_sessions_page__current),
+      );
+      expect(find.byIcon(Symbols.delete_rounded), findsNWidgets(3));
       await app.step('Sessions');
 
       await app.tap('Old phone');
@@ -316,6 +323,127 @@ void main() {
       await app.step('Recipe');
     },
   );
+
+  testFlow(
+    'The session ends while a page is open',
+    prepare: (server) => server.addSession('Old phone'),
+    (app) async {
+      final l10n = app.l10n;
+      await app.openAccountSettings();
+      app.server.endAllSessions();
+      await app.tap(l10n.settings_account_page__sessions);
+      await app.wait(const Duration(seconds: 2));
+      expect(app.location, '/server');
+      // No page of the account is left behind this one
+      expect(navigationKey.currentState!.canPop(), false);
+      await app.step('Logged out');
+    },
+  );
+
+  testFlow(
+    'Deleting the own account',
+    looks: Look.values,
+    prepare: (server) => server
+      ..addAccount('ben', 'Ben Example', 'Correct-Horse-2')
+      ..accounts.last['roles'] = ['User', 'Admin']
+      ..addRecipe('Pancakes')
+      ..addSession('Old phone'),
+    (app) async {
+      final l10n = app.l10n;
+      await app.openAccountSettings();
+      await app.tap(l10n.settings_account_page__delete);
+      await app.step('Page');
+      await app.tap(l10n.settings_account_delete_page__submit);
+      app.sees(l10n.validator__is_empty);
+
+      await app.type(l10n.settings_account_delete_page__password, 'wrong');
+      await app.tap(l10n.settings_account_delete_page__submit);
+      app.sees(l10n.common__password_wrong);
+      expect(app.server.accounts, hasLength(2));
+      await app.step('Wrong password');
+
+      await app.type(
+        l10n.settings_account_delete_page__password,
+        SimulatedServer.password,
+      );
+      app.seesNot(l10n.common__password_wrong);
+      await app.tap(l10n.settings_account_delete_page__submit);
+      expect(app.server.accounts.single['username'], 'ben');
+      expect(app.server.recipes, isEmpty);
+      expect(app.server.sessions, isEmpty);
+      expect(app.location, '/server');
+      app.sees(l10n.settings_account_delete_page__success);
+      await app.step('Deleted');
+      // No page of the deleted account is left behind this one
+      expect(find.byType(BackButtonIcon), findsNothing);
+      expect(navigationKey.currentState!.canPop(), false);
+
+      await app.open();
+      expect(app.location, '/server');
+    },
+  );
+
+  testFlow(
+    'The last admin deletes the own account',
+    prepare: (server) => server.accounts.single['roles'] = ['User', 'Admin'],
+    (app) async {
+      final l10n = app.l10n;
+      await app.openAccountSettings();
+      await app.tap(l10n.settings_account_page__delete);
+      await app.type(
+        l10n.settings_account_delete_page__password,
+        SimulatedServer.password,
+      );
+      await app.tap(l10n.settings_account_delete_page__submit);
+      app.sees(l10n.settings_account_delete_page__last_admin);
+      expect(app.server.accounts, hasLength(1));
+      await app.step('Last admin');
+    },
+  );
+
+  testFlow(
+    'Deleting the own account fails, then works',
+    prepare: (server) => server
+      ..accounts.single['roles'] = ['User']
+      ..failNext(
+        'POST /v3/accounts/self/delete',
+        answer: SimulatedServer.error(500, 'INTERNAL_ERROR'),
+      ),
+    (app) async {
+      final l10n = app.l10n;
+      await app.openAccountSettings();
+      await app.tap(l10n.settings_account_page__delete);
+      // This account may not export
+      app.seesNot(l10n.settings_account_delete_page__export);
+      await app.type(
+        l10n.settings_account_delete_page__password,
+        SimulatedServer.password,
+      );
+      await app.tap(l10n.settings_account_delete_page__submit);
+      app.sees(l10n.settings_account_delete_page__failure);
+
+      app.server.online = false;
+      await app.tap(l10n.settings_account_delete_page__submit);
+      app.sees(l10n.common__no_connection);
+      await app.step('No connection');
+      expect(app.server.accounts, hasLength(1));
+
+      app.server.online = true;
+      await app.tap(l10n.settings_account_delete_page__submit);
+      expect(app.server.accounts, isEmpty);
+      expect(app.location, '/server');
+    },
+  );
+
+  testFlow('Exporting recipes before deleting the account', (app) async {
+    final l10n = app.l10n;
+    await app.openAccountSettings();
+    await app.tap(l10n.settings_account_page__delete);
+    await app.tap(l10n.settings_account_delete_page__export);
+    expect(app.location, '/recipe-export');
+    await app.back();
+    app.sees(l10n.settings_account_delete_page__submit);
+  });
 
   testFlow('The account without a connection', (app) async {
     await app.openAccountDialog();

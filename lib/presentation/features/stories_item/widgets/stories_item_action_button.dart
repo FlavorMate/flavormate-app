@@ -1,4 +1,5 @@
 import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,8 +22,8 @@ class StoriesItemActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return M3EMenu.entries(
-      anchorBuilder: (_, open) => M3EIconButton(
-        variant: .standard,
+      anchorBuilder: (_, open) => FSymbolButton(
+        label: MaterialLocalizations.of(context).showMenuTooltip,
         icon: const Icon(Symbols.more_vert_rounded),
         onPressed: open,
       ),

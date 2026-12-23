@@ -6,12 +6,12 @@ import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_instruction_groups_item_instruction/providers/p_recipe_editor_item_instruction_groups_item_instruction.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/widgets/recipe_editor_item_loading_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -93,9 +93,9 @@ class _RecipeEditorItemInstructionGroupsItemInstructionPageState
               color: context.colorScheme.onSurface,
               getProgress: (ingredient) => ingredient.validPercent,
             ),
-            M3EIconButton(
-              variant: .standard,
+            FSymbolButton(
               onPressed: deleteInstruction,
+              label: context.l10n.btn_delete,
               icon: Icon(
                 Symbols.delete_rounded,
                 color: context.blendedColors.error,

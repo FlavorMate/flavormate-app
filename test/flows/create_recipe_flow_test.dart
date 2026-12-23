@@ -66,6 +66,7 @@ void main() {
       });
 
       await app.inPage(l10n.recipe_editor_item_page__durations, () async {
+        await app.finds(l10n.recipe_editor_item_durations_page__not_set);
         await app.tap(l10n.recipe_editor_item_durations_page__cook_time);
         await app.type(l10n.time__minutes_long, '25');
         await app.step('Duration');
@@ -74,6 +75,7 @@ void main() {
           find.byType(RecipeEditorItemDurationsPageDurationPicker),
           findsNothing,
         );
+        await app.finds('25 ${l10n.time__minutes_short}');
         expect(app.draft['cookTime'], 'PT25M');
         await app.step('Durations');
       });

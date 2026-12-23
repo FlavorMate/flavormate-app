@@ -11,6 +11,7 @@ import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dar
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_color.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_rounded_list_tile.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_instruction_groups_item/providers/p_recipe_editor_item_instruction_groups_item.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/widgets/recipe_editor_item_loading_page.dart';
@@ -102,9 +103,9 @@ class _RecipeEditorItemInstructionGroupsItemPageState
               color: context.colorScheme.onSurface,
               getProgress: (group) => group.validPercent,
             ),
-            M3EIconButton(
-              variant: .standard,
+            FSymbolButton(
               onPressed: deleteIngredientGroup,
+              label: context.l10n.btn_delete,
               icon: Icon(
                 Symbols.delete_rounded,
                 color: context.blendedColors.error,

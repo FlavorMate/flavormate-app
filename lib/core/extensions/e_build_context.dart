@@ -393,6 +393,10 @@ class Routes {
     return context.pushNamed(RouteConstants.SettingsAccount.name);
   }
 
+  Future settingsAccountDelete() {
+    return context.pushNamed(RouteConstants.SettingsAccountDelete.name);
+  }
+
   Future settingsAccountDiet() {
     return context.pushNamed(RouteConstants.SettingsAccountDiet.name);
   }

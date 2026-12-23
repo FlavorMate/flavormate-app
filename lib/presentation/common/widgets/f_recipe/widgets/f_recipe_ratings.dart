@@ -4,8 +4,8 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/repositories/extension/ratings/p_rest_ratings_id.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -112,8 +112,11 @@ class FRecipeRatings extends StatelessWidget {
                               SizedBox(
                                 height: 40,
                                 width: 40,
-                                child: M3EIconButton(
-                                  variant: .standard,
+                                child: FSymbolButton(
+                                  showTooltip: false,
+                                  label: context.l10n.f_recipe_ratings__stars(
+                                    i.toInt(),
+                                  ),
                                   icon: Icon(
                                     Symbols.star_rounded,
                                     fill: (data?.ownRating ?? 0) >= i ? 1 : 0,
@@ -126,8 +129,8 @@ class FRecipeRatings extends StatelessWidget {
                               SizedBox(
                                 height: 40,
                                 width: 40,
-                                child: M3EIconButton(
-                                  variant: .standard,
+                                child: FSymbolButton(
+                                  label: context.l10n.btn_delete,
                                   icon: Icon(
                                     Symbols.delete_rounded,
                                     color: context.blendedColors.error,

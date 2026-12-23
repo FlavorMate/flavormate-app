@@ -15,13 +15,12 @@ import 'package:flavormate/presentation/common/widgets/f_guide_card/f_guide_card
 import 'package:flavormate/presentation/common/widgets/f_recipe/dialogs/f_recipe_guided_desktop_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/dialogs/f_recipe_guided_dialog_action_row.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/dialogs/f_recipe_guided_mobile_dialog.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_group.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_3_expressive/material_3_expressive.dart'
-    show M3EIconButton;
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sliding_panel_kit/sliding_panel_kit.dart';
@@ -155,9 +154,9 @@ class _FRecipeGuidedDialog extends ConsumerState<FRecipeGuidedDialog> {
           title: widget.recipe.label,
           scrollController: null,
           actions: [
-            M3EIconButton(
-              variant: .standard,
+            FSymbolButton(
               onPressed: showOptions,
+              label: MaterialLocalizations.of(context).showMenuTooltip,
               icon: const Icon(Symbols.more_vert_rounded),
             ),
           ],

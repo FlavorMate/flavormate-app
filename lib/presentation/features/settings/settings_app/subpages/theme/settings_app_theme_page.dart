@@ -85,6 +85,7 @@ class _SettingsAppThemePageState extends ConsumerState<SettingsAppThemePage> {
           floatingActionButton: M3EFab(
             size: .regular,
             onPressed: setTheme,
+            tooltip: context.l10n.btn_save,
             icon: const Icon(Symbols.save_rounded),
           ),
           body: SafeArea(

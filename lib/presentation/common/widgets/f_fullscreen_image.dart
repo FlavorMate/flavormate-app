@@ -96,46 +96,50 @@ class _FFullscreenImageState extends ConsumerState<FFullscreenImage> {
                     child: M3EFab(
                       size: .regular,
                       onPressed: () => context.pop(),
+                      tooltip: context.l10n.btn_close,
                       icon: const Icon(Symbols.close_rounded),
                     ),
                   ),
-                  Positioned(
-                    bottom: PADDING,
-                    left: 0,
-                    right: 0,
-                    child: Row(
-                      mainAxisAlignment: .center,
-                      children: [
-                        M3EButtonGroup(
-                          type: .connected,
-                          onSelectedIndexChanged: (index) {
-                            switch (index) {
-                              case 0:
-                                previousPage();
-                                return;
-                              case 1:
-                                nextPage();
-                                return;
-                            }
-                          },
-                          actions: [
-                            M3EButtonGroupAction(
-                              decoration: getDecoration(_currentPage > 0),
-                              enabled: _currentPage > 0,
-                              icon: const Icon(Symbols.arrow_back_rounded),
-                            ),
-                            M3EButtonGroupAction(
-                              decoration: getDecoration(
-                                _currentPage < widget.urls.length - 1,
+                  if (widget.urls.length > 1)
+                    Positioned(
+                      bottom: PADDING,
+                      left: 0,
+                      right: 0,
+                      child: Row(
+                        mainAxisAlignment: .center,
+                        children: [
+                          M3EButtonGroup(
+                            type: .connected,
+                            onSelectedIndexChanged: (index) {
+                              switch (index) {
+                                case 0:
+                                  previousPage();
+                                  return;
+                                case 1:
+                                  nextPage();
+                                  return;
+                              }
+                            },
+                            actions: [
+                              M3EButtonGroupAction(
+                                decoration: getDecoration(_currentPage > 0),
+                                enabled: _currentPage > 0,
+                                tooltip: context.l10n.btn_previous,
+                                icon: const Icon(Symbols.arrow_back_rounded),
                               ),
-                              enabled: _currentPage < widget.urls.length - 1,
-                              icon: const Icon(Symbols.arrow_forward_rounded),
-                            ),
-                          ],
-                        ),
-                      ],
+                              M3EButtonGroupAction(
+                                decoration: getDecoration(
+                                  _currentPage < widget.urls.length - 1,
+                                ),
+                                enabled: _currentPage < widget.urls.length - 1,
+                                tooltip: context.l10n.btn_next,
+                                icon: const Icon(Symbols.arrow_forward_rounded),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),

@@ -112,49 +112,61 @@ class FImageCard extends ConsumerWidget {
                   ),
                 ),
               if (label != null || subLabel != null)
-                OverflowBox(
-                  alignment: Alignment.bottomLeft,
-                  minWidth: contentWidth,
-                  maxWidth: contentWidth,
-                  child: Padding(
-                    padding: const EdgeInsets.all(PADDING),
-                    child: Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Opacity(
-                        opacity: opacity,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (label != null)
-                              FText(
-                                label!,
-                                style: FTextStyle.titleLarge,
-                                fontSize: 20,
-                                maxLines: overflown ? 3 : 4,
-                                fontWeight: FontWeight.w600,
-                                textOverflow: TextOverflow.ellipsis,
-                                color: FTextColor.white,
-                              ),
-                            if (subLabel != null)
-                              FText(
-                                subLabel!,
-                                style: FTextStyle.bodyMedium,
-                                maxLines: overflown ? 1 : 2,
-                                textOverflow: TextOverflow.ellipsis,
-                                color: FTextColor.white,
-                              ),
-                          ],
+                // A card that can be tapped is read as one button
+                ExcludeSemantics(
+                  excluding: onTap != null,
+                  child: OverflowBox(
+                    alignment: Alignment.bottomLeft,
+                    minWidth: contentWidth,
+                    maxWidth: contentWidth,
+                    child: Padding(
+                      padding: const EdgeInsets.all(PADDING),
+                      child: Align(
+                        alignment: Alignment.bottomLeft,
+                        child: Opacity(
+                          // Without space for the text, screen readers still need it
+                          alwaysIncludeSemantics: true,
+                          opacity: opacity,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (label != null)
+                                FText(
+                                  label!,
+                                  style: FTextStyle.titleLarge,
+                                  fontSize: 20,
+                                  maxLines: overflown ? 3 : 4,
+                                  fontWeight: FontWeight.w600,
+                                  textOverflow: TextOverflow.ellipsis,
+                                  color: FTextColor.white,
+                                ),
+                              if (subLabel != null)
+                                FText(
+                                  subLabel!,
+                                  style: FTextStyle.bodyMedium,
+                                  maxLines: overflown ? 1 : 2,
+                                  textOverflow: TextOverflow.ellipsis,
+                                  color: FTextColor.white,
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               if (onTap != null)
-                GestureDetector(
-                  onTap: onTap,
-                  child: const MouseRegion(
-                    cursor: SystemMouseCursors.click,
+                Semantics(
+                  button: true,
+                  label: label == null && subLabel == null
+                      ? context.l10n.common__show_picture
+                      : [label, subLabel].nonNulls.join(', '),
+                  child: GestureDetector(
+                    onTap: onTap,
+                    child: const MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                    ),
                   ),
                 ),
             ],

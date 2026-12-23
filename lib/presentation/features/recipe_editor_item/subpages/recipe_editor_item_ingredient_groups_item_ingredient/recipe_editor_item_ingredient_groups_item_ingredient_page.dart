@@ -10,6 +10,7 @@ import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_ingredient_groups_item_ingredient/dialogs/recipe_editor_item_ingredient_groups_item_ingredient_page_nutrition_picker.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_ingredient_groups_item_ingredient/providers/p_recipe_editor_item_ingredient_groups_item_ingredient.dart';
@@ -114,9 +115,9 @@ class _RecipeEditorIngredientPageState
               color: context.colorScheme.onSurface,
               getProgress: (instruction) => instruction.validPercent,
             ),
-            M3EIconButton(
-              variant: .standard,
+            FSymbolButton(
               onPressed: deleteInstruction,
+              label: context.l10n.btn_delete,
               icon: Icon(
                 Symbols.delete_rounded,
 
@@ -138,6 +139,9 @@ class _RecipeEditorIngredientPageState
                     label: context
                         .l10n
                         .recipe_editor_item_ingredient_groups_item_ingredient_page__amount,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     onChanged: setAmount,
                     clear: () => setAmount(''),
                   ),

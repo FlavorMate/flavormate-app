@@ -9,6 +9,7 @@ import 'package:flavormate/data/repositories/features/search/p_search.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_search/f_search_no_result.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/features/home/widgets/search/providers/p_search_bar_value.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -56,15 +57,15 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
       ),
       viewOnSubmitted: _openSuggestion,
       viewHintText: context.l10n.home_search_bar__search_hint,
-      viewLeading: M3EIconButton(
-        variant: .standard,
+      viewLeading: FSymbolButton(
         onPressed: _close,
+        label: MaterialLocalizations.of(context).backButtonTooltip,
         icon: const Icon(Symbols.arrow_back_rounded),
       ),
       viewTrailing: [
-        M3EIconButton(
-          variant: .standard,
+        FSymbolButton(
           onPressed: _reset,
+          label: context.l10n.btn_close,
           icon: const Icon(Symbols.close_rounded),
         ),
       ],
@@ -124,11 +125,11 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
 
         return ListTile(
           title: Text(historyItem),
-          trailing: M3EIconButton(
-            variant: .standard,
+          trailing: FSymbolButton(
             onPressed: () {
               ref.read(pSPSearchHistoryProvider.notifier).remove(historyItem);
             },
+            label: context.l10n.btn_delete,
             icon: Icon(
               Symbols.delete_rounded,
               color: context.blendedColors.error,
