@@ -151,7 +151,9 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
     context.pop();
 
     if (url.hasError) {
-      context.showTextSnackBar("Couldn't share recipe");
+      context.showTextSnackBar(
+        context.l10n.recipes_item_page__share_on_error,
+      );
       return;
     }
 

@@ -604,6 +604,7 @@
   "recipes_item_page__delete_title": "Delete this recipe?",
   "recipes_item_page__edit_on_error": "Error while opening the editor.",
   "recipes_item_page__on_error": "Error while loading the recipe.",
+  "recipes_item_page__share_on_error": "The recipe couldn't be shared.",
   "recipes_item_page__share_text": "Here's the recipe for \"{label}\" 🍽️",
   "@recipes_item_page__share_text": {
     "placeholders": {

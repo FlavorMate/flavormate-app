@@ -604,6 +604,7 @@
   "recipes_item_page__delete_title": "Möchtest du dieses Rezept löschen?",
   "recipes_item_page__edit_on_error": "Fehler beim Öffnen des Editors.",
   "recipes_item_page__on_error": "Fehler beim Laden des Rezepts.",
+  "recipes_item_page__share_on_error": "Das Rezept konnte nicht geteilt werden.",
   "recipes_item_page__share_text": "Hier ist das Rezept für „{label}“ 🍽️",
   "@recipes_item_page__share_text": {
     "placeholders": {
