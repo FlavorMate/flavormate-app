@@ -11,7 +11,6 @@ import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/mixins/f_order_mixin.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_lazy_sliver_grid.dart';
-import 'package:flavormate/presentation/common/slivers/f_lazy_sliver_list.dart';
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_content_side_card.dart';

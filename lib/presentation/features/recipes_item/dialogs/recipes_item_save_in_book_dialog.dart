@@ -9,7 +9,6 @@ import 'package:flavormate/core/riverpod/pageable_state/pageable_state.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_recipe.dart';
 import 'package:flavormate/data/models/shared/enums/order_by.dart';
 import 'package:flavormate/data/repositories/features/books/p_rest_books_own.dart';
-import 'package:flavormate/presentation/common/dialogs/f_alert_dialog.dart';
 import 'package:flavormate/presentation/common/mixins/f_order_mixin.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_lazy_sliver_list.dart';
@@ -20,7 +19,6 @@ import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -166,94 +164,6 @@ class _RecipesItemSaveInBookDialogState
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-
-    return FAlertDialog(
-      scrollable: false,
-      title: context.l10n.recipes_item_save_in_book_dialog__title,
-      negativeLabel: context.l10n.btn_close,
-      actions: [
-        M3EButton.icon(
-          style: .tonal,
-          onPressed: handleFilterDialog,
-          label: Text(context.l10n.btn_filter),
-          icon: const Icon(Symbols.filter_alt_rounded),
-        ),
-      ],
-      child: ConstrainedBox(
-        constraints: const .new(maxHeight: 250),
-        child: FProviderState(
-          provider: provider,
-          onError: FEmptyMessage(
-            title: context.l10n.recipes_item_save_in_book_dialog__on_error,
-            icon: IconConstants.errorIcon,
-          ),
-          onEmpty: FEmptyMessage(
-            title: context.l10n.recipes_item_save_in_book_dialog__on_empty,
-            icon: IconConstants.emptyIcon,
-          ),
-          child: CustomScrollView(
-            controller: _scrollController,
-            slivers: [
-              FLazySliverList(
-                key: orderKey,
-                provider: provider,
-                pageProvider: widget.pageProvider,
-                scrollController: _scrollController,
-                itemBuilder: (item, index, first, last) {
-                  return FutureBuilder(
-                    future: recipeInBook(item.id, widget.recipe.id),
-                    builder: (_, data) {
-                      if (!data.hasData) {
-                        return FTile.manual(
-                          first: first,
-                          last: last,
-                          context: context,
-                          disabled: true,
-                          tile: FTile(
-                            disabled: true,
-                            leading: const Icon(
-                              Symbols.circle_rounded,
-                              color: Colors.grey,
-                            ),
-                            label: item.label,
-                            subLabel: context.l10n
-                                .categories_page__recipe_counter(
-                                  item.recipeCount,
-                                ),
-                            onTap: () {},
-                          ),
-                        );
-                      }
-
-                      return FTile.manual(
-                        first: first,
-                        last: last,
-                        context: context,
-                        tile: FTile(
-                          leading: Icon(
-                            data.data == true
-                                ? Symbols.check_circle_rounded
-                                : Symbols.circle_rounded,
-                            color: context.colorScheme.primary,
-                          ),
-                          label: item.label,
-                          subLabel: context.l10n
-                              .categories_page__recipe_counter(
-                                item.recipeCount,
-                              ),
-                          onTap: () =>
-                              toggleRecipeInBook(item.id, widget.recipe.id),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ],
           ),
         ),
       ),
