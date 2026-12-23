@@ -5,7 +5,8 @@
 </p>
 
 FlavorMate is your personal, self-hosted, open-source recipe management app, available on iOS, macOS, Android, Windows
-and as a web application. You can also build it from source for Linux. Organize your culinary creations by categorizing
+and as a web application. You can also build it from source for
+Linux, after [generating the Linux project files](docs/development/build.md#linux). Organize your culinary creations by categorizing
 and tagging them to suit your needs. Whether you’re crafting a recipe from scratch or importing one from the web,
 FlavorMate makes it easy.
 
@@ -252,7 +253,7 @@ Follow these steps to build the app locally:
 2. Download the [Product Bezels](https://developer.apple.com/design/resources/#product-bezels) and place them in
    `test/_resources/device_frames/insert`. (See [ReadME.md](test/_resources/device_frames/insert/ReadME.md))
 3. *(Optional)* insert OIDC Logos as base64 encoded images in
-   `test/_resources/oidc_logos` ([see example](test/_resources/oidc_files/example_oidc.dart)) and add them
+   `test/_resources/oidc_files` ([see example](test/_resources/oidc_files/example_oidc.dart)) and add them
    to [oidcs.dart](test/test_data/oidc/oidcs.dart)
 4. Run `flutter pub get` to fetch all dependencies
 5. Run `dart run build_runner build` to generate necessary code
