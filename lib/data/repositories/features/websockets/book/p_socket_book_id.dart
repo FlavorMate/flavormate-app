@@ -17,7 +17,7 @@ class PSocketBookId extends _$PSocketBookId {
   Stream<String?> build(String id) async* {
     // Since auth in websockets is not supported in web, disable them here
     if (kIsWeb || kIsWasm) {
-      yield null;
+      return;
     }
 
     final server = ref.watch(pSPCurrentServerProvider)!;
