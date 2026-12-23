@@ -128,6 +128,19 @@ class SimulatedServer implements HttpClientAdapter {
       200,
       _accountPreview(_find(accounts, it.parameters['id'])),
     ),
+    'GET /v3/accounts/{id}/recipes': (it) => _page(
+      it,
+      recipes
+          .where((r) => (r['ownedBy'] as Json)['id'] == it.parameters['id'])
+          .map(_recipePreview),
+    ),
+    'GET /v3/accounts/{id}/stories': (it) => _page(it, const []),
+    'GET /v3/accounts/{id}/books': (it) => _bookPage(it, (book) {
+      final id = it.parameters['id'];
+      return ((book['ownedBy'] as Json)['id'] == id ||
+              _subscribers(book).contains(id)) &&
+          (book['visible'] == true || _isOwner(book, it));
+    }),
 
     // Lists
     'GET /v3/units': (it) => _page(it, _units(it.query['language']!)),
@@ -135,8 +148,60 @@ class SimulatedServer implements HttpClientAdapter {
         _page(it, _categoryGroups(it.query['language']!)),
     'GET /v3/highlights': (it) => _page(it, const []),
     'GET /v3/stories': (it) => _page(it, const []),
-    'GET /v3/books': (it) => _page(it, books),
-    'GET /v3/books/own': (it) => _page(it, books),
+
+    // Books
+    'GET /v3/books': (it) => _bookPage(
+      it,
+      (book) =>
+          _isOwner(book, it) || _subscribers(book).contains(it.account['id']),
+    ),
+    'GET /v3/books/own': (it) => _bookPage(it, (book) => _isOwner(book, it)),
+    'POST /v3/books': (it) => Answer(
+      200,
+      _newBook(it.account, _requireText(it.json['label']))['id'],
+    ),
+    'GET /v3/books/{id}': (it) => Answer(200, _bookJson(_visibleBook(it))),
+    'PUT /v3/books/{id}': _updateBook,
+    'DELETE /v3/books/{id}': (it) {
+      books.remove(_ownBook(it));
+      return Answer.nothing;
+    },
+    'GET /v3/books/{id}/recipes': (it) {
+      final ids = _visibleBook(it)['_recipes'] as List;
+      return _page(
+        it,
+        recipes.where((it) => ids.contains(it['id'])).map(_recipePreview),
+      );
+    },
+    'GET /v3/books/{bookId}/recipes/{recipeId}': (it) => Answer(
+      200,
+      (_visibleBook(it)['_recipes'] as List).contains(
+        it.parameters['recipeId'],
+      ),
+    ),
+    'PUT /v3/books/{bookId}/recipes/{recipeId}': (it) {
+      final ids = _ownBook(it)['_recipes'] as List;
+      final recipe = _find(recipes, it.parameters['recipeId']);
+      if (!ids.contains(recipe['id'])) ids.add(recipe['id']);
+      return Answer.nothing;
+    },
+    'DELETE /v3/books/{bookId}/recipes/{recipeId}': (it) {
+      (_ownBook(it)['_recipes'] as List).remove(it.parameters['recipeId']);
+      return Answer.nothing;
+    },
+    'GET /v3/books/{id}/subscriber': (it) => Answer(
+      200,
+      _subscribers(_visibleBook(it)).contains(it.account['id']),
+    ),
+    'PUT /v3/books/{id}/subscriber': (it) {
+      final ids = _subscribers(_visibleBook(it));
+      if (!ids.contains(it.account['id'])) ids.add(it.account['id']);
+      return Answer.nothing;
+    },
+    'DELETE /v3/books/{id}/subscriber': (it) {
+      _subscribers(_visibleBook(it)).remove(it.account['id']);
+      return Answer.nothing;
+    },
 
     // Recipes
     'GET /v3/recipes': (it) => _page(it, recipes.map(_recipePreview)),
@@ -201,14 +266,29 @@ class SimulatedServer implements HttpClientAdapter {
   }
 
   /// The tokens the app stores after a login.
-  Json newTokens([String username = SimulatedServer.username]) {
-    final account = accounts.firstWhere((it) => it['username'] == username);
-    return _newTokens(account['id'] as String, newId());
-  }
+  Json newTokens([String username = SimulatedServer.username]) =>
+      _newTokens(_account(username)['id'] as String, newId());
+
+  Json _account(String username) =>
+      accounts.firstWhere((it) => it['username'] == username);
+
+  /// A book of [username]. The recipes have to exist already.
+  Json addBook(
+    String label, {
+    String username = SimulatedServer.username,
+    bool visible = false,
+    List<Json> recipes = const [],
+  }) => _newBook(_account(username), label)
+    ..['visible'] = visible
+    ..['_recipes'] = [for (final recipe in recipes) recipe['id']];
 
   /// A complete recipe of [username].
-  Json addRecipe(String label, {String username = SimulatedServer.username}) {
-    final account = accounts.firstWhere((it) => it['username'] == username);
+  Json addRecipe(
+    String label, {
+    String username = SimulatedServer.username,
+    bool photo = false,
+  }) {
+    final account = _account(username);
     final recipe = _newRecipe(account)
       ..addAll({
         'label': label,
@@ -245,6 +325,12 @@ class SimulatedServer implements HttpClientAdapter {
           },
         ],
       });
+    if (photo) {
+      final file = _newFile('recipes', recipe, SimulatedServer.photo)
+        ..remove('temporary');
+      recipe['files'] = [file];
+      recipe['cover'] = file;
+    }
     recipes.add(recipe);
     return recipe;
   }
@@ -618,6 +704,79 @@ class SimulatedServer implements HttpClientAdapter {
         ],
       },
     ];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Books
+
+  Json _newBook(Json account, String label) {
+    final book = <String, dynamic>{
+      'id': newId(),
+      'version': 1,
+      'createdOn': _now(),
+      'lastModifiedOn': _now(),
+      'ownedBy': _accountPreview(account),
+      'label': label,
+      'visible': false,
+      '_recipes': <Object?>[],
+      '_subscribers': <Object?>[],
+    };
+    books.add(book);
+    return book;
+  }
+
+  Json _bookJson(Json book) {
+    final ids = book['_recipes'] as List;
+    final contents = recipes.where((it) => ids.contains(it['id']));
+    return {
+      ..._public(book),
+      'cover': contents.map((it) => it['cover']).nonNulls.firstOrNull,
+      'recipeCount': contents.length,
+      'subscriberCount': _subscribers(book).length,
+    };
+  }
+
+  Answer _bookPage(ServerRequest it, bool Function(Json book) test) =>
+      _page(it, books.where(test).map(_bookJson));
+
+  static List<dynamic> _subscribers(Json book) => book['_subscribers'] as List;
+
+  static bool _isOwner(Json item, ServerRequest it) =>
+      (item['ownedBy'] as Json)['id'] == it.account['id'];
+
+  static bool _isOwnerOrAdmin(Json item, ServerRequest it) =>
+      _isOwner(item, it) || (it.account['roles'] as List).contains('Admin');
+
+  Json _book(ServerRequest it) =>
+      _find(books, it.parameters['id'] ?? it.parameters['bookId']);
+
+  Json _visibleBook(ServerRequest it) {
+    final book = _book(it);
+    if (book['visible'] == true || _isOwnerOrAdmin(book, it)) return book;
+    throw error(403, 'FORBIDDEN');
+  }
+
+  Json _ownBook(ServerRequest it) {
+    final book = _book(it);
+    if (_isOwnerOrAdmin(book, it)) return book;
+    throw error(403, 'FORBIDDEN');
+  }
+
+  Answer _updateBook(ServerRequest request) {
+    final book = _ownBook(request);
+    if (request.json['label'] case final String label) {
+      book['label'] = _requireText(label);
+    }
+    if (request.json['visible'] case final bool visible) {
+      book['visible'] = visible;
+      if (!visible) _subscribers(book).clear();
+    }
+    return Answer.nothing;
+  }
+
+  static String _requireText(Object? text) {
+    final result = (text as String).trim();
+    return result.isEmpty ? throw error(400, 'INVALID_REQUEST') : result;
   }
 
   // ---------------------------------------------------------------------------

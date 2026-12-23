@@ -416,6 +416,9 @@ class FlowApp {
     }
   }
 
+  /// Like [sees], but scrolls to it if necessary.
+  Future<void> finds(Object target) => _show(target);
+
   Future<void> type(String label, String text) async {
     await tester.enterText(await _show(field(label)), text);
     await tester.pump();
