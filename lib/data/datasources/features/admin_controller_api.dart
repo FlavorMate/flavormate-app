@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flavormate/core/constants/api_constants.dart';
 import 'package:flavormate/data/datasources/controller_api.dart';
 import 'package:flavormate/data/models/features/accounts/account_dto.dart';
@@ -47,7 +49,7 @@ class AdminControllerApi extends ControllerApi {
   }) async {
     return put(
       url: '$_root/account/$id',
-      data: newPassword,
+      data: jsonEncode({'password': newPassword}),
       mapper: ControllerApi.nullMapper,
     );
   }
@@ -62,9 +64,13 @@ class AdminControllerApi extends ControllerApi {
     );
   }
 
-  Future<ApiResponse<void>> toggleActiveState({required String id}) async {
+  Future<ApiResponse<void>> setActiveState({
+    required String id,
+    required bool enabled,
+  }) async {
     return await put(
       url: '$_root/account/$id/activeState',
+      data: jsonEncode({'enabled': enabled}),
       mapper: ControllerApi.nullMapper,
     );
   }

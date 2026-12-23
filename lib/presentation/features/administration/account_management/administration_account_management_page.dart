@@ -238,7 +238,7 @@ class _AccountManagementPageState
         await changeAvatar(account);
         break;
       case AdministrationAccountManagementActions.Enable:
-        await toggleActiveState(account);
+        await setActiveState(account, enabled: !account.enabled);
         break;
       case AdministrationAccountManagementActions.ResetPassword:
         await setPassword(account);
@@ -314,11 +314,14 @@ class _AccountManagementPageState
     }
   }
 
-  Future<void> toggleActiveState(AccountFullDto account) async {
+  Future<void> setActiveState(
+    AccountFullDto account, {
+    required bool enabled,
+  }) async {
     context.showLoadingDialog();
     final response = await ref
         .read(provider.notifier)
-        .toggleActiveState(account.id);
+        .setActiveState(account.id, enabled: enabled);
 
     if (!mounted) return;
     context.pop();

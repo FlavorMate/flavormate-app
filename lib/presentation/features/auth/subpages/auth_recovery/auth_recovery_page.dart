@@ -82,7 +82,10 @@ class _AuthRecoveryPageState extends ConsumerState<AuthRecoveryPage> {
     try {
       final response = await ref
           .read(pDioPublicProvider)
-          .put(ApiConstants.Recovery, data: _emailController.text);
+          .put(
+            ApiConstants.Recovery,
+            data: {'email': _emailController.text},
+          );
 
       isOk = response.isOK;
     } catch (_) {

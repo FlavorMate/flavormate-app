@@ -30,6 +30,7 @@ class _SettingsAccountEmailPageState
 
   final _newMail1Controller = TextEditingController();
   final _newMail2Controller = TextEditingController();
+  final _passwordController = TextEditingController();
 
   final _formKey = GlobalKey<FormState>();
 
@@ -38,6 +39,7 @@ class _SettingsAccountEmailPageState
     _scrollController.dispose();
     _newMail1Controller.dispose();
     _newMail2Controller.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -128,6 +130,18 @@ class _SettingsAccountEmailPageState
                         return null;
                       },
                     ),
+                    FTextFormField(
+                      controller: _passwordController,
+                      label: context.l10n.settings_account_email_page__password,
+                      obscureText: true,
+                      validators: (value) {
+                        if (UValidator.isEmpty(value)) {
+                          return context.l10n.validator__is_empty;
+                        }
+
+                        return null;
+                      },
+                    ),
                   ],
                 ),
               ),
@@ -145,7 +159,12 @@ class _SettingsAccountEmailPageState
 
     final result = await ref
         .read(widget.provider.notifier)
-        .putAccountsId(AccountUpdateDto(email: _newMail1Controller.text));
+        .putAccountsId(
+          AccountUpdateDto(
+            email: _newMail1Controller.text,
+            oldPassword: _passwordController.text,
+          ),
+        );
 
     if (!mounted) return;
     context.pop();
@@ -153,6 +172,7 @@ class _SettingsAccountEmailPageState
     if (!result.hasError) {
       _newMail1Controller.clear();
       _newMail2Controller.clear();
+      _passwordController.clear();
 
       context.showTextSnackBar(
         context.l10n.settings_account_email_page__change_email_success,

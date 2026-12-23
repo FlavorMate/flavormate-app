@@ -66,12 +66,18 @@ class PRestAdminAccounts extends _$PRestAdminAccounts {
     return response;
   }
 
-  Future<ApiResponse<void>> toggleActiveState(String accountId) async {
+  Future<ApiResponse<void>> setActiveState(
+    String accountId, {
+    required bool enabled,
+  }) async {
     final dio = ref.read(pDioPrivateProvider);
 
     final client = AdminControllerApi(dio);
 
-    final response = await client.toggleActiveState(id: accountId);
+    final response = await client.setActiveState(
+      id: accountId,
+      enabled: enabled,
+    );
 
     ref.invalidateSelf();
 
