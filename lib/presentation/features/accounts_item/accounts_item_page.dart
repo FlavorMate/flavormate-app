@@ -82,7 +82,9 @@ class _AccountsItemPageState extends ConsumerState<AccountsItemPage> {
             FCircleAvatar(
               account: data,
               radius: 56,
-              onTap: () => showAvatar(context, data.avatar!),
+              onTap: data.avatar == null
+                  ? null
+                  : () => showAvatar(context, data.avatar!),
             ),
             Center(
               child: FText(
