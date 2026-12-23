@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flavormate/core/extensions/e_object.dart';
 import 'package:flavormate/data/models/shared/models/api_error.dart';
@@ -126,10 +128,22 @@ abstract class ControllerApi {
 
       return ApiResponse.fromData(result);
     } on DioException catch (e) {
-      if (e.response == null || e.response!.data is! Map) rethrow;
+      final data = _decodeBytes(e.response?.data);
+      if (data is! Map<String, dynamic>) rethrow;
 
-      final error = ApiErrorMapper.fromMap(e.response!.data);
+      final error = ApiErrorMapper.fromMap(data);
       return ApiResponse.fromError(error);
+    }
+  }
+
+  /// Requests for binary data also receive errors as bytes.
+  static dynamic _decodeBytes(dynamic data) {
+    if (data is! List<int>) return data;
+
+    try {
+      return jsonDecode(utf8.decode(data));
+    } on FormatException {
+      return null;
     }
   }
 }
