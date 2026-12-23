@@ -1,11 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import 'flow_app.dart';
 import 'open_api.dart';
-import 'simulated_server.dart';
 
 /// Steps in the recipe editor that several flows need.
 extension RecipeSteps on FlowApp {
@@ -44,11 +42,7 @@ extension RecipeSteps on FlowApp {
       });
 
   Future<void> addPhoto() async {
-    photos.next = XFile.fromData(
-      SimulatedServer.photo,
-      name: 'photo.webp',
-      mimeType: 'image/webp',
-    );
+    preparePhoto();
     await tap(find.byType(M3EFab));
     sees(l10n.recipe_editor_item_files_page__file_add_on_success);
   }

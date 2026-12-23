@@ -396,6 +396,17 @@ class FlowApp {
     matching: find.byType(TextFormField),
   );
 
+  /// The icon in the same row as a text, for example for deleting it.
+  Finder beside(String text, IconData icon) {
+    final y = tester.getCenter(find.text(text)).dy;
+    double distance(Element it) =>
+        ((it.renderObject! as RenderBox).localToGlobal(Offset.zero).dy - y)
+            .abs();
+    final icons = find.byIcon(icon).evaluate().toList();
+    final closest = icons.reduce((a, b) => distance(a) <= distance(b) ? a : b);
+    return find.byElementPredicate((it) => it == closest);
+  }
+
   Future<Finder> _show(Object target) async {
     var finder = _find(target);
     if (finder.onScreen().evaluate().isEmpty) {
@@ -444,6 +455,13 @@ class FlowApp {
     await tester.enterText(await _show(field(label)), text);
     await tester.pump();
   }
+
+  /// Picks [SimulatedServer.photo] from the gallery the next time.
+  void preparePhoto() => photos.next = XFile.fromData(
+    SimulatedServer.photo,
+    name: 'photo.webp',
+    mimeType: 'image/webp',
+  );
 
   /// Drags something, for example a row by its handle.
   Future<void> drag(Finder target, Offset distance) async {

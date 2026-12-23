@@ -93,6 +93,12 @@ class SimulatedServer implements HttpClientAdapter {
   final stories = <Json>[];
   final storyDrafts = <Json>[];
 
+  /// The devices that are logged in.
+  final sessions = <Json>[];
+
+  /// Accounts of other services that can be used for the login.
+  final oidcLinks = <Json>[];
+
   /// The recipes of the day, the newest one first.
   final highlights = <Json>[];
 
@@ -131,7 +137,53 @@ class SimulatedServer implements HttpClientAdapter {
     'POST /v3/registration': _register,
     'PUT /v3/recovery/password/reset': _recover,
 
+    // Sessions
+    'GET /v3/auth/sessions': (it) => _page(
+      it,
+      sessions
+          .where((session) => session['_account'] == it.account['id'])
+          .map(_public),
+    ),
+    'DELETE /v3/auth/sessions': (it) {
+      final current = _refresh[it.token]!.$2;
+      _endSessions(it.account, except: current);
+      return Answer.nothing;
+    },
+    'DELETE /v3/auth/sessions/{id}': (it) {
+      _endSession(_find(sessions, it.parameters['id'])['id'] as String);
+      return Answer.nothing;
+    },
+    'GET /v3/oidc2/link': (it) => _page(it, oidcLinks),
+    'DELETE /v3/oidc2/link/{providerId}/{subject}': (it) {
+      final before = oidcLinks.length;
+      oidcLinks.removeWhere(
+        (link) =>
+            link['providerId'] == it.parameters['providerId'] &&
+            link['subject'] == it.parameters['subject'],
+      );
+      if (oidcLinks.length == before) throw error(404, 'NOT_FOUND');
+      return Answer.nothing;
+    },
+
     // Accounts
+    'PUT /v3/accounts/{id}': _updateAccount,
+    'POST /v3/accounts/{id}/avatar': (it) {
+      final file = (it.body as FormData).files.single.value;
+      if (file.length == 0) return error(400, 'IMAGE_UNSUPPORTED');
+      final id = newId();
+      _images[id] = photo;
+      final avatar = {
+        'id': id,
+        'path': '/v3/accounts/${it.account['id']}/avatar/$id',
+      };
+      _editableAccount(it)['avatar'] = avatar;
+      return Answer(200, avatar);
+    },
+    'DELETE /v3/accounts/{id}/avatar': (it) {
+      _editableAccount(it)['avatar'] = null;
+      return Answer.nothing;
+    },
+    'GET /v3/accounts/{id}/avatar/{file}': _image,
     'GET /v3/accounts/self': (it) => Answer(200, it.account),
     'GET /v3/accounts': (it) => _page(it, accounts.map(_accountPreview)),
     'GET /v3/accounts/{id}': (it) => Answer(
@@ -503,6 +555,30 @@ class SimulatedServer implements HttpClientAdapter {
     _failures.add(_Failure(operation, answer, times));
   }
 
+  /// Another device of [username] is logged in.
+  Json addSession(
+    String device, {
+    String username = SimulatedServer.username,
+  }) => _newSession(
+    _account(username)['id'] as String,
+    newId(),
+    'FlavorMate/7.0.0 ($device; iOS 26.1)',
+  );
+
+  Json addOidcLink(String provider, String name) {
+    final link = {
+      'issuer': 'https://login.example.com',
+      'subject': 'user/${newId()}',
+      'name': name,
+      'createdOn': _now(),
+      'providerId': newId(),
+      'providerName': provider,
+      'icon': null,
+    };
+    oidcLinks.add(link);
+    return link;
+  }
+
   /// All access tokens become invalid, but logins can be renewed.
   void expireTokens() => _access.clear();
 
@@ -510,6 +586,7 @@ class SimulatedServer implements HttpClientAdapter {
   void endAllSessions() {
     _access.clear();
     _refresh.clear();
+    sessions.clear();
   }
 
   /// The requests of an operation, for example `PUT /v3/recipe-drafts/{id}`.
@@ -582,7 +659,9 @@ class SimulatedServer implements HttpClientAdapter {
       problems.add('The server has no $request');
       return error(404, 'NOT_FOUND');
     }
-    request.parameters = operation.parameters;
+    request.parameters = operation.parameters.map(
+      (key, value) => MapEntry(key, Uri.decodeComponent(value)),
+    );
 
     final failure = _failures
         .where((it) => it.operation == operation.name)
@@ -700,9 +779,76 @@ class SimulatedServer implements HttpClientAdapter {
   }
 
   Answer _logout(ServerRequest request) {
-    final (_, session) = _refresh.remove(request.token)!;
-    _access.removeWhere((_, it) => it.$2 == session);
+    _endSession(_refresh[request.token]!.$2);
     return const Answer(200, true);
+  }
+
+  Json _newSession(String account, String id, String userAgent) {
+    final session = {
+      'id': id,
+      'createdAt': _now(),
+      'lastModifiedAt': _now(),
+      'expiresAt': '2026-12-31T12:00:00.000Z',
+      'revoked': false,
+      'userAgent': userAgent,
+      '_account': account,
+    };
+    sessions.add(session);
+    return session;
+  }
+
+  /// The real server accepts access tokens until they expire.
+  void _endSession(String id) {
+    sessions.removeWhere((it) => it['id'] == id);
+    _refresh.removeWhere((_, it) => it.$2 == id);
+    _access.removeWhere((_, it) => it.$2 == id);
+  }
+
+  void _endSessions(Json account, {String? except}) {
+    sessions
+        .where((it) => it['_account'] == account['id'] && it['id'] != except)
+        .map((it) => it['id'] as String)
+        .toList()
+        .forEach(_endSession);
+  }
+
+  Json _editableAccount(ServerRequest it) {
+    final account = _find(accounts, it.parameters['id']);
+    final isAdmin = (it.account['roles'] as List).contains('Admin');
+    if (isAdmin || account['id'] == it.account['id']) return account;
+    throw error(403, 'FORBIDDEN');
+  }
+
+  Answer _updateAccount(ServerRequest request) {
+    final account = _editableAccount(request);
+    final form = request.json;
+    final email = (form['email'] as String?)?.trim();
+    final password = form['newPassword'] as String?;
+
+    if (email != null && email != account['email'] || password != null) {
+      if (form['oldPassword'] == null) return error(400, 'PASSWORD_REQUIRED');
+      if (form['oldPassword'] != passwords[account['username']]) {
+        return error(409, 'PASSWORD_WRONG');
+      }
+    }
+    if (email != null && email != account['email']) {
+      if (!_isEmail(email)) return error(400, 'EMAIL_INVALID');
+      if (accounts.any((it) => it != account && _isSame(it['email'], email))) {
+        return error(409, 'EMAIL_TAKEN');
+      }
+      mails.add((account['email'] as String, 'email changed'));
+      account['email'] = email;
+    }
+    if (password != null) {
+      if (!_isSecure(password)) return error(400, 'PASSWORD_TOO_WEAK');
+      passwords[account['username'] as String] = password;
+      _endSessions(account, except: _access[request.token]!.$2);
+    }
+    if (form['displayName'] case final String name) {
+      account['displayName'] = _requireText(name);
+    }
+    if (form['diet'] case final String diet) account['diet'] = diet;
+    return Answer.nothing;
   }
 
   Answer _register(ServerRequest request) {
@@ -773,6 +919,14 @@ class SimulatedServer implements HttpClientAdapter {
       return '${encode({'alg': 'none'})}.${encode(payload)}.signature';
     }
 
+    if (sessions.every((it) => it['id'] != session)) {
+      _newSession(
+        account,
+        session,
+        'FlavorMate/7.0.0 (This device; iOS 26.1)',
+      );
+    }
+
     final access = token(tokenLifetime);
     final refresh = token(const Duration(days: 7));
     _access[access] = (account, session);
@@ -795,6 +949,8 @@ class SimulatedServer implements HttpClientAdapter {
     final size = int.parse(request.query['pageSize'] ?? '6');
 
     final key = switch (request.query['orderBy']) {
+      'CreatedOn' when items.any((it) => it.containsKey('createdAt')) =>
+        'createdAt',
       'CreatedOn' => 'createdOn',
       'Label' => 'label',
       _ => null,
