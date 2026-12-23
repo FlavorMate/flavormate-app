@@ -71,3 +71,4 @@ app.*.map.json
 
 # Local bug notes
 /BUGS.md
+/TODO.md
