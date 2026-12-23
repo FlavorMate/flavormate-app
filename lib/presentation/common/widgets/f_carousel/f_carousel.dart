@@ -121,10 +121,16 @@ class _FCarouselState<T> extends ConsumerState<FCarousel<T>> {
                   child: Row(
                     spacing: PADDING / 4,
                     children: [
-                      FText(
-                        widget.title!,
-                        style: FTextStyle.headlineSmall,
-                        fontWeight: .w500,
+                      // Large text must not push the button out of the screen
+                      Flexible(
+                        child: FittedBox(
+                          fit: .scaleDown,
+                          child: FText(
+                            widget.title!,
+                            style: FTextStyle.headlineSmall,
+                            fontWeight: .w500,
+                          ),
+                        ),
                       ),
                       M3EIconButton(
                         variant: .standard,

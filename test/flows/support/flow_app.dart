@@ -5,6 +5,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dart_mappable/dart_mappable.dart';
+import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flavormate/core/apis/rest/p_http_client_adapter.dart';
 import 'package:flavormate/core/cache/provider/p_cached_image_manager.dart';
 import 'package:flavormate/core/mappers/custom_mappers.dart';
@@ -17,11 +19,11 @@ import 'package:flavormate/data/repositories/features/websockets/common/p_socket
 import 'package:flavormate/generated/l10n/l10n.dart';
 import 'package:flavormate/main.dart';
 import 'package:flavormate/presentation/common/dialogs/f_loading_dialog.dart';
-import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart'
+    show FlutterSecureStorage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -141,6 +143,18 @@ class FlowApp {
   /// The photo that is picked next.
   final photos = _FakeImagePicker();
 
+  /// The files that are picked next.
+  final files = _FakeFileSelector();
+
+  /// The dialog for saving a file.
+  final savedFiles = _FakeFilePicker();
+
+  /// Texts that were passed on with the share dialog of the device.
+  final shared = <String>[];
+
+  /// Addresses that were opened in the browser.
+  final openedUrls = <String>[];
+
   final _boundary = GlobalKey();
   final _updates = StreamController<SocketCommonType>.broadcast();
 
@@ -243,6 +257,8 @@ class FlowApp {
       buildSignature: '',
     );
     ImagePickerPlatform.instance = photos;
+    FileSelectorPlatform.instance = files;
+    FilePickerPlatform.instance = savedFiles;
 
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
@@ -252,6 +268,22 @@ class FlowApp {
     messenger.setMockStreamHandler(
       const EventChannel('com.llfbandit.app_links/events'),
       MockStreamHandler.inline(onListen: (_, _) {}),
+    );
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('dev.fluttercommunity.plus/share'),
+      (call) async {
+        shared.add((call.arguments as Map)['text'] as String);
+        return 'dev.fluttercommunity.plus/share/dismissed';
+      },
+    );
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/url_launcher'),
+      (call) async {
+        if (call.method == 'launch') {
+          openedUrls.add((call.arguments as Map)['url'] as String);
+        }
+        return true;
+      },
     );
     // Recipes keep the screen on
     messenger.setMockMessageHandler(
@@ -316,20 +348,19 @@ class FlowApp {
   /// All texts on the screen, to describe problems.
   List<String> get texts => find
       .byType(RichText)
-      .hitTestable()
+      .onScreen()
       .evaluate()
       .map((it) => (it.widget as RichText).text.toPlainText())
       .where((it) => it.trim().length > 1)
       .toList();
 
   void sees(Object target) => expect(
-    _find(target).hitTestable(),
+    _find(target).onScreen(),
     findsAtLeastNWidgets(1),
     reason: 'On the screen: $texts',
   );
 
-  void seesNot(Object target) =>
-      expect(_find(target).hitTestable(), findsNothing);
+  void seesNot(Object target) => expect(_find(target).onScreen(), findsNothing);
 
   // ---------------------------------------------------------------------------
   // Actions
@@ -373,18 +404,29 @@ class FlowApp {
 
   Finder field(String label) => find.ancestor(
     of: find.text(label),
-    matching: find.byType(FTextFormField),
+    matching: find.byType(TextFormField),
   );
+
+  /// The icon in the same row as a text, for example for deleting it.
+  Finder beside(String text, IconData icon) {
+    final y = tester.getCenter(find.text(text)).dy;
+    double distance(Element it) =>
+        ((it.renderObject! as RenderBox).localToGlobal(Offset.zero).dy - y)
+            .abs();
+    final icons = find.byIcon(icon).evaluate().toList();
+    final closest = icons.reduce((a, b) => distance(a) <= distance(b) ? a : b);
+    return find.byElementPredicate((it) => it == closest);
+  }
 
   Future<Finder> _show(Object target) async {
     var finder = _find(target);
-    if (finder.hitTestable().evaluate().isEmpty) {
+    if (finder.onScreen().evaluate().isEmpty) {
       if (finder.evaluate().isEmpty) {
         final scrollable = find
             .byWidgetPredicate(
               (it) => it is Scrollable && it.axis == Axis.vertical,
             )
-            .hitTestable();
+            .onScreen();
         if (scrollable.evaluate().isNotEmpty) {
           for (var i = 0; i < 30 && finder.evaluate().isEmpty; i++) {
             await tester.drag(scrollable.last, const Offset(0, -150));
@@ -400,7 +442,7 @@ class FlowApp {
       await settle();
     }
 
-    finder = finder.hitTestable();
+    finder = finder.onScreen();
     if (finder.evaluate().isEmpty) {
       fail('"$target" is covered or outside of the screen: $texts');
     }
@@ -409,7 +451,7 @@ class FlowApp {
 
   /// Taps a text, an icon or what a finder finds. Scrolls to it if necessary.
   Future<void> tap(Object target, {bool wait = true}) async {
-    await tester.tap(await _show(target));
+    await tester.tapAt(tester.getCenter(await _show(target)));
     if (wait) {
       await settle();
     } else {
@@ -417,10 +459,20 @@ class FlowApp {
     }
   }
 
+  /// Like [sees], but scrolls to it if necessary.
+  Future<void> finds(Object target) => _show(target);
+
   Future<void> type(String label, String text) async {
     await tester.enterText(await _show(field(label)), text);
     await tester.pump();
   }
+
+  /// Picks [SimulatedServer.photo] from the gallery the next time.
+  void preparePhoto() => photos.next = XFile.fromData(
+    SimulatedServer.photo,
+    name: 'photo.webp',
+    mimeType: 'image/webp',
+  );
 
   /// Drags something, for example a row by its handle.
   Future<void> drag(Finder target, Offset distance) async {
@@ -441,6 +493,47 @@ class FlowApp {
       tap(find.byType(BackButtonIcon), wait: wait);
 }
 
+extension on Finder {
+  Finder onScreen() => _OnScreenFinder(this);
+}
+
+/// Like [Finder.hitTestable], but also accepts what lies below the transparent
+/// button of the same tile.
+class _OnScreenFinder extends ChainedFinder {
+  _OnScreenFinder(super.parent);
+
+  /// Larger stacks are pages or dialogs.
+  static const _maxTileHeight = 250.0;
+
+  @override
+  String get description => 'on the screen: $parent';
+
+  @override
+  Iterable<Element> filter(Iterable<Element> parentCandidates) =>
+      parentCandidates.where((element) {
+        final box = element.renderObject;
+        if (box is! RenderBox || !box.hasSize) return false;
+
+        final view = View.of(element);
+        final center = box.localToGlobal(box.size.center(Offset.zero));
+        final screen =
+            Offset.zero & (view.physicalSize / view.devicePixelRatio);
+        if (!screen.contains(center)) return false;
+
+        final hit = HitTestResult();
+        WidgetsBinding.instance.hitTestInView(hit, center, view.viewId);
+        final targets = hit.path.map((it) => it.target).toSet();
+        if (targets.contains(box)) return true;
+
+        for (var it = box.parent; it != null; it = it.parent) {
+          if (it is RenderStack) {
+            return it.size.height < _maxTileHeight && targets.contains(it);
+          }
+        }
+        return false;
+      });
+}
+
 class _FakeImagePicker extends ImagePickerPlatform {
   /// Null means that the user cancels.
   XFile? next;
@@ -450,4 +543,45 @@ class _FakeImagePicker extends ImagePickerPlatform {
     required ImageSource source,
     ImagePickerOptions options = const ImagePickerOptions(),
   }) async => next;
+}
+
+class _FakeFileSelector extends FileSelectorPlatform {
+  /// The names. An empty list means that the user cancels.
+  List<String> next = const [];
+
+  @override
+  Future<List<XFile>> openFiles({
+    List<XTypeGroup>? acceptedTypeGroups,
+    String? initialDirectory,
+    String? confirmButtonText,
+  }) async => [
+    for (final name in next)
+      // The name is taken from the path on devices
+      XFile.fromData(utf8.encode(name), name: name, path: '/files/$name'),
+  ];
+}
+
+class _FakeFilePicker extends FilePickerPlatform {
+  /// The content of the saved files by their name.
+  final content = <String, String>{};
+
+  bool cancels = false;
+
+  @override
+  Future<Uri?> saveFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+    String? dialogTitle,
+    String? initialDirectory,
+    List<String>? allowedExtensions,
+    dynamic Function(FilePickerStatus)? onFileSaving,
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    if (cancels) return null;
+    content[fileName] = utf8.decode(bytes);
+    return Uri.file('/files/$fileName');
+  }
 }

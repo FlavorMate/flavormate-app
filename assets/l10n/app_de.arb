@@ -52,6 +52,7 @@
   "administration_account_management_actions_dialog__actions_open": "Kontoseite öffnen",
   "administration_account_management_actions_dialog__actions_set_password": "Passwort setzen",
   "administration_account_management_actions_dialog__actions_title": "Aktionen",
+  "administration_account_management_new_account_dialog__account_exists": "Dieser Benutzername oder diese E-Mail-Adresse ist bereits vergeben.",
   "administration_account_management_new_account_dialog__display_name": "Anzeigename",
   "administration_account_management_new_account_dialog__email": "E-Mail",
   "administration_account_management_new_account_dialog__password": "Passwort",
@@ -590,6 +591,7 @@
   "recipe_export_item_page__export_failure": "Die Rezepte konnten nicht exportiert werden.",
   "recipe_export_item_page__export_success": "Rezepte erfolgreich exportiert.",
   "recipe_export_item_page__on_error": "Fehler beim Laden des Exporters.",
+  "recipe_export_item_page__recipes_on_error": "Die Rezepte konnten nicht geladen werden.",
   "recipe_export_page__description": "Wähle das gewünschte Exportziel aus, um Rezepte schnell und unkompliziert aus der App zu exportieren.",
   "recipe_export_page__on_empty": "Es sind noch keine Exportquellen verfügbar.",
   "recipe_export_page__on_error": "Fehler beim Laden der Exportquellen.",
@@ -836,5 +838,5 @@
   "validator__is_equal": "Die Eingaben stimmen nicht überein.",
   "validator__is_http_url": "Bitte gib eine gültige Adresse ein.",
   "validator__is_number": "Bitte gib eine Zahl ein.",
-  "validator__is_secure": "Mindestens ein Groß- und Kleinbuchstabe, ein Sonderzeichen und eine Zahl."
+  "validator__is_secure": "Mindestens 8 Zeichen mit einem Groß- und einem Kleinbuchstaben, einer Zahl und einem Sonderzeichen."
 }

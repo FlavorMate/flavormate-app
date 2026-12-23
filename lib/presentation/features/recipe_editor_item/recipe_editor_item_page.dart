@@ -269,8 +269,6 @@ class _RecipeEditorItemPageState extends ConsumerState<RecipeEditorItemPage> {
   ) async {
     final missing = getMissing(context, draft);
     if (missing.isNotEmpty) {
-      // The message of the last attempt may name other fields
-      ScaffoldMessenger.of(context).clearSnackBars();
       context.showTextSnackBar(
         context.l10n.recipe_editor_item_page__not_complete(missing.join(', ')),
       );

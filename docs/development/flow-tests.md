@@ -1,6 +1,6 @@
 # Flow tests
 
-Flow tests use the app like a person does: they log in, create a recipe, lose the connection and try again. They start the whole app with a simulated server, so no device and no real server is needed.
+Flow tests use the app like a person does: they log in, create a recipe, lose the connection and try again. There is one file for each area in `test/flows`. They start the whole app with a simulated server, so no device and no real server is needed.
 
 ```sh
 flutter pub get
@@ -44,11 +44,15 @@ testFlow('Deleting a draft', (app) async {
 ```
 
 - `app.tap()` takes a text, an icon or a finder and scrolls to it if necessary.
+- `app.sees()` checks what is on the screen. `app.finds()` also scrolls to it.
+- `app.beside()` finds an icon in the same row as a text, for example for deleting it.
 - `app.step()` checks for errors and adds a picture to the report.
 - `app.wait()` lets time pass, for example until typed text is saved.
 - `startAt` decides whether the flow starts with the first start, the login or the home page.
 - `looks` repeats the flow with other devices and settings, such as a tablet, dark mode in German, or a small phone with large text.
 - `prepare` changes the server before the app starts.
+
+Dialogs of the device are simulated as well: `app.preparePhoto()` and `app.files` choose what is picked next, and `app.savedFiles`, `app.shared` and `app.openedUrls` contain what left the app.
 
 Use `app.server` to look at the saved data or to cause problems:
 
@@ -62,6 +66,6 @@ If a flow fails because of a mistake in the app that can't be fixed right away, 
 
 ## The simulated server
 
-`test/flows/support/simulated_server.dart` keeps accounts, drafts and recipes in memory. If a flow needs a request it doesn't support yet, the test fails and names it. Add it to `_handlers`.
+`test/flows/support/simulated_server.dart` keeps accounts, recipes, books, stories and everything else in memory. If a flow needs a request it doesn't support yet, the test fails and names it. Add it to `_handlers`.
 
 All requests and answers are compared with `test/_resources/server/openapi.yaml`. This is a copy of [`docs/api/openapi.yaml`](https://github.com/FlavorMate/flavormate-server/blob/dev/docs/api/openapi.yaml) from the server. Replace it when the API changes. The description covers names and types, but not every rule of the server, so also try important changes with a real server.

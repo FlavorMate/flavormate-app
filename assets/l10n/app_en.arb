@@ -52,6 +52,7 @@
   "administration_account_management_actions_dialog__actions_open": "Open account page",
   "administration_account_management_actions_dialog__actions_set_password": "Set password",
   "administration_account_management_actions_dialog__actions_title": "Actions",
+  "administration_account_management_new_account_dialog__account_exists": "This username or email address is already taken.",
   "administration_account_management_new_account_dialog__display_name": "Display name",
   "administration_account_management_new_account_dialog__email": "Email",
   "administration_account_management_new_account_dialog__password": "Password",
@@ -590,6 +591,7 @@
   "recipe_export_item_page__export_failure": "The recipes couldn't be exported.",
   "recipe_export_item_page__export_success": "Recipes exported successfully.",
   "recipe_export_item_page__on_error": "Error while loading the exporter.",
+  "recipe_export_item_page__recipes_on_error": "Recipes couldn't be loaded.",
   "recipe_export_page__description": "Choose the export target you want and export recipes out the app quickly and easily.",
   "recipe_export_page__on_empty": "There aren't any exporters yet.",
   "recipe_export_page__on_error": "Error while loading the exporters.",
@@ -836,5 +838,5 @@
   "validator__is_equal": "The inputs don't match.",
   "validator__is_http_url": "Please enter a valid address.",
   "validator__is_number": "Please enter a number.",
-  "validator__is_secure": "At least one uppercase and lowercase letter, one special character, and one number."
+  "validator__is_secure": "At least 8 characters with an uppercase and a lowercase letter, a number, and a special character."
 }

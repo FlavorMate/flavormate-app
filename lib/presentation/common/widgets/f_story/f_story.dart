@@ -29,12 +29,11 @@ class FStory extends StatelessWidget {
           FMessageGroup(
             account: story.ownedBy,
             messages: [
-              if (story.cover != null)
-                FMessageLink(
-                  linkLabel: story.recipe.label,
-                  imageBuilder: (resolution) => story.cover!.url(resolution),
-                  onTap: () => context.routes.recipesItem(story.recipe.id),
-                ),
+              FMessageLink(
+                linkLabel: story.recipe.label,
+                imageBuilder: story.cover?.url,
+                onTap: () => context.routes.recipesItem(story.recipe.id),
+              ),
               FMessageText(
                 content: story.label,
                 textStyle: .bodyLarge,

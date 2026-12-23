@@ -12,7 +12,10 @@ class Answer implements Exception {
   final int status;
   final Object? body;
 
-  const Answer(this.status, [this.body]);
+  /// The name of the file, if the answer is one.
+  final String? fileName;
+
+  const Answer(this.status, [this.body, this.fileName]);
 
   static const nothing = Answer(204);
 }
@@ -90,6 +93,33 @@ class SimulatedServer implements HttpClientAdapter {
   final drafts = <Json>[];
   final books = <Json>[];
 
+  final stories = <Json>[];
+  final storyDrafts = <Json>[];
+
+  /// The devices that are logged in.
+  final sessions = <Json>[];
+
+  /// Accounts of other services that can be used for the login.
+  final oidcLinks = <Json>[];
+
+  /// The plugins for the import and export.
+  late final plugins = <Json>[
+    _plugin('flavormate', 'FlavorMate Plugin', const [
+      'FileImport',
+      'UrlImport',
+    ]),
+    _plugin('ld_json', 'Websites', const ['UrlImport'], export: false),
+  ];
+
+  /// The recipes of the day, the newest one first.
+  final highlights = <Json>[];
+
+  /// The stars for each recipe and account.
+  final ratings = <String, Map<String, int>>{};
+
+  /// The addresses that received a mail, and what it was for.
+  final mails = <(String address, String subject)>[];
+
   /// Everything that was requested, in this order.
   final requests = <ServerRequest>[];
 
@@ -116,35 +146,327 @@ class SimulatedServer implements HttpClientAdapter {
     'POST /v3/auth/refresh': _renew,
     'POST /v3/auth/logout': _logout,
 
+    'POST /v3/registration': _register,
+    'PUT /v3/recovery/password/reset': _recover,
+
+    // Sessions
+    'GET /v3/auth/sessions': (it) => _page(
+      it,
+      sessions
+          .where((session) => session['_account'] == it.account['id'])
+          .map(_public),
+    ),
+    'DELETE /v3/auth/sessions': (it) {
+      final current = _refresh[it.token]!.$2;
+      _endSessions(it.account, except: current);
+      return Answer.nothing;
+    },
+    'DELETE /v3/auth/sessions/{id}': (it) {
+      _endSession(_find(sessions, it.parameters['id'])['id'] as String);
+      return Answer.nothing;
+    },
+    'GET /v3/oidc2/link': (it) => _page(it, oidcLinks),
+    'DELETE /v3/oidc2/link/{providerId}/{subject}': (it) {
+      final before = oidcLinks.length;
+      oidcLinks.removeWhere(
+        (link) =>
+            link['providerId'] == it.parameters['providerId'] &&
+            link['subject'] == it.parameters['subject'],
+      );
+      if (oidcLinks.length == before) throw error(404, 'NOT_FOUND');
+      return Answer.nothing;
+    },
+
+    // Administration
+    'GET /v3/admin/accounts': (it) => _page(it, accounts),
+    'POST /v3/admin/account': (it) {
+      final answer = _createAccount(it.json.cast(), enabled: true);
+      return answer ?? Answer.nothing;
+    },
+    'PUT /v3/admin/account/{id}': (it) {
+      final account = _find(accounts, it.parameters['id']);
+      final password = it.json['password'] as String;
+      if (!_isSecure(password)) return error(400, 'PASSWORD_TOO_WEAK');
+      passwords[account['username'] as String] = password;
+      _endSessions(account, except: _access[it.token]!.$2);
+      return Answer.nothing;
+    },
+    'PUT /v3/admin/account/{id}/activeState': (it) {
+      final account = _find(accounts, it.parameters['id']);
+      if (it.json['enabled'] == false) _requireOtherAdmin(account);
+      account['enabled'] = it.json['enabled'];
+      return Answer.nothing;
+    },
+    'DELETE /v3/admin/account/{id}': (it) {
+      final account = _find(accounts, it.parameters['id']);
+      _requireOtherAdmin(account);
+      _endSessions(account);
+      accounts.remove(account);
+      for (final items in [recipes, drafts, books, stories, storyDrafts]) {
+        items.removeWhere(
+          (item) => (item['ownedBy'] as Json)['id'] == account['id'],
+        );
+      }
+      return Answer.nothing;
+    },
+
+    // Import and export
+    'GET /v3/import-export/import': (it) => Answer(
+      200,
+      plugins.where((it) => (it['import'] as List).isNotEmpty).toList(),
+    ),
+    'GET /v3/import-export/export': (it) =>
+        Answer(200, plugins.where((it) => it['export'] == true).toList()),
+    'POST /v3/import-export/import/{pluginId}': _import,
+    'POST /v3/import-export/export/{pluginId}': (it) {
+      _find(plugins, it.parameters['pluginId']);
+      final labels = [
+        for (final MapEntry(:key, :value) in (it.body as FormData).fields)
+          if (key == 'recipe') _find(recipes, value)['label'],
+      ];
+      if (labels.isEmpty) return error(400, 'INVALID_REQUEST');
+      return Answer(200, utf8.encode(labels.join('\n')), 'export.zip');
+    },
+
     // Accounts
+    'PUT /v3/accounts/{id}': _updateAccount,
+    'POST /v3/accounts/{id}/avatar': (it) {
+      final file = (it.body as FormData).files.single.value;
+      if (file.length == 0) return error(400, 'IMAGE_UNSUPPORTED');
+      final id = newId();
+      _images[id] = photo;
+      final avatar = {
+        'id': id,
+        'path': '/v3/accounts/${it.account['id']}/avatar/$id',
+      };
+      _editableAccount(it)['avatar'] = avatar;
+      return Answer(200, avatar);
+    },
+    'DELETE /v3/accounts/{id}/avatar': (it) {
+      _editableAccount(it)['avatar'] = null;
+      return Answer.nothing;
+    },
+    'GET /v3/accounts/{id}/avatar/{file}': _image,
     'GET /v3/accounts/self': (it) => Answer(200, it.account),
+    'GET /v3/accounts': (it) => _page(it, accounts.map(_accountPreview)),
     'GET /v3/accounts/{id}': (it) => Answer(
       200,
       _accountPreview(_find(accounts, it.parameters['id'])),
     ),
+    'GET /v3/accounts/{id}/recipes': (it) => _page(
+      it,
+      recipes
+          .where((r) => (r['ownedBy'] as Json)['id'] == it.parameters['id'])
+          .map(_recipePreview),
+    ),
+    'GET /v3/accounts/{id}/stories': (it) => _page(
+      it,
+      stories
+          .where((s) => (s['ownedBy'] as Json)['id'] == it.parameters['id'])
+          .map(_storyPreview),
+    ),
+    'GET /v3/accounts/{id}/books': (it) => _bookPage(it, (book) {
+      final id = it.parameters['id'];
+      return ((book['ownedBy'] as Json)['id'] == id ||
+              _subscribers(book).contains(id)) &&
+          (book['visible'] == true || _isOwner(book, it));
+    }),
 
     // Lists
     'GET /v3/units': (it) => _page(it, _units(it.query['language']!)),
     'GET /v3/category-groups': (it) =>
         _page(it, _categoryGroups(it.query['language']!)),
-    'GET /v3/highlights': (it) => _page(it, const []),
-    'GET /v3/stories': (it) => _page(it, const []),
-    'GET /v3/books': (it) => _page(it, books),
-    'GET /v3/books/own': (it) => _page(it, books),
+    'GET /v3/categories': (it) => _page(it, _categories(it.query['language']!)),
+    'GET /v3/categories/{id}': (it) => Answer(
+      200,
+      _find(
+        _categories(it.query['language']!).toList(),
+        it.parameters['id'],
+      ),
+    ),
+    'GET /v3/categories/{id}/recipes': (it) => _page(
+      it,
+      _recipesWith('categories', it.parameters['id']).map(_recipePreview),
+    ),
+    'GET /v3/tags': (it) => _page(it, _tags),
+    'GET /v3/tags/{id}': (it) =>
+        Answer(200, _find(_tags.toList(), it.parameters['id'])),
+    'GET /v3/tags/{id}/recipes': (it) => _page(
+      it,
+      _recipesWith('tags', it.parameters['id']).map(_recipePreview),
+    ),
+    'GET /v3/search': _search,
+    'GET /v3/highlights': (it) => _page(it, [
+      for (final (index, recipe) in highlights.indexed)
+        {
+          'id': '50000000-0000-4000-8000-${'$index'.padLeft(12, '0')}',
+          'date': '2026-12-${'${20 - index}'.padLeft(2, '0')}',
+          'diet': recipe['diet'],
+          'recipe': _recipePreview(recipe),
+          'cover': recipe['cover'],
+        },
+    ]),
+
+    // Stories
+    'GET /v3/stories': (it) => _page(it, stories.map(_storyPreview)),
+    'GET /v3/stories/{id}': (it) => Answer(200, _storyJson(_story(it))),
+    'POST /v3/stories/{id}': _editStory,
+    'DELETE /v3/stories/{id}': (it) {
+      final story = _story(it);
+      if (!_isOwnerOrAdmin(story, it)) throw error(403, 'FORBIDDEN');
+      stories.remove(story);
+      return Answer.nothing;
+    },
+    'GET /v3/story-drafts': (it) => _page(
+      it,
+      storyDrafts
+          .where((draft) => _isOwner(draft, it))
+          .map(
+            (draft) => _pick(
+              _storyJson(draft),
+              const ['id', 'label', 'recipe', 'cover', 'originId'],
+            ),
+          ),
+    ),
+    'POST /v3/story-drafts': (it) =>
+        Answer(200, _newStoryDraft(it.account)['id']),
+    'GET /v3/story-drafts/{id}': (it) =>
+        Answer(200, _storyJson(_storyDraft(it))),
+    'PUT /v3/story-drafts/{id}': (it) {
+      final draft = _storyDraft(it);
+      for (final MapEntry(:key, :value) in it.json.entries) {
+        if (key == 'recipe') {
+          if (value != null && recipes.every((it) => it['id'] != value)) {
+            throw error(400, 'INVALID_REQUEST');
+          }
+          draft['_recipe'] = value;
+        } else {
+          final text = (value as String?)?.trim() ?? '';
+          draft[key] = text.isEmpty ? null : text;
+        }
+      }
+      return Answer.nothing;
+    },
+    'POST /v3/story-drafts/{id}': _publishStory,
+    'DELETE /v3/story-drafts/{id}': (it) {
+      storyDrafts.remove(_storyDraft(it));
+      return Answer.nothing;
+    },
+
+    // Books
+    'GET /v3/books': (it) => _bookPage(
+      it,
+      (book) =>
+          _isOwner(book, it) || _subscribers(book).contains(it.account['id']),
+    ),
+    'GET /v3/books/own': (it) => _bookPage(it, (book) => _isOwner(book, it)),
+    'POST /v3/books': (it) => Answer(
+      200,
+      _newBook(it.account, _requireText(it.json['label']))['id'],
+    ),
+    'GET /v3/books/{id}': (it) => Answer(200, _bookJson(_visibleBook(it))),
+    'PUT /v3/books/{id}': _updateBook,
+    'DELETE /v3/books/{id}': (it) {
+      books.remove(_ownBook(it));
+      return Answer.nothing;
+    },
+    'GET /v3/books/{id}/recipes': (it) {
+      final ids = _visibleBook(it)['_recipes'] as List;
+      return _page(
+        it,
+        recipes.where((it) => ids.contains(it['id'])).map(_recipePreview),
+      );
+    },
+    'GET /v3/books/{bookId}/recipes/{recipeId}': (it) => Answer(
+      200,
+      (_visibleBook(it)['_recipes'] as List).contains(
+        it.parameters['recipeId'],
+      ),
+    ),
+    'PUT /v3/books/{bookId}/recipes/{recipeId}': (it) {
+      final ids = _ownBook(it)['_recipes'] as List;
+      final recipe = _find(recipes, it.parameters['recipeId']);
+      if (!ids.contains(recipe['id'])) ids.add(recipe['id']);
+      return Answer.nothing;
+    },
+    'DELETE /v3/books/{bookId}/recipes/{recipeId}': (it) {
+      (_ownBook(it)['_recipes'] as List).remove(it.parameters['recipeId']);
+      return Answer.nothing;
+    },
+    'GET /v3/books/{id}/subscriber': (it) => Answer(
+      200,
+      _subscribers(_visibleBook(it)).contains(it.account['id']),
+    ),
+    'PUT /v3/books/{id}/subscriber': (it) {
+      final ids = _subscribers(_visibleBook(it));
+      if (!ids.contains(it.account['id'])) ids.add(it.account['id']);
+      return Answer.nothing;
+    },
+    'DELETE /v3/books/{id}/subscriber': (it) {
+      _subscribers(_visibleBook(it)).remove(it.account['id']);
+      return Answer.nothing;
+    },
 
     // Recipes
     'GET /v3/recipes': (it) => _page(it, recipes.map(_recipePreview)),
-    'GET /v3/recipes/random': (it) => _page(it, recipes.map(_recipePreview)),
+    'GET /v3/recipes/search': (it) => _page(
+      it,
+      recipes
+          .where(
+            (recipe) => '${recipe['label']}'.toLowerCase().contains(
+              it.query['query']!.toLowerCase(),
+            ),
+          )
+          .map(_recipePreview),
+    ),
+    'GET /v3/recipes/random': (it) {
+      // Everybody also eats what comes later in this list
+      const diets = ['Meat', 'Fish', 'Vegetarian', 'Vegan'];
+      final allowed = diets.skip(diets.indexOf(it.query['diet']!));
+      final course = it.query['course'];
+      return _page(
+        it,
+        recipes
+            .where((it) => allowed.contains(it['diet']))
+            .where((it) => course == null || it['course'] == course)
+            .map(_recipePreview),
+      );
+    },
     'GET /v3/recipes/{id}': (it) => Answer(200, _public(_recipe(it))),
     'POST /v3/recipes/{id}': _editRecipe,
     'DELETE /v3/recipes/{id}': (it) {
-      recipes.remove(_recipe(it));
+      final recipe = _recipe(it);
+      if (!_isOwnerOrAdmin(recipe, it)) throw error(403, 'FORBIDDEN');
+      recipes.remove(recipe);
+      highlights.remove(recipe);
+      stories.removeWhere((it) => it['_recipe'] == recipe['id']);
       return Answer.nothing;
     },
+    'PUT /v3/recipes/{id}/transfer': (it) {
+      if (!(it.account['roles'] as List).contains('Admin')) {
+        throw error(403, 'FORBIDDEN');
+      }
+      _recipe(it)['ownedBy'] = _accountPreview(
+        _find(accounts, it.json['newOwner'] as String),
+      );
+      return Answer.nothing;
+    },
+    'POST /v3/share/{id}': (it) => Answer(200, '$url/s/${_recipe(it)['id']}'),
     'GET /v3/recipes/{id}/files': (it) =>
         _page(it, (_recipe(it)['files'] as List).cast()),
     'GET /v3/recipes/{id}/files/{file}': _image,
-    'GET /v3/ratings/{recipeId}': (_) => Answer.nothing,
+    'GET /v3/ratings/{recipeId}': _ratings,
+    'PUT /v3/ratings/{recipeId}': (it) {
+      final stars = it.json['rating'] as num;
+      if (stars < 1 || stars > 5) throw error(400, 'INVALID_REQUEST');
+      (ratings[it.parameters['recipeId']!] ??= {})[it.account['id'] as String] =
+          stars.toInt();
+      return Answer.nothing;
+    },
+    'DELETE /v3/ratings/{recipeId}': (it) {
+      ratings[it.parameters['recipeId']]?.remove(it.account['id']);
+      return Answer.nothing;
+    },
 
     // Drafts
     'GET /v3/recipe-drafts': (it) => _page(it, drafts.map(_draftPreview)),
@@ -195,14 +517,30 @@ class SimulatedServer implements HttpClientAdapter {
   }
 
   /// The tokens the app stores after a login.
-  Json newTokens([String username = SimulatedServer.username]) {
-    final account = accounts.firstWhere((it) => it['username'] == username);
-    return _newTokens(account['id'] as String, newId());
-  }
+  Json newTokens([String username = SimulatedServer.username]) =>
+      _newTokens(_account(username)['id'] as String, newId());
+
+  Json _account(String username) =>
+      accounts.firstWhere((it) => it['username'] == username);
+
+  /// A book of [username]. The recipes have to exist already.
+  Json addBook(
+    String label, {
+    String username = SimulatedServer.username,
+    bool visible = false,
+    List<Json> recipes = const [],
+  }) => _newBook(_account(username), label)
+    ..['visible'] = visible
+    ..['_recipes'] = [for (final recipe in recipes) recipe['id']];
 
   /// A complete recipe of [username].
-  Json addRecipe(String label, {String username = SimulatedServer.username}) {
-    final account = accounts.firstWhere((it) => it['username'] == username);
+  Json addRecipe(
+    String label, {
+    String username = SimulatedServer.username,
+    bool photo = false,
+    List<String> tags = const [],
+  }) {
+    final account = _account(username);
     final recipe = _newRecipe(account)
       ..addAll({
         'label': label,
@@ -239,8 +577,33 @@ class SimulatedServer implements HttpClientAdapter {
           },
         ],
       });
+    recipe['tags'] = [for (final tag in tags) _tag(tag)];
+    if (photo) {
+      final file = _newFile('recipes', recipe, SimulatedServer.photo)
+        ..remove('temporary');
+      recipe['files'] = [file];
+      recipe['cover'] = file;
+    }
     recipes.add(recipe);
     return recipe;
+  }
+
+  /// A story of [username] about a recipe that exists already.
+  Json addStory(
+    String label,
+    Json recipe, {
+    String username = SimulatedServer.username,
+  }) {
+    final story = <String, dynamic>{
+      'id': newId(),
+      'label': label,
+      'content': 'A story about ${recipe['label']}',
+      'ownedBy': _accountPreview(_account(username)),
+      '_recipe': recipe['id'],
+      '_revision': 0,
+    };
+    stories.add(story);
+    return story;
   }
 
   /// Changes the only recipe, as if somebody else published it.
@@ -255,6 +618,30 @@ class SimulatedServer implements HttpClientAdapter {
     _failures.add(_Failure(operation, answer, times));
   }
 
+  /// Another device of [username] is logged in.
+  Json addSession(
+    String device, {
+    String username = SimulatedServer.username,
+  }) => _newSession(
+    _account(username)['id'] as String,
+    newId(),
+    'FlavorMate/7.0.0 ($device; iOS 26.1)',
+  );
+
+  Json addOidcLink(String provider, String name) {
+    final link = {
+      'issuer': 'https://login.example.com',
+      'subject': 'user/${newId()}',
+      'name': name,
+      'createdOn': _now(),
+      'providerId': newId(),
+      'providerName': provider,
+      'icon': null,
+    };
+    oidcLinks.add(link);
+    return link;
+  }
+
   /// All access tokens become invalid, but logins can be renewed.
   void expireTokens() => _access.clear();
 
@@ -262,6 +649,7 @@ class SimulatedServer implements HttpClientAdapter {
   void endAllSessions() {
     _access.clear();
     _refresh.clear();
+    sessions.clear();
   }
 
   /// The requests of an operation, for example `PUT /v3/recipe-drafts/{id}`.
@@ -334,7 +722,9 @@ class SimulatedServer implements HttpClientAdapter {
       problems.add('The server has no $request');
       return error(404, 'NOT_FOUND');
     }
-    request.parameters = operation.parameters;
+    request.parameters = operation.parameters.map(
+      (key, value) => MapEntry(key, Uri.decodeComponent(value)),
+    );
 
     final failure = _failures
         .where((it) => it.operation == operation.name)
@@ -358,6 +748,10 @@ class SimulatedServer implements HttpClientAdapter {
       final owner = tokens[request.token];
       if (owner == null) return error(401, 'TOKEN_INVALID');
       request.account = accounts.firstWhere((it) => it['id'] == owner.$1);
+      if (role != 'Refresh' &&
+          !(request.account['roles'] as List).contains(role)) {
+        return error(403, 'FORBIDDEN');
+      }
     }
 
     final wrong = operation.checkRequest(request.query, request.body);
@@ -374,7 +768,11 @@ class SimulatedServer implements HttpClientAdapter {
 
     try {
       final answer = handler(request);
-      return Answer(answer.status, _withoutNulls(answer.body));
+      return Answer(
+        answer.status,
+        _withoutNulls(answer.body),
+        answer.fileName,
+      );
     } on Answer catch (answer) {
       return answer;
     } catch (error, stackTrace) {
@@ -414,11 +812,16 @@ class SimulatedServer implements HttpClientAdapter {
           answer.status,
           headers: {
             Headers.contentTypeHeader: [type],
+            if (answer.fileName case final name?) 'filename': [name],
           },
         );
 
     return switch (answer.body) {
       null => ResponseBody.fromBytes(const [], answer.status),
+      final Uint8List bytes when answer.fileName != null => respond(
+        bytes,
+        'application/zip',
+      ),
       final Uint8List bytes => respond(bytes, 'image/webp'),
       final String text => respond(utf8.encode(text), 'text/plain'),
       final bool value => respond(utf8.encode('$value'), 'text/plain'),
@@ -430,10 +833,7 @@ class SimulatedServer implements HttpClientAdapter {
   // Login
 
   Answer _login(ServerRequest request) {
-    final name = (request.json['username'] as String).toLowerCase();
-    final account = accounts
-        .where((it) => it['username'] == name || it['email'] == name)
-        .firstOrNull;
+    final account = _findLogin(request.json['username'] as String);
 
     if (account == null ||
         passwords[account['username']] != request.json['password']) {
@@ -451,10 +851,149 @@ class SimulatedServer implements HttpClientAdapter {
   }
 
   Answer _logout(ServerRequest request) {
-    final (_, session) = _refresh.remove(request.token)!;
-    _access.removeWhere((_, it) => it.$2 == session);
+    _endSession(_refresh[request.token]!.$2);
     return const Answer(200, true);
   }
+
+  Json _newSession(String account, String id, String userAgent) {
+    final session = {
+      'id': id,
+      'createdAt': _now(),
+      'lastModifiedAt': _now(),
+      'expiresAt': '2026-12-31T12:00:00.000Z',
+      'revoked': false,
+      'userAgent': userAgent,
+      '_account': account,
+    };
+    sessions.add(session);
+    return session;
+  }
+
+  /// The real server accepts access tokens until they expire.
+  void _endSession(String id) {
+    sessions.removeWhere((it) => it['id'] == id);
+    _refresh.removeWhere((_, it) => it.$2 == id);
+    _access.removeWhere((_, it) => it.$2 == id);
+  }
+
+  void _endSessions(Json account, {String? except}) {
+    sessions
+        .where((it) => it['_account'] == account['id'] && it['id'] != except)
+        .map((it) => it['id'] as String)
+        .toList()
+        .forEach(_endSession);
+  }
+
+  Json _editableAccount(ServerRequest it) {
+    final account = _find(accounts, it.parameters['id']);
+    final isAdmin = (it.account['roles'] as List).contains('Admin');
+    if (isAdmin || account['id'] == it.account['id']) return account;
+    throw error(403, 'FORBIDDEN');
+  }
+
+  Answer _updateAccount(ServerRequest request) {
+    final account = _editableAccount(request);
+    final form = request.json;
+    final email = (form['email'] as String?)?.trim();
+    final password = form['newPassword'] as String?;
+
+    if (email != null && email != account['email'] || password != null) {
+      if (form['oldPassword'] == null) return error(400, 'PASSWORD_REQUIRED');
+      if (form['oldPassword'] != passwords[account['username']]) {
+        return error(409, 'PASSWORD_WRONG');
+      }
+    }
+    if (email != null && email != account['email']) {
+      if (!_isEmail(email)) return error(400, 'EMAIL_INVALID');
+      if (accounts.any((it) => it != account && _isSame(it['email'], email))) {
+        return error(409, 'EMAIL_TAKEN');
+      }
+      mails.add((account['email'] as String, 'email changed'));
+      account['email'] = email;
+    }
+    if (password != null) {
+      if (!_isSecure(password)) return error(400, 'PASSWORD_TOO_WEAK');
+      passwords[account['username'] as String] = password;
+      _endSessions(account, except: _access[request.token]!.$2);
+    }
+    if (form['displayName'] case final String name) {
+      account['displayName'] = _requireText(name);
+    }
+    if (form['diet'] case final String diet) account['diet'] = diet;
+    return Answer.nothing;
+  }
+
+  Answer _register(ServerRequest request) {
+    final form = request.json.cast<String, String>();
+    final problem = _createAccount(form, enabled: false);
+    if (problem != null) return problem;
+
+    mails.add((form['email']!.trim(), 'verify'));
+    return const Answer(200, true);
+  }
+
+  /// Returns an answer if the account can't be created.
+  Answer? _createAccount(Map<String, String> form, {required bool enabled}) {
+    final username = form['username']!.trim();
+    final displayName = form['displayName']!.trim();
+    final email = form['email']!.trim();
+
+    if (!_isSecure(form['password']!)) return error(400, 'PASSWORD_TOO_WEAK');
+    if (!_isEmail(email)) return error(400, 'EMAIL_INVALID');
+    if (username.isEmpty || displayName.isEmpty) {
+      return error(400, 'INVALID_REQUEST');
+    }
+    if (_findLogin(username) != null || _findLogin(email) != null) {
+      return error(409, 'ACCOUNT_EXISTS');
+    }
+
+    addAccount(username, displayName, form['password']!).addAll({
+      'email': email,
+      'enabled': enabled,
+      'verified': enabled,
+    });
+    return null;
+  }
+
+  /// The server always needs an admin who can log in.
+  void _requireOtherAdmin(Json account) {
+    bool isAdmin(Json it) => (it['roles'] as List).contains('Admin');
+    if (!isAdmin(account)) return;
+    final others = accounts.where(
+      (it) => it != account && isAdmin(it) && it['enabled'] == true,
+    );
+    if (others.isEmpty) throw error(409, 'LAST_ADMIN');
+  }
+
+  /// Always answers the same, so that nobody can find out who has an account.
+  Answer _recover(ServerRequest request) {
+    final email = request.json['email'] as String;
+    final account = accounts
+        .where((it) => _isSame(it['email'], email))
+        .firstOrNull;
+    if (account != null) mails.add((account['email'] as String, 'recovery'));
+    return const Answer(200, true);
+  }
+
+  static bool _isSame(Object? a, String b) =>
+      (a as String).toLowerCase() == b.toLowerCase();
+
+  /// The account with this username or email address.
+  Json? _findLogin(String name) => accounts
+      .where(
+        (it) => _isSame(it['username'], name) || _isSame(it['email'], name),
+      )
+      .firstOrNull;
+
+  static bool _isSecure(String password) =>
+      password.length >= 8 &&
+      const ['[a-z]', '[A-Z]', '[0-9]', '[^a-zA-Z0-9_]'].every(
+        (it) => password.contains(RegExp(it)),
+      );
+
+  static bool _isEmail(String address) => RegExp(
+    r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*$",
+  ).hasMatch(address);
 
   Json _newTokens(String account, String session) {
     String token(Duration lifetime) {
@@ -468,6 +1007,14 @@ class SimulatedServer implements HttpClientAdapter {
         'jti': newId(),
       };
       return '${encode({'alg': 'none'})}.${encode(payload)}.signature';
+    }
+
+    if (sessions.every((it) => it['id'] != session)) {
+      _newSession(
+        account,
+        session,
+        'FlavorMate/7.0.0 (This device; iOS 26.1)',
+      );
     }
 
     final access = token(tokenLifetime);
@@ -492,8 +1039,12 @@ class SimulatedServer implements HttpClientAdapter {
     final size = int.parse(request.query['pageSize'] ?? '6');
 
     final key = switch (request.query['orderBy']) {
+      'CreatedOn' when items.any((it) => it.containsKey('createdAt')) =>
+        'createdAt',
       'CreatedOn' => 'createdOn',
       'Label' => 'label',
+      'Username' => 'username',
+      'DisplayName' => 'displayName',
       _ => null,
     };
     if (key != null && items.every((it) => it.containsKey(key))) {
@@ -535,13 +1086,97 @@ class SimulatedServer implements HttpClientAdapter {
     ];
   }
 
-  static List<Json> _categoryGroups(String language) {
-    Json category(int id, String en, String de) => {
-      'id': '30000000-0000-4000-8000-00000000000$id',
-      'label': language == 'de' ? de : en,
-      'recipeCount': 0,
-      'cover': null,
+  /// Gives a recipe the categories with these English names.
+  void setCategories(Json recipe, List<String> names) {
+    recipe['categories'] = _categories(
+      'en',
+    ).where((it) => names.contains(it['label'])).toList();
+  }
+
+  Iterable<Json> _categories(String language) =>
+      _categoryGroups(language).expand((it) => it['categories'] as List).cast();
+
+  Iterable<Json> _recipesWith(String key, String? id) => recipes.where(
+    (it) => (it[key] as List).any((item) => item['id'] == id),
+  );
+
+  Json _withRecipes(String key, String id, String label) {
+    final found = _recipesWith(key, id);
+    return {
+      'id': id,
+      'label': label,
+      'recipeCount': found.length,
+      'cover': found.map((it) => it['cover']).nonNulls.firstOrNull,
     };
+  }
+
+  /// Tags with the same name have the same id.
+  final _tagIds = <String, String>{};
+
+  Json _tag(String label) =>
+      _withRecipes('tags', _tagIds[label] ??= newId(), label);
+
+  /// Tags only exist as long as a recipe uses them.
+  Iterable<Json> get _tags => _tagIds.keys
+      .toList()
+      .map(_tag)
+      .where((it) => it['recipeCount'] as int > 0);
+
+  Answer _search(ServerRequest request) {
+    final query = request.query['query']!.toLowerCase();
+    if (query.trim().isEmpty) return error(400, 'INVALID_REQUEST');
+    final filter = request.query['filter']!.split(',');
+
+    final results =
+        [
+              for (final it in accounts) ('Account', it, it['displayName']),
+              for (final it in books)
+                if (it['visible'] == true || _isOwner(it, request))
+                  ('Book', _bookJson(it), it['label']),
+              for (final it in _categories(request.query['language']!))
+                ('Category', it, it['label']),
+              for (final it in recipes) ('Recipe', it, it['label']),
+              for (final it in stories) ('Story', _storyJson(it), it['label']),
+              for (final it in _tags) ('Tag', it, it['label']),
+            ]
+            .where((it) => filter.contains(it.$1))
+            .map(
+              (it) => <String, dynamic>{
+                'id': it.$2['id'],
+                'source': it.$1,
+                'label': it.$3,
+                'cover':
+                    ((it.$2['cover'] ?? it.$2['avatar']) as Json?)?['path'],
+              },
+            )
+            .where((it) => '${it['label']}'.toLowerCase().contains(query))
+            .toList();
+    int length(Json it) => (it['label'] as String).length;
+    results.sort((a, b) => length(a).compareTo(length(b)));
+    return _page(request, results);
+  }
+
+  Answer _ratings(ServerRequest request) {
+    final id = request.parameters['recipeId']!;
+    final stars = ratings[id];
+    if (stars == null || stars.isEmpty) return Answer.nothing;
+
+    int count(int level) => stars.values.where((it) => it == level).length;
+    return Answer(200, {
+      'recipeId': id,
+      for (var level = 1; level <= 5; level++) 'star$level': count(level),
+      'total': stars.length,
+      'average': stars.values.reduce((a, b) => a + b) / stars.length,
+      'ownRating': stars[request.account['id']]?.toDouble(),
+    });
+  }
+
+  List<Json> _categoryGroups(String language) {
+    Json category(int id, String en, String de) => _withRecipes(
+      'categories',
+      '30000000-0000-4000-8000-00000000000$id',
+      language == 'de' ? de : en,
+    );
 
     return [
       {
@@ -561,6 +1196,79 @@ class SimulatedServer implements HttpClientAdapter {
         ],
       },
     ];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Books
+
+  Json _newBook(Json account, String label) {
+    final book = <String, dynamic>{
+      'id': newId(),
+      'version': 1,
+      'createdOn': _now(),
+      'lastModifiedOn': _now(),
+      'ownedBy': _accountPreview(account),
+      'label': label,
+      'visible': false,
+      '_recipes': <Object?>[],
+      '_subscribers': <Object?>[],
+    };
+    books.add(book);
+    return book;
+  }
+
+  Json _bookJson(Json book) {
+    final ids = book['_recipes'] as List;
+    final contents = recipes.where((it) => ids.contains(it['id']));
+    return {
+      ..._public(book),
+      'cover': contents.map((it) => it['cover']).nonNulls.firstOrNull,
+      'recipeCount': contents.length,
+      'subscriberCount': _subscribers(book).length,
+    };
+  }
+
+  Answer _bookPage(ServerRequest it, bool Function(Json book) test) =>
+      _page(it, books.where(test).map(_bookJson));
+
+  static List<dynamic> _subscribers(Json book) => book['_subscribers'] as List;
+
+  static bool _isOwner(Json item, ServerRequest it) =>
+      (item['ownedBy'] as Json)['id'] == it.account['id'];
+
+  static bool _isOwnerOrAdmin(Json item, ServerRequest it) =>
+      _isOwner(item, it) || (it.account['roles'] as List).contains('Admin');
+
+  Json _book(ServerRequest it) =>
+      _find(books, it.parameters['id'] ?? it.parameters['bookId']);
+
+  Json _visibleBook(ServerRequest it) {
+    final book = _book(it);
+    if (book['visible'] == true || _isOwnerOrAdmin(book, it)) return book;
+    throw error(403, 'FORBIDDEN');
+  }
+
+  Json _ownBook(ServerRequest it) {
+    final book = _book(it);
+    if (_isOwnerOrAdmin(book, it)) return book;
+    throw error(403, 'FORBIDDEN');
+  }
+
+  Answer _updateBook(ServerRequest request) {
+    final book = _ownBook(request);
+    if (request.json['label'] case final String label) {
+      book['label'] = _requireText(label);
+    }
+    if (request.json['visible'] case final bool visible) {
+      book['visible'] = visible;
+      if (!visible) _subscribers(book).clear();
+    }
+    return Answer.nothing;
+  }
+
+  static String _requireText(Object? text) {
+    final result = (text as String).trim();
+    return result.isEmpty ? throw error(400, 'INVALID_REQUEST') : result;
   }
 
   // ---------------------------------------------------------------------------
@@ -820,6 +1528,48 @@ class SimulatedServer implements HttpClientAdapter {
     ];
   }
 
+  static Json _plugin(
+    String id,
+    String name,
+    List<String> import, {
+    bool export = true,
+  }) => {
+    'id': id,
+    'name': name,
+    'version': '1.0.0',
+    'author': 'FlavorMate',
+    'import': import,
+    'importShortDescription': 'Import from $name',
+    'importLongDescription': 'Import recipes from $name into the app.',
+    'importMimeTypes': ['application/zip'],
+    'importExtensions': ['zip'],
+    'export': export,
+    'exportShortDescription': 'Export to $name',
+    'exportLongDescription': 'Export recipes to $name.',
+  };
+
+  /// Creates a draft for each file and address, named after it.
+  Answer _import(ServerRequest request) {
+    final plugin = _find(plugins, request.parameters['pluginId']);
+    final form = request.body as FormData;
+    final names = [
+      for (final file in form.files) file.value.filename!,
+      for (final field in form.fields) field.value,
+    ];
+    if (names.isEmpty) return error(400, 'INVALID_REQUEST');
+    final types = plugin['import'] as List;
+    if (form.files.isNotEmpty && !types.contains('FileImport') ||
+        form.fields.isNotEmpty && !types.contains('UrlImport')) {
+      return error(400, 'INVALID_REQUEST');
+    }
+
+    final imported = [
+      for (final name in names) _newDraft(request.account)..['label'] = name,
+    ];
+    drafts.addAll(imported);
+    return Answer(200, [for (final draft in imported) draft['id']]);
+  }
+
   Answer _publish(ServerRequest request) {
     final draft = _draft(request);
 
@@ -857,8 +1607,7 @@ class SimulatedServer implements HttpClientAdapter {
     recipe['_revision'] = (recipe['_revision'] as int) + 1;
     recipe['version'] = (recipe['version'] as int) + 1;
     recipe['tags'] = [
-      for (final tag in draft['tags'] as List)
-        {'id': newId(), 'label': tag, 'recipeCount': 1, 'cover': null},
+      for (final tag in draft['tags'] as List) _tag(tag as String),
     ];
 
     final files = (draft['files'] as List).cast<Json>();
@@ -878,6 +1627,86 @@ class SimulatedServer implements HttpClientAdapter {
 
     drafts.remove(draft);
     return Answer(200, recipe['id']);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Stories
+
+  Json _story(ServerRequest it) => _find(stories, it.parameters['id']);
+
+  Json _storyDraft(ServerRequest it) {
+    final draft = _find(storyDrafts, it.parameters['id']);
+    if (_isOwnerOrAdmin(draft, it)) return draft;
+    throw error(403, 'FORBIDDEN');
+  }
+
+  /// A story or a draft with its recipe.
+  Json _storyJson(Json story) {
+    final recipe = recipes
+        .where((it) => it['id'] == story['_recipe'])
+        .firstOrNull;
+    return {
+      ..._public(story),
+      'recipe': recipe == null ? null : _recipePreview(recipe),
+      'cover': recipe?['cover'],
+    };
+  }
+
+  Json _storyPreview(Json story) =>
+      _pick(_storyJson(story), const ['id', 'label', 'cover']);
+
+  Json _newStoryDraft(Json account, [Json? story]) {
+    final draft = <String, dynamic>{
+      'id': newId(),
+      'label': story?['label'],
+      'content': story?['content'],
+      'originId': story?['id'],
+      'ownedBy': _accountPreview(account),
+      '_recipe': story?['_recipe'],
+      '_revision': story?['_revision'],
+    };
+    storyDrafts.add(draft);
+    return draft;
+  }
+
+  Answer _editStory(ServerRequest request) {
+    final story = _story(request);
+    if (!_isOwnerOrAdmin(story, request)) throw error(403, 'FORBIDDEN');
+    final draft =
+        storyDrafts
+            .where((it) => it['originId'] == story['id'])
+            .where((it) => _isOwner(it, request))
+            .firstOrNull ??
+        _newStoryDraft(request.account, story);
+    return Answer(200, draft['id']);
+  }
+
+  Answer _publishStory(ServerRequest request) {
+    final draft = _storyDraft(request);
+    if ([
+      draft['label'],
+      draft['content'],
+      draft['_recipe'],
+    ].any((it) => it == null)) {
+      return error(400, 'DRAFT_INCOMPLETE');
+    }
+
+    Json story;
+    if (draft['originId'] == null) {
+      story = {'id': newId(), 'ownedBy': draft['ownedBy'], '_revision': 0};
+      stories.add(story);
+    } else {
+      story = _find(stories, draft['originId'] as String);
+      if (request.query['force'] != 'true' &&
+          story['_revision'] != draft['_revision']) {
+        return error(409, 'CHANGED_MEANWHILE');
+      }
+    }
+    story
+      ..addAll(_pick(draft, const ['label', 'content', '_recipe']))
+      ..['_revision'] = (story['_revision'] as int) + 1;
+    storyDrafts.remove(draft);
+    return Answer(200, story['id']);
   }
 
   // ---------------------------------------------------------------------------

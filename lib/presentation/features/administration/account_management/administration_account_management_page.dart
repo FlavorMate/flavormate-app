@@ -332,30 +332,15 @@ class _AccountManagementPageState
   }
 
   Future<void> createAccount() async {
-    final form =
+    final created =
         await AdministrationAccountManagementNewAccountDialog.openDialog(
           context,
+          onSubmit: (form) => ref.read(provider.notifier).createAccount(form),
         );
 
-    if (form == null || !mounted) return;
+    if (created != true || !mounted) return;
 
-    context.showLoadingDialog();
-
-    final result = await ref.read(provider.notifier).createAccount(form);
-
-    if (result.hasError) {
-      if (!mounted) return;
-      context.pop();
-      context.showTextSnackBar(
-        context.l10n.recipes_item_page__create_failure,
-      );
-    } else {
-      if (!mounted) return;
-      context.pop();
-      context.showTextSnackBar(
-        context.l10n.recipes_item_page__create_success,
-      );
-    }
+    context.showTextSnackBar(context.l10n.recipes_item_page__create_success);
   }
 
   Future<void> openAccount(AccountFullDto account) async {

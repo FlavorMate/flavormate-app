@@ -11,7 +11,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FMessageLink extends ConsumerWidget implements FMessage {
-  final String Function(ImageResolution) imageBuilder;
+  /// Null if there is no picture.
+  final String Function(ImageResolution)? imageBuilder;
   final VoidCallback onTap;
 
   final String linkLabel;
@@ -44,20 +45,23 @@ class FMessageLink extends ConsumerWidget implements FMessage {
 
               return Column(
                 children: [
-                  FImage(
-                    imageSrc: imageBuilder.call(resolution),
-                    type: .secure,
-                  ),
+                  if (imageBuilder != null)
+                    FImage(
+                      imageSrc: imageBuilder!.call(resolution),
+                      type: .secure,
+                    ),
                   Padding(
                     padding: const .all(PADDING / 2),
                     child: Row(
                       spacing: PADDING,
                       children: [
                         const Icon(Symbols.link),
-                        FText(
-                          linkLabel,
-                          style: .bodyMedium,
-                          fontWeight: .w600,
+                        Expanded(
+                          child: FText(
+                            linkLabel,
+                            style: .bodyMedium,
+                            fontWeight: .w600,
+                          ),
                         ),
                       ],
                     ),
