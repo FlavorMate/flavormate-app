@@ -5,6 +5,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dart_mappable/dart_mappable.dart';
+import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flavormate/core/apis/rest/p_http_client_adapter.dart';
 import 'package:flavormate/core/cache/provider/p_cached_image_manager.dart';
 import 'package:flavormate/core/mappers/custom_mappers.dart';
@@ -20,7 +22,8 @@ import 'package:flavormate/presentation/common/dialogs/f_loading_dialog.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart'
+    show FlutterSecureStorage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -140,6 +143,12 @@ class FlowApp {
   /// The photo that is picked next.
   final photos = _FakeImagePicker();
 
+  /// The files that are picked next.
+  final files = _FakeFileSelector();
+
+  /// The dialog for saving a file.
+  final savedFiles = _FakeFilePicker();
+
   /// Texts that were passed on with the share dialog of the device.
   final shared = <String>[];
 
@@ -248,6 +257,8 @@ class FlowApp {
       buildSignature: '',
     );
     ImagePickerPlatform.instance = photos;
+    FileSelectorPlatform.instance = files;
+    FilePickerPlatform.instance = savedFiles;
 
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
@@ -532,4 +543,45 @@ class _FakeImagePicker extends ImagePickerPlatform {
     required ImageSource source,
     ImagePickerOptions options = const ImagePickerOptions(),
   }) async => next;
+}
+
+class _FakeFileSelector extends FileSelectorPlatform {
+  /// The names. An empty list means that the user cancels.
+  List<String> next = const [];
+
+  @override
+  Future<List<XFile>> openFiles({
+    List<XTypeGroup>? acceptedTypeGroups,
+    String? initialDirectory,
+    String? confirmButtonText,
+  }) async => [
+    for (final name in next)
+      // The name is taken from the path on devices
+      XFile.fromData(utf8.encode(name), name: name, path: '/files/$name'),
+  ];
+}
+
+class _FakeFilePicker extends FilePickerPlatform {
+  /// The content of the saved files by their name.
+  final content = <String, String>{};
+
+  bool cancels = false;
+
+  @override
+  Future<Uri?> saveFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+    String? dialogTitle,
+    String? initialDirectory,
+    List<String>? allowedExtensions,
+    dynamic Function(FilePickerStatus)? onFileSaving,
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    if (cancels) return null;
+    content[fileName] = utf8.decode(bytes);
+    return Uri.file('/files/$fileName');
+  }
 }

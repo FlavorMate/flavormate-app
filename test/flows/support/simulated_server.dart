@@ -12,7 +12,10 @@ class Answer implements Exception {
   final int status;
   final Object? body;
 
-  const Answer(this.status, [this.body]);
+  /// The name of the file, if the answer is one.
+  final String? fileName;
+
+  const Answer(this.status, [this.body, this.fileName]);
 
   static const nothing = Answer(204);
 }
@@ -99,6 +102,15 @@ class SimulatedServer implements HttpClientAdapter {
   /// Accounts of other services that can be used for the login.
   final oidcLinks = <Json>[];
 
+  /// The plugins for the import and export.
+  late final plugins = <Json>[
+    _plugin('flavormate', 'FlavorMate Plugin', const [
+      'FileImport',
+      'UrlImport',
+    ]),
+    _plugin('ld_json', 'Websites', const ['UrlImport'], export: false),
+  ];
+
   /// The recipes of the day, the newest one first.
   final highlights = <Json>[];
 
@@ -163,6 +175,24 @@ class SimulatedServer implements HttpClientAdapter {
       );
       if (oidcLinks.length == before) throw error(404, 'NOT_FOUND');
       return Answer.nothing;
+    },
+
+    // Import and export
+    'GET /v3/import-export/import': (it) => Answer(
+      200,
+      plugins.where((it) => (it['import'] as List).isNotEmpty).toList(),
+    ),
+    'GET /v3/import-export/export': (it) =>
+        Answer(200, plugins.where((it) => it['export'] == true).toList()),
+    'POST /v3/import-export/import/{pluginId}': _import,
+    'POST /v3/import-export/export/{pluginId}': (it) {
+      _find(plugins, it.parameters['pluginId']);
+      final labels = [
+        for (final MapEntry(:key, :value) in (it.body as FormData).fields)
+          if (key == 'recipe') _find(recipes, value)['label'],
+      ];
+      if (labels.isEmpty) return error(400, 'INVALID_REQUEST');
+      return Answer(200, utf8.encode(labels.join('\n')), 'export.zip');
     },
 
     // Accounts
@@ -705,7 +735,11 @@ class SimulatedServer implements HttpClientAdapter {
 
     try {
       final answer = handler(request);
-      return Answer(answer.status, _withoutNulls(answer.body));
+      return Answer(
+        answer.status,
+        _withoutNulls(answer.body),
+        answer.fileName,
+      );
     } on Answer catch (answer) {
       return answer;
     } catch (error, stackTrace) {
@@ -745,11 +779,16 @@ class SimulatedServer implements HttpClientAdapter {
           answer.status,
           headers: {
             Headers.contentTypeHeader: [type],
+            if (answer.fileName case final name?) 'filename': [name],
           },
         );
 
     return switch (answer.body) {
       null => ResponseBody.fromBytes(const [], answer.status),
+      final Uint8List bytes when answer.fileName != null => respond(
+        bytes,
+        'application/zip',
+      ),
       final Uint8List bytes => respond(bytes, 'image/webp'),
       final String text => respond(utf8.encode(text), 'text/plain'),
       final bool value => respond(utf8.encode('$value'), 'text/plain'),
@@ -1434,6 +1473,48 @@ class SimulatedServer implements HttpClientAdapter {
       if (!complete('ingredientGroups', 'ingredients')) 'ingredientGroups',
       if (!complete('instructionGroups', 'instructions')) 'instructionGroups',
     ];
+  }
+
+  static Json _plugin(
+    String id,
+    String name,
+    List<String> import, {
+    bool export = true,
+  }) => {
+    'id': id,
+    'name': name,
+    'version': '1.0.0',
+    'author': 'FlavorMate',
+    'import': import,
+    'importShortDescription': 'Import from $name',
+    'importLongDescription': 'Import recipes from $name into the app.',
+    'importMimeTypes': ['application/zip'],
+    'importExtensions': ['zip'],
+    'export': export,
+    'exportShortDescription': 'Export to $name',
+    'exportLongDescription': 'Export recipes to $name.',
+  };
+
+  /// Creates a draft for each file and address, named after it.
+  Answer _import(ServerRequest request) {
+    final plugin = _find(plugins, request.parameters['pluginId']);
+    final form = request.body as FormData;
+    final names = [
+      for (final file in form.files) file.value.filename!,
+      for (final field in form.fields) field.value,
+    ];
+    if (names.isEmpty) return error(400, 'INVALID_REQUEST');
+    final types = plugin['import'] as List;
+    if (form.files.isNotEmpty && !types.contains('FileImport') ||
+        form.fields.isNotEmpty && !types.contains('UrlImport')) {
+      return error(400, 'INVALID_REQUEST');
+    }
+
+    final imported = [
+      for (final name in names) _newDraft(request.account)..['label'] = name,
+    ];
+    drafts.addAll(imported);
+    return Answer(200, [for (final draft in imported) draft['id']]);
   }
 
   Answer _publish(ServerRequest request) {
