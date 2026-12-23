@@ -57,6 +57,13 @@ Source: "..\..\build\windows\x64\runner\Release\url_launcher_windows_plugin.dll"
 Source: "..\..\build\windows\x64\runner\Release\data\*"; DestDir: "{app}\data"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
+[Registry]
+; Opens flavormate:// links, which are used for shared recipes and the OpenID Connect login
+Root: HKA; Subkey: "Software\Classes\flavormate"; ValueType: string; ValueName: ""; ValueData: "URL:FlavorMate"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\flavormate"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\flavormate\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
+Root: HKA; Subkey: "Software\Classes\flavormate\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon

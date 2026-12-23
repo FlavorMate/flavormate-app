@@ -30,9 +30,9 @@ If your server has OpenID Connect providers configured, they appear under **Log 
 
 The login opens in your browser. The app waits for up to 10 minutes. If you close the browser without logging in, select **Cancel** in the app.
 
-!!! note "Not available on Windows and in the web app"
+!!! note "Not available in the web app"
 
-    There, the browser can't send you back to the app after the login. The web app doesn't show the providers. Use your username and password instead.
+    The browser can't send you back to the web app after the login, so it doesn't show the providers. Use your username and password instead.
 
 <div class="screenshots" markdown>
 

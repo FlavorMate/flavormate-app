@@ -84,4 +84,4 @@ flavormate://open?server=<address>&type=recipe&id=<id>&token=<token>
 
 All four values are required, and `server` must match the current server exactly.
 
-The address scheme `flavormate` is registered on Android, iOS and macOS. It isn't on Windows, and browsers can't pass such links to the web app. Logging in with OpenID Connect uses the same scheme, so it has the same limits.
+The address scheme `flavormate` is registered on Android, iOS and macOS, and by the installer on Windows. Browsers can't pass such links to the web app. Logging in with OpenID Connect uses the same scheme, so it has the same limits.
