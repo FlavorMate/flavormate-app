@@ -193,7 +193,7 @@ class FRecipeDesktopLayout extends StatelessWidget {
               const Divider(),
               FRecipeNutritionDesktopLayout(
                 nutrition: nutrition,
-                amountFactor: amountFactor,
+                amount: newAmount,
                 servingLabel: recipe.serving.label,
               ),
             ],

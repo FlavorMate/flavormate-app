@@ -141,7 +141,7 @@ class FRecipeMobileLayout extends StatelessWidget {
               const Divider(),
               FRecipeNutritionMobileLayout(
                 nutrition: nutrition,
-                amountFactor: amountFactor,
+                amount: newAmount,
                 servingLabel: recipe.serving.label,
               ),
             ],

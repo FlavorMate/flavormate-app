@@ -8,7 +8,8 @@ import 'package:flavormate/presentation/common/widgets/f_data_table.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FRecipeNutritionTable extends StatelessWidget {
-  final double amountFactor;
+  /// The serving size that the values are for.
+  final double amount;
   final String servingLabel;
 
   final CommonNutrition nutrition;
@@ -17,7 +18,7 @@ class FRecipeNutritionTable extends StatelessWidget {
 
   const FRecipeNutritionTable({
     super.key,
-    required this.amountFactor,
+    required this.amount,
     required this.servingLabel,
     required this.nutrition,
     this.selected = -1,
@@ -38,7 +39,7 @@ class FRecipeNutritionTable extends StatelessWidget {
           alignment: Alignment.centerRight,
           width: 92,
           child: Text(
-            '${(amountFactor).beautify} $servingLabel',
+            '${amount.beautify} $servingLabel',
             overflow: TextOverflow.ellipsis,
           ),
         ),
