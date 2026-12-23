@@ -34,11 +34,21 @@ void main() async {
   runApp(
     ProviderScope(
       retry: (_, _) => null,
-      child: const FInputTypeAwareApp(
-        child: _EagerInitialization(child: MyApp()),
-      ),
+      child: const FlavorMateApp(),
     ),
   );
+}
+
+/// The whole app. Needs a [ProviderScope] above it.
+class FlavorMateApp extends StatelessWidget {
+  const FlavorMateApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const FInputTypeAwareApp(
+      child: _EagerInitialization(child: MyApp()),
+    );
+  }
 }
 
 class MyApp extends ConsumerWidget {

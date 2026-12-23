@@ -21,7 +21,20 @@ Generated code (`*.g.dart`, `*.mapper.dart`, `lib/generated/`) is gitignored. Re
 
 ### Tests
 
-The only tests are golden screenshot tests, which produce the store/README screenshots. There are no unit tests, and CI only builds; it runs neither tests nor the analyzer.
+There are flow tests, which use the whole app with a simulated server, and golden screenshot tests, which produce the store/README screenshots. There are no unit tests, and CI only builds; it runs neither tests nor the analyzer.
+
+```sh
+flutter test test/flows                                       # about 30 seconds
+flutter test test/flows --plain-name 'Deleting a draft'       # single flow
+flutter test test/flows --dart-define=flow_report=true        # pictures and UX findings in build/flow_report
+flutter test test/flows --dart-define=known_bugs=true         # also run flows skipped because of a known bug
+```
+
+- With `testing_mode`, all flow tests are skipped, because it disables the back button.
+- `test/flows/support/simulated_server.dart` replaces the connection through `pHttpClientAdapterProvider`. It checks each request and answer against `test/_resources/server/openapi.yaml`, a copy of `docs/api/openapi.yaml` in flavormate-server. Update the copy when the server API changes.
+- Don't use `pumpAndSettle`: loading indicators never stop. `FlowApp.settle()` waits for requests instead.
+
+Screenshot tests:
 
 ```sh
 # Regenerate all screenshots
