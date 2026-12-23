@@ -272,13 +272,17 @@ class _AccountManagementPageState
       if (!mounted) return;
       context.pop();
       context.showTextSnackBar(
-        context.l10n.recipes_item_page__delete_failure,
+        context
+            .l10n
+            .administration_account_management_page__delete_account_failure,
       );
     } else {
       if (!mounted) return;
       context.pop();
       context.showTextSnackBar(
-        context.l10n.recipes_item_page__delete_success,
+        context
+            .l10n
+            .administration_account_management_page__delete_account_success,
       );
     }
   }
@@ -299,13 +303,13 @@ class _AccountManagementPageState
       if (!mounted) return;
       context.pop();
       context.showTextSnackBar(
-        context.l10n.recipes_item_page__delete_failure,
+        context.l10n.administration_account_management_page__password_failure,
       );
     } else {
       if (!mounted) return;
       context.pop();
       context.showTextSnackBar(
-        context.l10n.recipes_item_page__delete_success,
+        context.l10n.administration_account_management_page__password_success,
       );
     }
   }
