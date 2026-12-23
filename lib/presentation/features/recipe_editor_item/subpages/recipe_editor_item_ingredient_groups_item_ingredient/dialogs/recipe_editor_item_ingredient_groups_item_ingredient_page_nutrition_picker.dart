@@ -42,7 +42,7 @@ class _DNutritionState
         ConsumerState<
           RecipeEditorItemIngredientGroupsItemIngredientPageNutritionPicker
         > {
-  final _pageController = PageController(initialPage: 1);
+  late final PageController _pageController;
 
   final _formKey = GlobalKey<FormState>();
 
@@ -80,8 +80,9 @@ class _DNutritionState
 
     if (_nutrition.openFoodFactsId?.isNotEmpty ?? false) {
       _mode = 0;
-      _pageController.jumpToPage(0);
     }
+
+    _pageController = PageController(initialPage: _mode);
 
     super.initState();
   }
