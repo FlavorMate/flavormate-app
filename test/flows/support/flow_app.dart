@@ -140,6 +140,12 @@ class FlowApp {
   /// The photo that is picked next.
   final photos = _FakeImagePicker();
 
+  /// Texts that were passed on with the share dialog of the device.
+  final shared = <String>[];
+
+  /// Addresses that were opened in the browser.
+  final openedUrls = <String>[];
+
   final _boundary = GlobalKey();
   final _updates = StreamController<SocketCommonType>.broadcast();
 
@@ -252,6 +258,22 @@ class FlowApp {
       const EventChannel('com.llfbandit.app_links/events'),
       MockStreamHandler.inline(onListen: (_, _) {}),
     );
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('dev.fluttercommunity.plus/share'),
+      (call) async {
+        shared.add((call.arguments as Map)['text'] as String);
+        return 'dev.fluttercommunity.plus/share/dismissed';
+      },
+    );
+    messenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/url_launcher'),
+      (call) async {
+        if (call.method == 'launch') {
+          openedUrls.add((call.arguments as Map)['url'] as String);
+        }
+        return true;
+      },
+    );
     // Recipes keep the screen on
     messenger.setMockMessageHandler(
       'dev.flutter.pigeon.wakelock_plus_platform_interface.WakelockPlusApi'
@@ -315,20 +337,19 @@ class FlowApp {
   /// All texts on the screen, to describe problems.
   List<String> get texts => find
       .byType(RichText)
-      .hitTestable()
+      .onScreen()
       .evaluate()
       .map((it) => (it.widget as RichText).text.toPlainText())
       .where((it) => it.trim().length > 1)
       .toList();
 
   void sees(Object target) => expect(
-    _find(target).hitTestable(),
+    _find(target).onScreen(),
     findsAtLeastNWidgets(1),
     reason: 'On the screen: $texts',
   );
 
-  void seesNot(Object target) =>
-      expect(_find(target).hitTestable(), findsNothing);
+  void seesNot(Object target) => expect(_find(target).onScreen(), findsNothing);
 
   // ---------------------------------------------------------------------------
   // Actions
@@ -377,13 +398,13 @@ class FlowApp {
 
   Future<Finder> _show(Object target) async {
     var finder = _find(target);
-    if (finder.hitTestable().evaluate().isEmpty) {
+    if (finder.onScreen().evaluate().isEmpty) {
       if (finder.evaluate().isEmpty) {
         final scrollable = find
             .byWidgetPredicate(
               (it) => it is Scrollable && it.axis == Axis.vertical,
             )
-            .hitTestable();
+            .onScreen();
         if (scrollable.evaluate().isNotEmpty) {
           for (var i = 0; i < 30 && finder.evaluate().isEmpty; i++) {
             await tester.drag(scrollable.last, const Offset(0, -150));
@@ -399,7 +420,7 @@ class FlowApp {
       await settle();
     }
 
-    finder = finder.hitTestable();
+    finder = finder.onScreen();
     if (finder.evaluate().isEmpty) {
       fail('"$target" is covered or outside of the screen: $texts');
     }
@@ -408,7 +429,7 @@ class FlowApp {
 
   /// Taps a text, an icon or what a finder finds. Scrolls to it if necessary.
   Future<void> tap(Object target, {bool wait = true}) async {
-    await tester.tap(await _show(target));
+    await tester.tapAt(tester.getCenter(await _show(target)));
     if (wait) {
       await settle();
     } else {
@@ -441,6 +462,45 @@ class FlowApp {
   /// The back button in the app bar.
   Future<void> back({bool wait = true}) =>
       tap(find.byType(BackButtonIcon), wait: wait);
+}
+
+extension on Finder {
+  Finder onScreen() => _OnScreenFinder(this);
+}
+
+/// Like [Finder.hitTestable], but also accepts what lies below the transparent
+/// button of the same tile.
+class _OnScreenFinder extends ChainedFinder {
+  _OnScreenFinder(super.parent);
+
+  /// Larger stacks are pages or dialogs.
+  static const _maxTileHeight = 250.0;
+
+  @override
+  String get description => 'on the screen: $parent';
+
+  @override
+  Iterable<Element> filter(Iterable<Element> parentCandidates) =>
+      parentCandidates.where((element) {
+        final box = element.renderObject;
+        if (box is! RenderBox || !box.hasSize) return false;
+
+        final hit = HitTestResult();
+        WidgetsBinding.instance.hitTestInView(
+          hit,
+          box.localToGlobal(box.size.center(Offset.zero)),
+          View.of(element).viewId,
+        );
+        final targets = hit.path.map((it) => it.target).toSet();
+        if (targets.contains(box)) return true;
+
+        for (var it = box.parent; it != null; it = it.parent) {
+          if (it is RenderStack) {
+            return it.size.height < _maxTileHeight && targets.contains(it);
+          }
+        }
+        return false;
+      });
 }
 
 class _FakeImagePicker extends ImagePickerPlatform {

@@ -171,7 +171,9 @@ class ApiOperation {
         if (query[parameter['name']] case final String value)
           ..._api
               .check(
-                _parse(value),
+                (parameter['schema'] as Json)['type'] == 'array'
+                    ? value.split(',')
+                    : _parse(value),
                 parameter['schema'] as Json,
                 'the parameter ${parameter['name']}',
               )

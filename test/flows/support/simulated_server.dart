@@ -90,6 +90,9 @@ class SimulatedServer implements HttpClientAdapter {
   final drafts = <Json>[];
   final books = <Json>[];
 
+  /// The stars for each recipe and account.
+  final ratings = <String, Map<String, int>>{};
+
   /// The addresses that received a mail, and what it was for.
   final mails = <(String address, String subject)>[];
 
@@ -124,6 +127,7 @@ class SimulatedServer implements HttpClientAdapter {
 
     // Accounts
     'GET /v3/accounts/self': (it) => Answer(200, it.account),
+    'GET /v3/accounts': (it) => _page(it, accounts.map(_accountPreview)),
     'GET /v3/accounts/{id}': (it) => Answer(
       200,
       _accountPreview(_find(accounts, it.parameters['id'])),
@@ -146,6 +150,26 @@ class SimulatedServer implements HttpClientAdapter {
     'GET /v3/units': (it) => _page(it, _units(it.query['language']!)),
     'GET /v3/category-groups': (it) =>
         _page(it, _categoryGroups(it.query['language']!)),
+    'GET /v3/categories': (it) => _page(it, _categories(it.query['language']!)),
+    'GET /v3/categories/{id}': (it) => Answer(
+      200,
+      _find(
+        _categories(it.query['language']!).toList(),
+        it.parameters['id'],
+      ),
+    ),
+    'GET /v3/categories/{id}/recipes': (it) => _page(
+      it,
+      _recipesWith('categories', it.parameters['id']).map(_recipePreview),
+    ),
+    'GET /v3/tags': (it) => _page(it, _tags),
+    'GET /v3/tags/{id}': (it) =>
+        Answer(200, _find(_tags.toList(), it.parameters['id'])),
+    'GET /v3/tags/{id}/recipes': (it) => _page(
+      it,
+      _recipesWith('tags', it.parameters['id']).map(_recipePreview),
+    ),
+    'GET /v3/search': _search,
     'GET /v3/highlights': (it) => _page(it, const []),
     'GET /v3/stories': (it) => _page(it, const []),
 
@@ -205,17 +229,52 @@ class SimulatedServer implements HttpClientAdapter {
 
     // Recipes
     'GET /v3/recipes': (it) => _page(it, recipes.map(_recipePreview)),
-    'GET /v3/recipes/random': (it) => _page(it, recipes.map(_recipePreview)),
+    'GET /v3/recipes/random': (it) {
+      // Everybody also eats what comes later in this list
+      const diets = ['Meat', 'Fish', 'Vegetarian', 'Vegan'];
+      final allowed = diets.skip(diets.indexOf(it.query['diet']!));
+      final course = it.query['course'];
+      return _page(
+        it,
+        recipes
+            .where((it) => allowed.contains(it['diet']))
+            .where((it) => course == null || it['course'] == course)
+            .map(_recipePreview),
+      );
+    },
     'GET /v3/recipes/{id}': (it) => Answer(200, _public(_recipe(it))),
     'POST /v3/recipes/{id}': _editRecipe,
     'DELETE /v3/recipes/{id}': (it) {
-      recipes.remove(_recipe(it));
+      final recipe = _recipe(it);
+      if (!_isOwnerOrAdmin(recipe, it)) throw error(403, 'FORBIDDEN');
+      recipes.remove(recipe);
       return Answer.nothing;
     },
+    'PUT /v3/recipes/{id}/transfer': (it) {
+      if (!(it.account['roles'] as List).contains('Admin')) {
+        throw error(403, 'FORBIDDEN');
+      }
+      _recipe(it)['ownedBy'] = _accountPreview(
+        _find(accounts, it.json['newOwner'] as String),
+      );
+      return Answer.nothing;
+    },
+    'POST /v3/share/{id}': (it) => Answer(200, '$url/s/${_recipe(it)['id']}'),
     'GET /v3/recipes/{id}/files': (it) =>
         _page(it, (_recipe(it)['files'] as List).cast()),
     'GET /v3/recipes/{id}/files/{file}': _image,
-    'GET /v3/ratings/{recipeId}': (_) => Answer.nothing,
+    'GET /v3/ratings/{recipeId}': _ratings,
+    'PUT /v3/ratings/{recipeId}': (it) {
+      final stars = it.json['rating'] as num;
+      if (stars < 1 || stars > 5) throw error(400, 'INVALID_REQUEST');
+      (ratings[it.parameters['recipeId']!] ??= {})[it.account['id'] as String] =
+          stars.toInt();
+      return Answer.nothing;
+    },
+    'DELETE /v3/ratings/{recipeId}': (it) {
+      ratings[it.parameters['recipeId']]?.remove(it.account['id']);
+      return Answer.nothing;
+    },
 
     // Drafts
     'GET /v3/recipe-drafts': (it) => _page(it, drafts.map(_draftPreview)),
@@ -287,6 +346,7 @@ class SimulatedServer implements HttpClientAdapter {
     String label, {
     String username = SimulatedServer.username,
     bool photo = false,
+    List<String> tags = const [],
   }) {
     final account = _account(username);
     final recipe = _newRecipe(account)
@@ -325,6 +385,7 @@ class SimulatedServer implements HttpClientAdapter {
           },
         ],
       });
+    recipe['tags'] = [for (final tag in tags) _tag(tag)];
     if (photo) {
       final file = _newFile('recipes', recipe, SimulatedServer.photo)
         ..remove('temporary');
@@ -450,6 +511,10 @@ class SimulatedServer implements HttpClientAdapter {
       final owner = tokens[request.token];
       if (owner == null) return error(401, 'TOKEN_INVALID');
       request.account = accounts.firstWhere((it) => it['id'] == owner.$1);
+      if (role != 'Refresh' &&
+          !(request.account['roles'] as List).contains(role)) {
+        return error(403, 'FORBIDDEN');
+      }
     }
 
     final wrong = operation.checkRequest(request.query, request.body);
@@ -678,13 +743,96 @@ class SimulatedServer implements HttpClientAdapter {
     ];
   }
 
-  static List<Json> _categoryGroups(String language) {
-    Json category(int id, String en, String de) => {
-      'id': '30000000-0000-4000-8000-00000000000$id',
-      'label': language == 'de' ? de : en,
-      'recipeCount': 0,
-      'cover': null,
+  /// Gives a recipe the categories with these English names.
+  void setCategories(Json recipe, List<String> names) {
+    recipe['categories'] = _categories(
+      'en',
+    ).where((it) => names.contains(it['label'])).toList();
+  }
+
+  Iterable<Json> _categories(String language) =>
+      _categoryGroups(language).expand((it) => it['categories'] as List).cast();
+
+  Iterable<Json> _recipesWith(String key, String? id) => recipes.where(
+    (it) => (it[key] as List).any((item) => item['id'] == id),
+  );
+
+  Json _withRecipes(String key, String id, String label) {
+    final found = _recipesWith(key, id);
+    return {
+      'id': id,
+      'label': label,
+      'recipeCount': found.length,
+      'cover': found.map((it) => it['cover']).nonNulls.firstOrNull,
     };
+  }
+
+  /// Tags with the same name have the same id.
+  final _tagIds = <String, String>{};
+
+  Json _tag(String label) =>
+      _withRecipes('tags', _tagIds[label] ??= newId(), label);
+
+  /// Tags only exist as long as a recipe uses them.
+  Iterable<Json> get _tags => _tagIds.keys
+      .toList()
+      .map(_tag)
+      .where((it) => it['recipeCount'] as int > 0);
+
+  Answer _search(ServerRequest request) {
+    final query = request.query['query']!.toLowerCase();
+    if (query.trim().isEmpty) return error(400, 'INVALID_REQUEST');
+    final filter = request.query['filter']!.split(',');
+
+    final results =
+        [
+              for (final it in accounts) ('Account', it, it['displayName']),
+              for (final it in books)
+                if (it['visible'] == true || _isOwner(it, request))
+                  ('Book', _bookJson(it), it['label']),
+              for (final it in _categories(request.query['language']!))
+                ('Category', it, it['label']),
+              for (final it in recipes) ('Recipe', it, it['label']),
+              for (final it in _tags) ('Tag', it, it['label']),
+            ]
+            .where((it) => filter.contains(it.$1))
+            .map(
+              (it) => <String, dynamic>{
+                'id': it.$2['id'],
+                'source': it.$1,
+                'label': it.$3,
+                'cover':
+                    ((it.$2['cover'] ?? it.$2['avatar']) as Json?)?['path'],
+              },
+            )
+            .where((it) => '${it['label']}'.toLowerCase().contains(query))
+            .toList();
+    int length(Json it) => (it['label'] as String).length;
+    results.sort((a, b) => length(a).compareTo(length(b)));
+    return _page(request, results);
+  }
+
+  Answer _ratings(ServerRequest request) {
+    final id = request.parameters['recipeId']!;
+    final stars = ratings[id];
+    if (stars == null || stars.isEmpty) return Answer.nothing;
+
+    int count(int level) => stars.values.where((it) => it == level).length;
+    return Answer(200, {
+      'recipeId': id,
+      for (var level = 1; level <= 5; level++) 'star$level': count(level),
+      'total': stars.length,
+      'average': stars.values.reduce((a, b) => a + b) / stars.length,
+      'ownRating': stars[request.account['id']]?.toDouble(),
+    });
+  }
+
+  List<Json> _categoryGroups(String language) {
+    Json category(int id, String en, String de) => _withRecipes(
+      'categories',
+      '30000000-0000-4000-8000-00000000000$id',
+      language == 'de' ? de : en,
+    );
 
     return [
       {
@@ -1073,8 +1221,7 @@ class SimulatedServer implements HttpClientAdapter {
     recipe['_revision'] = (recipe['_revision'] as int) + 1;
     recipe['version'] = (recipe['version'] as int) + 1;
     recipe['tags'] = [
-      for (final tag in draft['tags'] as List)
-        {'id': newId(), 'label': tag, 'recipeCount': 1, 'cover': null},
+      for (final tag in draft['tags'] as List) _tag(tag as String),
     ];
 
     final files = (draft['files'] as List).cast<Json>();
