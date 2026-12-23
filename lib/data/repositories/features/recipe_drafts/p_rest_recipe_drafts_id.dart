@@ -47,6 +47,11 @@ class PRestRecipeDraftsId extends _$PRestRecipeDraftsId {
     return await setForm({'course': course.name});
   }
 
+  /// Without a [fileId], the newest image becomes the cover.
+  Future<bool> setCover(String? fileId) async {
+    return await setForm({'cover': fileId});
+  }
+
   Future<ApiResponse<void>> upload({bool force = false}) async {
     final dio = ref.read(pDioPrivateProvider);
 

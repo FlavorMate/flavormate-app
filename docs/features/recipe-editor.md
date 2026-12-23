@@ -45,7 +45,11 @@ Categories are fixed. Choose as many as you like. Tags are your own keywords. Th
 
 ### Photos
 
-Add photos one at a time from your photo library. The newest photo becomes the cover, so add the one you want on top last. If you publish several new photos at once, the cover can also be a different one of them.
+Add photos one at a time from your photo library. Open the menu of a photo to:
+
+- **Use it as cover**: lists and shared links show the cover. If you don't choose one, the newest photo is used. **Reset cover** undoes your choice.
+- **Move it**: the recipe shows the photos in this order.
+- **Delete it**: if it was the cover, the newest photo is used again.
 
 ## Drafts
 

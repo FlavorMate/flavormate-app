@@ -59,11 +59,24 @@ class PRestRecipeDraftsIdFiles extends _$PRestRecipeDraftsIdFiles {
       file: multipart,
     );
 
-    // The page also uses a second provider with all photos
+    // Other pages show the photos with other parameters
     container.invalidate(pRestRecipeDraftsIdFilesProvider);
     container.invalidate(pRestRecipeDraftsIdProvider(recipeDraftId));
 
     return response;
+  }
+
+  /// Returns whether the new order was saved.
+  Future<bool> setOrder(List<String> fileIds) async {
+    final container = ref.container;
+
+    final saved = await ref
+        .read(pRestRecipeDraftsIdProvider(recipeDraftId).notifier)
+        .setForm({'files': fileIds});
+
+    container.invalidate(pRestRecipeDraftsIdFilesProvider);
+
+    return saved;
   }
 
   Future<ApiResponse<void>> deleteImage(String id) async {
@@ -78,7 +91,7 @@ class PRestRecipeDraftsIdFiles extends _$PRestRecipeDraftsIdFiles {
       fileId: id,
     );
 
-    // The page also uses a second provider with all photos
+    // Other pages show the photos with other parameters
     container.invalidate(pRestRecipeDraftsIdFilesProvider);
     container.invalidate(pRestRecipeDraftsIdProvider(recipeDraftId));
 
