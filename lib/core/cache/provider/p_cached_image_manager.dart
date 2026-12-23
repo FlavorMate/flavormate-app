@@ -110,26 +110,22 @@ class PCachedImageManager extends _$PCachedImageManager {
         Timestamp.now(),
       );
 
-      final count = await _store.count(txn, filter: filter);
+      final records = await _store.find(txn, finder: Finder(filter: filter));
 
-      for (int i = 0; i < count; i += 10) {
-        final finder = Finder(filter: filter, limit: 10, offset: i);
-        final query = await _store.find(txn, finder: finder);
-        for (final record in query) {
-          final image = CachedImageDao.fromDB(record.value);
+      for (final record in records) {
+        final image = CachedImageDao.fromDB(record.value);
 
-          final imageFile = File(join(_filePath.path, image.fileName));
-          if (imageFile.existsSync()) {
-            try {
-              await imageFile.delete(recursive: true);
-            } catch (_) {
-              // File couldn't be deleted.
-              // This can have multiple reasons, one of them is the OS deleting cache to safe disk storage.
-            }
+        final imageFile = File(join(_filePath.path, image.fileName));
+        if (imageFile.existsSync()) {
+          try {
+            await imageFile.delete(recursive: true);
+          } catch (_) {
+            // File couldn't be deleted.
+            // This can have multiple reasons, one of them is the OS deleting cache to safe disk storage.
           }
-
-          record.ref.delete(txn);
         }
+
+        await record.ref.delete(txn);
       }
     });
   }
