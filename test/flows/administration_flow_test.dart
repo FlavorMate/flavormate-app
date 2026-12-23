@@ -96,12 +96,23 @@ void main() {
         l10n.administration_account_management_actions_dialog__actions_disable,
       );
       expect(ben['enabled'], false);
+      app.sees(
+        l10n.administration_account_management_page__disable_success(
+          'Ben Example',
+        ),
+      );
       await app.step('Disabled');
+      await app.wait(const Duration(seconds: 5));
       await app.tap('@ben');
       await app.tap(
         l10n.administration_account_management_actions_dialog__actions_enable,
       );
       expect(ben['enabled'], true);
+      app.sees(
+        l10n.administration_account_management_page__enable_success(
+          'Ben Example',
+        ),
+      );
     },
   );
 
@@ -216,6 +227,9 @@ void main() {
         l10n.administration_account_management_actions_dialog__actions_avatar,
       );
       await app.step('Avatar');
+      // There is only one picture
+      app.sees(Symbols.close_rounded);
+      app.seesNot(Symbols.arrow_forward_rounded);
     },
   );
 

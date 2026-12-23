@@ -138,11 +138,20 @@ class _SettingsAccountSessionsPageState
                           context: context,
                           tile: FTile(
                             label: link.userAgent?.device ?? '-',
-                            subLabel: link.createdAt.formatter.dateTime
-                                .yyMMddHHmm(context),
+                            subLabel: [
+                              if (currentSession)
+                                context
+                                    .l10n
+                                    .settings_account_sessions_page__current,
+                              link.createdAt.formatter.dateTime.yyMMddHHmm(
+                                context,
+                              ),
+                            ].join(' · '),
                             onTap: () => openInfoDialog(context, link),
-                            trailing: FSymbolButton(
-                                    onPressed: currentSession ? null : () => deleteSession(link),
+                            trailing: currentSession
+                                ? null
+                                : FSymbolButton(
+                                    onPressed: () => deleteSession(link),
                                     label: context.l10n.btn_delete,
                                     icon: Icon(
                                       Symbols.delete_rounded,

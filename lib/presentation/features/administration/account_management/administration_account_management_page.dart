@@ -330,6 +330,18 @@ class _AccountManagementPageState
 
     if (response.hasError) {
       context.showErrorSnackBar(context.l10n.common__save_on_error);
+    } else {
+      context.showTextSnackBar(
+        enabled
+            ? context.l10n
+                  .administration_account_management_page__enable_success(
+                    account.displayName,
+                  )
+            : context.l10n
+                  .administration_account_management_page__disable_success(
+                    account.displayName,
+                  ),
+      );
     }
   }
 

@@ -64,8 +64,24 @@
   "administration_account_management_page__delete_account_hint_1": "Alle Rezepte, Bücher und Storys werden gelöscht.",
   "administration_account_management_page__delete_account_success": "Konto erfolgreich gelöscht.",
   "administration_account_management_page__delete_account_title": "Konto löschen?",
+  "administration_account_management_page__disable_success": "{name} ist jetzt deaktiviert.",
+  "@administration_account_management_page__disable_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "administration_account_management_page__display_name": "Anzeigename",
   "administration_account_management_page__e_mail": "E-Mail",
+  "administration_account_management_page__enable_success": "{name} ist jetzt aktiviert.",
+  "@administration_account_management_page__enable_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "administration_account_management_page__last_activity": "Letzte Aktivität",
   "administration_account_management_page__on_error": "Fehler beim Laden der Konten.",
   "administration_account_management_page__password_failure": "Das Passwort konnte nicht geändert werden.",
@@ -764,6 +780,7 @@
   "settings_account_sessions_info_dialog__revoked": "Widerrufen",
   "settings_account_sessions_info_dialog__title": "Informationen",
   "settings_account_sessions_info_dialog__version": "App-Version",
+  "settings_account_sessions_page__current": "Dieses Gerät",
   "settings_account_sessions_page__delete_all": "Alle anderen Sitzungen beenden",
   "settings_account_sessions_page__delete_all_failure": "Sitzungen konnten nicht beendet werden.",
   "settings_account_sessions_page__delete_all_hint": "Alle anderen Geräte werden abgemeldet.",

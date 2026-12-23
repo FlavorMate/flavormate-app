@@ -64,8 +64,24 @@
   "administration_account_management_page__delete_account_hint_1": "All recipes, books, and stories will be deleted.",
   "administration_account_management_page__delete_account_success": "Account deleted.",
   "administration_account_management_page__delete_account_title": "Delete account?",
+  "administration_account_management_page__disable_success": "{name} is now disabled.",
+  "@administration_account_management_page__disable_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "administration_account_management_page__display_name": "Display name",
   "administration_account_management_page__e_mail": "Email",
+  "administration_account_management_page__enable_success": "{name} is now enabled.",
+  "@administration_account_management_page__enable_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "administration_account_management_page__last_activity": "Last activity",
   "administration_account_management_page__on_error": "Error while loading accounts.",
   "administration_account_management_page__password_failure": "The password couldn't be changed.",
@@ -764,6 +780,7 @@
   "settings_account_sessions_info_dialog__revoked": "Revoked",
   "settings_account_sessions_info_dialog__title": "Information",
   "settings_account_sessions_info_dialog__version": "App version",
+  "settings_account_sessions_page__current": "This device",
   "settings_account_sessions_page__delete_all": "End all other sessions",
   "settings_account_sessions_page__delete_all_failure": "The sessions couldn't be closed",
   "settings_account_sessions_page__delete_all_hint": "All other sessions will be closed.\n\nEach device must login again.",

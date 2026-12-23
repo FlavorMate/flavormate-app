@@ -145,6 +145,11 @@ void main() {
       await app.openAccountSettings();
       await app.tap(l10n.settings_account_page__sessions);
       await app.finds('Old phone');
+      // The session of this device is marked and can't be deleted
+      await app.finds(
+        find.textContaining(l10n.settings_account_sessions_page__current),
+      );
+      expect(find.byIcon(Symbols.delete_rounded), findsNWidgets(3));
       await app.step('Sessions');
 
       await app.tap('Old phone');
