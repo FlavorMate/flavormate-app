@@ -11,4 +11,4 @@ To write one:
 
 All three are required. As in the recipe editor, drafts [save automatically](recipe-editor.md#drafts).
 
-Authors and administrators can edit or delete a story from its page. Editing creates a new draft, and the published story stays the same until you upload it.
+Authors and administrators can edit or delete a story from its page. Editing creates a new draft, and the published story stays the same until you upload it. If someone else changed the story in the meantime, the app [asks which version to keep](recipe-editor.md#drafts).

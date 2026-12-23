@@ -60,15 +60,15 @@ The [example files](https://github.com/FlavorMate/flavormate-app/tree/main/examp
 The [major versions of app and server must match](connect.md#matching-versions). To avoid an unexpected major update, add the major version to the image name:
 
 ```yaml
-image: ghcr.io/flavormate/flavormate-webapp:6
+image: ghcr.io/flavormate/flavormate-webapp:7
 ```
 
 | Tag               | Updates to |
 |-------------------|------------|
 | `latest` or none  | Every new version |
-| `6`               | New 6.x versions |
-| `6.3`             | New 6.3.x versions |
-| `6.3.7`           | Nothing, always this version |
+| `7`               | New 7.x versions |
+| `7.0`             | New 7.0.x versions |
+| `7.0.0`           | Nothing, always this version |
 
 ### Update
 

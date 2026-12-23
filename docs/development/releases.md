@@ -12,15 +12,15 @@ Every push to a branch other than `main` runs the test workflow, which builds th
 
 ## Publish a release
 
-1. On `dev`, raise `version` in `pubspec.yaml`, for example from `6.3.7+147` to `6.3.8+148`. The number after the plus is the build number, and the stores expect it to increase every time.
+1. On `dev`, raise `version` in `pubspec.yaml`, for example from `7.0.0+149` to `7.0.1+150`. The number after the plus is the build number, and the stores expect it to increase every time.
 2. Open a pull request from `dev` to `main` and merge it.
 3. Tag the merge commit and push the tag:
 
     ```sh
     git switch main
     git pull
-    git tag v6.3.8
-    git push origin v6.3.8
+    git tag v7.0.1
+    git push origin v7.0.1
     ```
 
 4. When the build has finished, release the new versions in Google Play Console and App Store Connect. The workflow only uploads them for testing.
@@ -39,7 +39,7 @@ Every push to a branch other than `main` runs the test workflow, which builds th
 | Web      | Docker image for `amd64` and `arm64` | `web_build.tar.gz` |
 | Windows  | | `flavormate-setup.exe` |
 
-A tag such as `v6.3.8` creates the image tags `6.3.8`, `6.3`, `6` and `latest`. The release notes are generated from the merged pull requests.
+A tag such as `v7.0.1` creates the image tags `7.0.1`, `7.0`, `7` and `latest`. The release notes are generated from the merged pull requests.
 
 The steps are in `.github/workflows/build-workflow.yaml`. The store uploads use [fastlane](https://fastlane.tools), configured in the `android`, `ios` and `macos` folders. The Windows installer is built with [Inno Setup](https://jrsoftware.org/isinfo.php) from `build_assets/windows`.
 

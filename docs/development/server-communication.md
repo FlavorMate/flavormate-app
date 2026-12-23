@@ -41,6 +41,10 @@ API clients extend `ControllerApi`:
 - `post`, `put` and `delete` don't throw if a request fails. They return an `ApiResponse` with `hasError` set. If the error doesn't come from FlavorMate, it's an `UnknownApiError`, with status code 0 if there was no answer at all.
 - `get` only does this for JSON errors from the server. Any other failure, such as a timeout, is thrown as a `DioException`, so that the provider changes to its error state.
 
+## Dates
+
+The server sends times in UTC. `DateTime.formatter` converts them to local time, so always use it to show dates.
+
 ## Pagination
 
 List providers take a `pageProviderId` and watch `pPageableStateProvider` with that id for the current page. `FLazySliverList` and `FLazySliverGrid` load the next page when the user reaches the end.
@@ -58,6 +62,8 @@ The app opens WebSocket connections to tell providers when to reload:
 |----------|---------|
 | `v3/websocket/common` | Recipes, stories and the recipe of the day |
 | `v3/websocket/book/<id>` | A single book |
+
+`LiveConnection` keeps them open. The server closes a connection when its access token expires, so the app opens the next one about 45 seconds earlier. If a connection is lost, it's opened again, and the providers reload once because messages aren't repeated. If the server answers with 403 or 404, for example because a book was deleted, the app doesn't try again.
 
 The access token is sent as a header. Browsers don't allow that, so live updates aren't available on the web.
 

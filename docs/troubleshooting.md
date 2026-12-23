@@ -13,7 +13,7 @@ The major versions of app and server differ. Update whichever is older. See [Mat
 
 ## I registered but can't log in
 
-A new account has to be verified and enabled. Open the link in the email, then ask an administrator to [enable your account](features/administration.md#new-registrations). The email link expires after a few minutes. If you missed it, ask an administrator to delete the account so you can register again, or to create one for you.
+A new account has to be verified and enabled. Open the link in the email, then ask an administrator to [enable your account](features/administration.md#new-registrations). The email link expires after a few minutes. If you missed it, register again after it has expired.
 
 ## I was logged out unexpectedly
 

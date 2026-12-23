@@ -25,7 +25,7 @@ If your server allows registration, people can create accounts themselves. They 
 
 ## Set a new password
 
-Tell the person the new password yourself, because no email is sent. Devices that are already logged in stay logged in. To lock someone out, disable the account instead.
+Tell the person the new password yourself, because no email is sent. All devices of the account are logged out, within a few minutes (5 by default).
 
 ## Disable an account
 

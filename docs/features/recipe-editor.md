@@ -60,6 +60,12 @@ The list of drafts shows a state for each one:
 
 Uploading a draft removes it from the list. If you delete a draft, an existing recipe isn't affected.
 
+If someone else published changes to the recipe after you created your draft, the app asks what to do:
+
+- **Publish anyway** replaces the whole recipe with your version. Their changes are lost.
+- **Delete draft** keeps their version. Your changes are lost.
+- **Cancel** keeps your draft, so you can compare it with the published recipe first.
+
 ## Scale amounts in instructions
 
 Ingredient amounts change with the serving size, but numbers in the instructions don't. To scale a number there too, put it in double square brackets:

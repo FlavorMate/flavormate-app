@@ -13,11 +13,11 @@ Select your picture on the home page to open the account dialog. From there you 
 
 A password needs at least 8 characters, with an uppercase letter, a lowercase letter, a number and one of these special characters: `! @ # . $ & * -`
 
-Changing your password doesn't log out your other devices. If someone else may know the old one, also log them out under [Sessions](#sessions).
+Changing your password logs out all your other devices. They can keep access for a few minutes (5 by default).
 
 ## Change your email address
 
-Enter the new address twice. It applies right away, without a confirmation email, so check it for typos. The link to [reset your password](../getting-started/connect.md#reset-your-password) is sent to this address. Each address can only be used for one account.
+Enter the new address twice, and your current password. The address applies right away, without a confirmation email, so check it for typos. If registration or password recovery is enabled on your server, your old address gets an email about the change. The link to [reset your password](../getting-started/connect.md#reset-your-password) is sent to this address. Each address can only be used for one account.
 
 ## Dietary preference
 
