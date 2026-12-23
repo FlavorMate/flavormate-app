@@ -58,6 +58,14 @@ class _RecipeEditorItemServingPageState
   }
 
   @override
+  void deactivate() {
+    // Save what was typed just before leaving. In dispose, it's too late to use ref.
+    _amountDebouncer.flush();
+    _labelDebouncer.flush();
+    super.deactivate();
+  }
+
+  @override
   void dispose() {
     _scrollController.dispose();
     _amountController.dispose();

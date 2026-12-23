@@ -56,6 +56,10 @@ class PRestStoryDraftsId extends _$PRestStoryDraftsId {
   }
 
   Future<void> setForm(Map<String, dynamic> form) async {
+    // The provider may already be disposed when the change is saved, for example if
+    // the page was closed meanwhile
+    final container = ref.container;
+
     final dio = ref.read(pDioPrivateProvider);
 
     final client = StoryDraftControllerApi(dio);
@@ -65,7 +69,9 @@ class PRestStoryDraftsId extends _$PRestStoryDraftsId {
       form: form,
     );
 
-    ref.invalidateSelf();
-    ref.invalidate(pRestStoryDraftsProvider);
+    container.invalidate(
+      pRestStoryDraftsIdProvider(storyDraftId: storyDraftId),
+    );
+    container.invalidate(pRestStoryDraftsProvider);
   }
 }

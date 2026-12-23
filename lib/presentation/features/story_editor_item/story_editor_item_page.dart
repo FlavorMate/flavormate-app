@@ -75,10 +75,10 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
   }
 
   @override
-  void deactivate() async {
-    if (ref.read(widget.autosaveProvider) != null) {
-      // await ref.read(widget.provider.notifier).save();
-    }
+  void deactivate() {
+    // Save what was typed just before leaving. In dispose, it's too late to use ref.
+    _contentDebouncer.flush();
+    _labelDebouncer.flush();
     super.deactivate();
   }
 
@@ -187,6 +187,10 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
       return;
     }
 
+    // The preview shows and publishes the saved draft
+    await Future.wait([_contentDebouncer.flush(), _labelDebouncer.flush()]);
+
+    if (!context.mounted) return;
     await context.routes.storyEditorItemPreview(widget.id);
   }
 
@@ -195,14 +199,14 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
   }
 
   void setContent(String content) {
-    _contentDebouncer.run(() {
-      ref.read(widget.provider.notifier).setContent(content);
-    });
+    _contentDebouncer.run(
+      () => ref.read(widget.provider.notifier).setContent(content),
+    );
   }
 
   void setLabel(String label) {
-    _labelDebouncer.run(() {
-      ref.read(widget.provider.notifier).setLabel(label);
-    });
+    _labelDebouncer.run(
+      () => ref.read(widget.provider.notifier).setLabel(label),
+    );
   }
 }
