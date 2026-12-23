@@ -94,6 +94,7 @@ class _StoriesItemPageState extends ConsumerState<StoriesItemPage> {
     final response = await ref.read(widget.provider.notifier).deleteStory();
 
     if (!mounted) return;
+    context.pop();
 
     if (response.hasError) {
       context.showTextSnackBar(
