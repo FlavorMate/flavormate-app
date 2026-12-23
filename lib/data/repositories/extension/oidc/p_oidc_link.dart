@@ -42,7 +42,7 @@ class POidcLink extends _$POidcLink {
       subject: link.subject,
     );
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }

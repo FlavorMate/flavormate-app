@@ -42,7 +42,7 @@ class PSessions extends _$PSessions {
 
     final response = await client.deleteSession(id: id);
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }
@@ -56,7 +56,7 @@ class PSessions extends _$PSessions {
 
     final response = await client.deleteAllSessionsButCurrent();
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }

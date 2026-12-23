@@ -51,7 +51,7 @@ class PRestBooksOwn extends _$PRestBooksOwn {
         ? await client.putBooksIdRecipe(bookId: bookId, recipeId: recipeId)
         : await client.deleteBooksIdRecipe(bookId: bookId, recipeId: recipeId);
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
     ref.invalidate(pRestBooksProvider);
     ref.invalidate(pRestBooksIdProvider);
     return response;

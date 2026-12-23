@@ -43,7 +43,7 @@ class PRestAdminAccounts extends _$PRestAdminAccounts {
 
     final response = await client.createAccount(form: form);
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }
@@ -61,7 +61,7 @@ class PRestAdminAccounts extends _$PRestAdminAccounts {
       newPassword: newPassword,
     );
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }
@@ -79,7 +79,7 @@ class PRestAdminAccounts extends _$PRestAdminAccounts {
       enabled: enabled,
     );
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }
@@ -91,7 +91,7 @@ class PRestAdminAccounts extends _$PRestAdminAccounts {
 
     final response = await client.deleteAccount(id: accountId);
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }
