@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flavormate/core/auth/providers/p_auth.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_current_server.dart';
+import 'package:flavormate/core/utils/u_web_socket.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:websocket_universal/websocket_universal.dart';
@@ -22,7 +23,7 @@ class PSocketBookId extends _$PSocketBookId {
     final server = ref.watch(pSPCurrentServerProvider)!;
     final auth = ref.read(pAuthProvider);
 
-    final wsUrl = Uri.parse('$server/$_root/$id').replace(scheme: 'ws');
+    final wsUrl = UWebSocket.url(server, '$_root/$id');
 
     /// 1. Create webSocket handler:
     final textSocketHandler = IWebSocketHandler<String, String>.createClient(
