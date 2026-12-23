@@ -35,6 +35,7 @@ The symbol next to each section shows how complete it is.
 
 Every group needs at least one entry, and every ingredient needs a name. Amounts and units are optional. Use groups to split a recipe into parts, for example dough and filling. A group without a name is shown as "Group 1", "Group 2" and so on in the editor.
 
+- **Amount**: decimals work with a point or a comma, such as `1.5` or `1,5`. Leave out separators for thousands, because `1,000` counts as 1.
 - **Unit**: type a few letters and choose from the suggestions. Abbreviations such as "g" work too. You can't add your own units.
 - **Order**: drag the handle on the right of a group or entry.
 

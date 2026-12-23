@@ -1,6 +1,11 @@
 abstract final class UDouble {
+  /// Parses a number with a point or a comma as the decimal separator.
+  static double? tryParse(String value) {
+    return double.tryParse(value.replaceAll(',', '.'));
+  }
+
   static double? tryParsePositive(String value) {
-    final parsed = double.tryParse(value);
+    final parsed = tryParse(value);
 
     if (parsed == null || parsed <= 0) {
       return null;

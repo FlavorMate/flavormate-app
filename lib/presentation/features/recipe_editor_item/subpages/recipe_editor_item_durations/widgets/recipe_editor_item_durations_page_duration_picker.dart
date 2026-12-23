@@ -84,7 +84,8 @@ class _RecipeEditorItemDurationsPageDurationPickerState
               label: context.l10n.time__days_long,
 
               validators: (input) {
-                if (EString.isNotEmpty(input) && !UValidator.isNumber(input!)) {
+                if (EString.isNotEmpty(input) &&
+                    !UValidator.isInteger(input!)) {
                   return context.l10n.validator__is_number;
                 }
                 return null;
@@ -95,7 +96,8 @@ class _RecipeEditorItemDurationsPageDurationPickerState
               label: context.l10n.time__hours_long,
 
               validators: (input) {
-                if (EString.isNotEmpty(input) && !UValidator.isNumber(input!)) {
+                if (EString.isNotEmpty(input) &&
+                    !UValidator.isInteger(input!)) {
                   return context.l10n.validator__is_number;
                 }
                 return null;
@@ -106,7 +108,8 @@ class _RecipeEditorItemDurationsPageDurationPickerState
               label: context.l10n.time__minutes_long,
 
               validators: (input) {
-                if (EString.isNotEmpty(input) && !UValidator.isNumber(input!)) {
+                if (EString.isNotEmpty(input) &&
+                    !UValidator.isInteger(input!)) {
                   return context.l10n.validator__is_number;
                 }
                 return null;
@@ -117,7 +120,8 @@ class _RecipeEditorItemDurationsPageDurationPickerState
               label: context.l10n.time__seconds_long,
 
               validators: (input) {
-                if (EString.isNotEmpty(input) && !UValidator.isNumber(input!)) {
+                if (EString.isNotEmpty(input) &&
+                    !UValidator.isInteger(input!)) {
                   return context.l10n.validator__is_number;
                 }
                 return null;

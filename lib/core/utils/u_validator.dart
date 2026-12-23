@@ -1,5 +1,6 @@
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_string.dart';
+import 'package:flavormate/core/utils/u_double.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract class UValidator {
@@ -28,7 +29,11 @@ abstract class UValidator {
   }
 
   static bool isNumber(String input) {
-    return double.tryParse(input) != null;
+    return UDouble.tryParse(input) != null;
+  }
+
+  static bool isInteger(String input) {
+    return int.tryParse(input) != null;
   }
 
   static bool isHttpUrl(String input) {
