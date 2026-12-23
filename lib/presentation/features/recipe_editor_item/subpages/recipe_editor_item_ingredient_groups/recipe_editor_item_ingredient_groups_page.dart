@@ -130,7 +130,7 @@ class _RecipeEditorItemIngredientGroupsPageState
     if (!mounted) return;
     context.pop();
 
-    openGroup(id);
+    if (id != null) openGroup(id);
   }
 
   String getName(BuildContext context, String? val, int index) {

@@ -14,7 +14,7 @@ class PRecipeEditorItemDiet extends _$PRecipeEditorItemDiet {
     return await ref.watch(_parentProvider.selectAsync((it) => it.diet));
   }
 
-  Future<void> set(Diet input) async {
+  Future<bool> set(Diet input) async {
     return await ref.read(_parentProvider.notifier).setDiet(input);
   }
 }

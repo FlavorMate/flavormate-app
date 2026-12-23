@@ -29,7 +29,8 @@ class PRecipeEditorItemIngredientGroupsItem
     );
   }
 
-  Future<String> createIngredient() async {
+  /// Returns the id, or null if saving failed.
+  Future<String?> createIngredient() async {
     final id = const Uuid().v4();
     final index = state.value!.ingredients.length;
 
@@ -39,28 +40,28 @@ class PRecipeEditorItemIngredientGroupsItem
       {'id': id, 'index': index},
     ];
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    final saved = await ref.read(_parentProvider.notifier).updateChild(form);
 
-    return id;
+    return saved ? id : null;
   }
 
-  Future<void> delete() async {
+  Future<bool> delete() async {
     final form = _baseForm;
 
     form['delete'] = true;
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref.read(_parentProvider.notifier).updateChild(form);
   }
 
-  Future<void> setLabel(String label) async {
+  Future<bool> setLabel(String label) async {
     final form = _baseForm;
 
     form['label'] = label.trimToNull;
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref.read(_parentProvider.notifier).updateChild(form);
   }
 
-  Future<void> reorder(int oldIndex, int newIndex) async {
+  Future<bool> reorder(int oldIndex, int newIndex) async {
     final newOrder = state.value!.ingredients
         .sortedBy((it) => it.index)
         .swapItems(oldIndex, newIndex)
@@ -71,14 +72,14 @@ class PRecipeEditorItemIngredientGroupsItem
 
     form['ingredients'] = newOrder;
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref.read(_parentProvider.notifier).updateChild(form);
   }
 
-  Future<void> updateChild(Map<String, dynamic> childForm) async {
+  Future<bool> updateChild(Map<String, dynamic> childForm) async {
     final form = _baseForm;
 
     form['ingredients'] = [childForm];
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref.read(_parentProvider.notifier).updateChild(form);
   }
 }

@@ -14,7 +14,7 @@ class PRecipeEditorItemOrigin extends _$PRecipeEditorItemOrigin {
     return ref.watch(_parentProvider.selectAsync((data) => data.url));
   }
 
-  Future<void> set(String value) async {
+  Future<bool> set(String value) async {
     return await ref.read(_parentProvider.notifier).setForm({
       'url': value.trimToNull,
     });

@@ -1,5 +1,6 @@
 import 'package:flavormate/core/apis/rest/p_dio_private.dart';
 import 'package:flavormate/core/extensions/e_string.dart';
+import 'package:flavormate/core/riverpod/save_state/p_save_state.dart';
 import 'package:flavormate/data/datasources/features/story_draft_controller_api.dart';
 import 'package:flavormate/data/models/features/story_drafts/story_draft_dto.dart';
 import 'package:flavormate/data/models/shared/models/api_response.dart';
@@ -43,19 +44,20 @@ class PRestStoryDraftsId extends _$PRestStoryDraftsId {
     return response;
   }
 
-  Future<void> setLabel(String label) async {
-    await setForm({'label': label.trimToNull});
+  Future<bool> setLabel(String label) async {
+    return await setForm({'label': label.trimToNull});
   }
 
-  Future<void> setContent(String content) async {
-    await setForm({'content': content.trimToNull});
+  Future<bool> setContent(String content) async {
+    return await setForm({'content': content.trimToNull});
   }
 
-  Future<void> setRecipe(String? recipe) async {
-    await setForm({'recipe': recipe?.trimToNull});
+  Future<bool> setRecipe(String? recipe) async {
+    return await setForm({'recipe': recipe?.trimToNull});
   }
 
-  Future<void> setForm(Map<String, dynamic> form) async {
+  /// Returns whether the change was saved.
+  Future<bool> setForm(Map<String, dynamic> form) async {
     // The provider may already be disposed when the change is saved, for example if
     // the page was closed meanwhile
     final container = ref.container;
@@ -64,14 +66,18 @@ class PRestStoryDraftsId extends _$PRestStoryDraftsId {
 
     final client = StoryDraftControllerApi(dio);
 
-    await client.putStoryDraftsId(
-      id: storyDraftId,
-      form: form,
-    );
+    final saved = await container
+        .read(pSaveStateProvider(storyDraftId).notifier)
+        .run(() => client.putStoryDraftsId(id: storyDraftId, form: form));
+
+    // Keep showing the draft if the server can't be reached
+    if (!saved) return false;
 
     container.invalidate(
       pRestStoryDraftsIdProvider(storyDraftId: storyDraftId),
     );
     container.invalidate(pRestStoryDraftsProvider);
+
+    return true;
   }
 }

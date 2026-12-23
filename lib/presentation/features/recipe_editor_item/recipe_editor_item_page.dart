@@ -1,8 +1,7 @@
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/icon_constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
-import 'package:flavormate/core/riverpod/timer/p_timer.dart';
-import 'package:flavormate/core/riverpod/timer/timer_state.dart';
+import 'package:flavormate/core/riverpod/save_state/p_save_state.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_dto.dart';
 import 'package:flavormate/data/repositories/features/recipe_drafts/p_rest_recipe_drafts_id.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
@@ -26,8 +25,7 @@ class RecipeEditorItemPage extends ConsumerStatefulWidget {
 
   PRestRecipeDraftsIdProvider get provider => pRestRecipeDraftsIdProvider(id);
 
-  PTimerProvider get timerProvider =>
-      pTimerProvider(TimerState.recipeEditor.getId(id));
+  PSaveStateProvider get saveStateProvider => pSaveStateProvider(id);
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() =>
@@ -50,7 +48,7 @@ class _RecipeEditorItemPageState extends ConsumerState<RecipeEditorItemPage> {
       appBarBuilder: (_, data) => FAppBar(
         scrollController: _controller,
         title: data.label ?? context.l10n.recipe_editor_item_page__title,
-        actions: [FSaveState(provider: widget.timerProvider)],
+        actions: [FSaveState(provider: widget.saveStateProvider)],
       ),
       floatingActionButtonBuilder: (context, data) => M3EFab(
         size: .regular,

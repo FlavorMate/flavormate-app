@@ -201,7 +201,7 @@ class _RecipeEditorItemIngredientGroupsItemPageState
     if (!mounted) return;
     context.pop();
 
-    openIngredient(id);
+    if (id != null) openIngredient(id);
   }
 
   void deleteIngredient() async {
@@ -217,10 +217,10 @@ class _RecipeEditorItemIngredientGroupsItemPageState
     // Saving a pending change would create the deleted item again
     _labelDebounce.cancel();
 
-    await ref.read(widget.provider.notifier).delete();
+    final deleted = await ref.read(widget.provider.notifier).delete();
 
     if (!mounted) return;
     context.pop();
-    context.pop();
+    if (deleted) context.pop();
   }
 }
