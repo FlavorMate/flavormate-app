@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flavormate/core/apis/rest/p_http_client_adapter.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_current_server.dart';
 import 'package:flavormate/core/utils/u_localizations.dart';
 import 'package:flavormate/data/repositories/core/user_agent/p_user_agent.dart';
@@ -17,7 +18,8 @@ class PDioAuth extends _$PDioAuth {
 
     final language = currentLanguage().name;
 
-    final dio = Dio();
+    final dio = Dio()
+      ..httpClientAdapter = ref.watch(pHttpClientAdapterProvider)();
     // Add base configuration
     dio.options.baseUrl = server;
     dio.options.connectTimeout = const Duration(seconds: 15);
