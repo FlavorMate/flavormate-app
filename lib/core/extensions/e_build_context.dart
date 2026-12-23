@@ -17,16 +17,21 @@ extension EBuildContext on BuildContext {
   Routes get routes => Routes(this);
 
   // Snackbar
+  /// Replaces the current message, as it may be outdated.
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showTextSnackBar(
     String text, {
     Color? color,
-  }) => ScaffoldMessenger.of(this).showSnackBar(
-    SnackBar(
-      behavior: SnackBarBehavior.fixed,
-      backgroundColor: color,
-      content: Text(text),
-    ),
-  );
+  }) {
+    final messenger = ScaffoldMessenger.of(this)..clearSnackBars();
+
+    return messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.fixed,
+        backgroundColor: color,
+        content: Text(text),
+      ),
+    );
+  }
 
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showErrorSnackBar(
     String text,

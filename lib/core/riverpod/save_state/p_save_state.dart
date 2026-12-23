@@ -2,7 +2,6 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/navigation/p_go_router.dart';
 import 'package:flavormate/core/riverpod/save_state/save_state.dart';
 import 'package:flavormate/data/models/shared/models/api_response.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'p_save_state.g.dart';
@@ -120,8 +119,6 @@ class PSaveState extends _$PSaveState {
     final context = navigationKey.currentContext;
     if (context == null || !context.mounted) return;
 
-    // Replace the last message, so that they don't pile up while typing
-    ScaffoldMessenger.of(context).removeCurrentSnackBar();
     context.showErrorSnackBar(context.l10n.common__save_on_error);
   }
 }
