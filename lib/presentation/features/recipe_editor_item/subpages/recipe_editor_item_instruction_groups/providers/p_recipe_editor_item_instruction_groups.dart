@@ -33,7 +33,9 @@ class PRecipeEditorItemInstructionGroups
       ],
     };
 
-    final saved = await ref.read(_parentProvider.notifier).setForm(form);
+    final saved = await ref
+        .read(_parentProvider.notifier)
+        .setForm(form, retry: false);
 
     return saved ? id : null;
   }
@@ -47,12 +49,15 @@ class PRecipeEditorItemInstructionGroups
 
     return await ref.read(_parentProvider.notifier).setForm({
       'instructionGroups': newOrder,
-    });
+    }, retry: false);
   }
 
-  Future<bool> updateChild(Map<String, dynamic> childForm) async {
+  Future<bool> updateChild(
+    Map<String, dynamic> childForm, {
+    bool retry = true,
+  }) async {
     return await ref.read(_parentProvider.notifier).setForm({
       'instructionGroups': [childForm],
-    });
+    }, retry: retry);
   }
 }

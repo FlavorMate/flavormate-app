@@ -103,7 +103,7 @@ class PRestRecipeDraftsIdFiles extends _$PRestRecipeDraftsIdFiles {
     try {
       saved = await container
           .read(pRestRecipeDraftsIdProvider(recipeDraftId).notifier)
-          .setForm({'files': files.map((it) => it.id).toList()});
+          .setForm({'files': files.map((it) => it.id).toList()}, retry: false);
     } finally {
       if (ref.mounted) {
         if (saved) _savedOrder = reordered;

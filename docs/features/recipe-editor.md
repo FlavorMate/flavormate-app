@@ -36,7 +36,7 @@ The symbol next to each section shows how complete it is.
 Every group needs at least one entry, and every ingredient needs a name. Amounts and units are optional. Use groups to split a recipe into parts, for example dough and filling. A group without a name is shown as "Group 1", "Group 2" and so on in the editor.
 
 - **Amount**: decimals work with a point or a comma, such as `1.5` or `1,5`. Leave out separators for thousands, because `1,000` counts as 1.
-- **Unit**: type a few letters and choose from the suggestions. Abbreviations such as "g" work too. You can't add your own units.
+- **Unit**: type a few letters and choose from the suggestions, or type the complete name. Abbreviations such as "g" work too. You can't add your own units.
 - **Order**: drag the handle on the right of a group or entry.
 
 ### Tags and categories
@@ -55,7 +55,7 @@ Open the menu of a photo to:
 
 ## Drafts
 
-Drafts are stored on the server, so you can start on one device and continue on another. They save automatically about a second after your last change, or when you leave the page. If saving fails, the app shows a message. Change the field again to retry.
+Drafts are stored on the server, so you can start on one device and continue on another. They save automatically about a second after your last change, or when you leave the page. If saving fails, the app shows a message. What you typed is sent again with your next change. Change the field again to retry.
 
 The icon at the top right of the draft's overview shows whether your last changes are saved.
 

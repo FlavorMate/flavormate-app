@@ -157,10 +157,11 @@ class _RecipeEditorItemDurationsPageState
           duration: _prepTime,
         );
 
-    if (response == null) return;
+    if (response == null || !mounted) return;
 
     await ref.read(widget.provider.notifier).setPrepTime(response);
 
+    if (!mounted) return;
     setState(() => _prepTime = response);
   }
 
@@ -171,10 +172,11 @@ class _RecipeEditorItemDurationsPageState
           duration: _cookTime,
         );
 
-    if (response == null) return;
+    if (response == null || !mounted) return;
 
     await ref.read(widget.provider.notifier).setCookTime(response);
 
+    if (!mounted) return;
     setState(() => _cookTime = response);
   }
 
@@ -185,10 +187,11 @@ class _RecipeEditorItemDurationsPageState
           duration: _restTime,
         );
 
-    if (response == null) return;
+    if (response == null || !mounted) return;
 
     await ref.read(widget.provider.notifier).setRestTime(response);
 
+    if (!mounted) return;
     setState(() => _restTime = response);
   }
 }

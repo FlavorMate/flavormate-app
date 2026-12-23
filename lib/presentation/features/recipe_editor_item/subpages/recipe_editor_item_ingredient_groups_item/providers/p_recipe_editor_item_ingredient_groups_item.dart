@@ -21,12 +21,16 @@ class PRecipeEditorItemIngredientGroupsItem
     String draftId,
     String ingredientGroupId,
   ) async {
-    return await ref.watch(
+    final previous = state.value;
+
+    final group = await ref.watch(
       _parentProvider.selectAsync(
-        (groups) =>
-            groups.where((group) => group.id == ingredientGroupId).first,
+        (groups) => groups.firstWhereOrNull((it) => it.id == ingredientGroupId),
       ),
     );
+
+    // After deleting the group, its page is still open for a moment
+    return group ?? previous ?? (throw StateError('Unknown group'));
   }
 
   /// Returns the id, or null if saving failed.
@@ -40,7 +44,9 @@ class PRecipeEditorItemIngredientGroupsItem
       {'id': id, 'index': index},
     ];
 
-    final saved = await ref.read(_parentProvider.notifier).updateChild(form);
+    final saved = await ref
+        .read(_parentProvider.notifier)
+        .updateChild(form, retry: false);
 
     return saved ? id : null;
   }
@@ -50,7 +56,9 @@ class PRecipeEditorItemIngredientGroupsItem
 
     form['delete'] = true;
 
-    return await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref
+        .read(_parentProvider.notifier)
+        .updateChild(form, retry: false);
   }
 
   Future<bool> setLabel(String label) async {
@@ -72,14 +80,21 @@ class PRecipeEditorItemIngredientGroupsItem
 
     form['ingredients'] = newOrder;
 
-    return await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref
+        .read(_parentProvider.notifier)
+        .updateChild(form, retry: false);
   }
 
-  Future<bool> updateChild(Map<String, dynamic> childForm) async {
+  Future<bool> updateChild(
+    Map<String, dynamic> childForm, {
+    bool retry = true,
+  }) async {
     final form = _baseForm;
 
     form['ingredients'] = [childForm];
 
-    return await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref
+        .read(_parentProvider.notifier)
+        .updateChild(form, retry: retry);
   }
 }
