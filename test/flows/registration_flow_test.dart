@@ -71,7 +71,7 @@ void main() {
       await app.tap(l10n.auth_page__register);
       await app.enterRegistration(username: SimulatedServer.username);
       await app.tap(app.button(l10n.btn_register));
-      app.sees(l10n.auth_register_page__failure);
+      app.sees(l10n.auth_register_page__account_exists);
       app.sees('Ben Example');
       await app.step('Username taken');
       await app.wait(const Duration(seconds: 5));
@@ -92,10 +92,10 @@ void main() {
       await app.tap(l10n.auth_page__register);
       await app.enterRegistration();
       await app.tap(app.button(l10n.btn_register));
-      app.sees(l10n.auth_register_page__failure);
+      app.sees(l10n.common__no_connection);
       await app.tap(app.button(l10n.btn_register));
       app.sees(l10n.auth_register_page__success);
-      app.seesNot(l10n.auth_register_page__failure);
+      app.seesNot(l10n.common__no_connection);
     },
   );
 
@@ -126,7 +126,7 @@ void main() {
       await app.enterRegistration();
       app.server.online = false;
       await app.tap(app.button(l10n.btn_register));
-      app.sees(l10n.auth_register_page__failure);
+      app.sees(l10n.common__no_connection);
       app.sees('Ben Example');
       await app.step('No connection');
 

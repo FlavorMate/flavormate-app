@@ -102,6 +102,7 @@
   "auth_recovery_page__recovery_failure": "The email couldn't be sent.",
   "auth_recovery_page__recovery_success": "If there is an account with this address, we've sent an email to it. Please check your inbox.",
   "auth_recovery_page__title": "Restore password",
+  "auth_register_page__account_exists": "This username or email address is already taken.",
   "auth_register_page__display_name": "Display name",
   "auth_register_page__email": "Email",
   "auth_register_page__failure": "Registration failed.",
@@ -192,6 +193,8 @@
   "color__event__spring_2026": "Spring 2026",
   "color__event__summer_2026": "Summer 2026",
   "color__event__winter_2025": "Winter 2025",
+  "common__no_connection": "Couldn't reach the server. Check your connection and try again.",
+  "common__password_wrong": "The current password is wrong.",
   "common__save_on_error": "Couldn't save your changes. Check your connection and try again.",
   "common__show_picture": "Show picture",
   "course__appetizer": "Appetizer",
@@ -612,9 +615,21 @@
   "recipe_export_page__on_empty": "There aren't any exporters yet.",
   "recipe_export_page__on_error": "Error while loading the exporters.",
   "recipe_export_page__title": "Export",
+  "recipe_import_item_page__download_failed": "The server couldn't load the website. Check the address.",
+  "recipe_import_item_page__file_too_large": "The file is too large.",
+  "recipe_import_item_page__file_type_unsupported": "Only these files can be imported: {types}",
+  "@recipe_import_item_page__file_type_unsupported": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "recipe_import_item_page__file_version_unsupported": "The file comes from a newer server. Update this server first.",
   "recipe_import_item_page__files": "Files",
   "recipe_import_item_page__import_failure": "The recipes couldn't be imported.",
   "recipe_import_item_page__import_success": "Recipes imported successfully.",
+  "recipe_import_item_page__no_recipes_found": "No recipes were found.",
   "recipe_import_item_page__on_empty": "No sources yet. Add a recipe source.",
   "recipe_import_item_page__on_error": "Error while loading the importer.",
   "recipe_import_item_page__urls": "Websites",
@@ -684,6 +699,7 @@
   "settings_account_email_page__change_email_success": "Email updated successfully.",
   "settings_account_email_page__current_email": "Current email address",
   "settings_account_email_page__description": "Change your email address.",
+  "settings_account_email_page__email_taken": "Another account already uses this email address.",
   "settings_account_email_page__new_email_1": "New email",
   "settings_account_email_page__new_email_2": "Repeat new email",
   "settings_account_email_page__password": "Current password",

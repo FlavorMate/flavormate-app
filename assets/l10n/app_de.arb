@@ -102,6 +102,7 @@
   "auth_recovery_page__recovery_failure": "E-Mail konnte nicht gesendet werden.",
   "auth_recovery_page__recovery_success": "Falls es ein Konto mit dieser Adresse gibt, haben wir eine E-Mail dorthin gesendet. Prüfe deinen Posteingang.",
   "auth_recovery_page__title": "Passwort wiederherstellen",
+  "auth_register_page__account_exists": "Dieser Benutzername oder diese E-Mail-Adresse ist bereits vergeben.",
   "auth_register_page__display_name": "Anzeigename",
   "auth_register_page__email": "E-Mail",
   "auth_register_page__failure": "Registrierung fehlgeschlagen.",
@@ -192,6 +193,8 @@
   "color__event__spring_2026": "Frühling 2026",
   "color__event__summer_2026": "Sommer 2026",
   "color__event__winter_2025": "Winter 2025",
+  "common__no_connection": "Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal.",
+  "common__password_wrong": "Das aktuelle Passwort ist falsch.",
   "common__save_on_error": "Deine Änderungen konnten nicht gespeichert werden. Prüfe deine Verbindung und versuche es noch einmal.",
   "common__show_picture": "Bild anzeigen",
   "course__appetizer": "Vorspeise",
@@ -612,9 +615,21 @@
   "recipe_export_page__on_empty": "Es sind noch keine Exportquellen verfügbar.",
   "recipe_export_page__on_error": "Fehler beim Laden der Exportquellen.",
   "recipe_export_page__title": "Exportieren",
+  "recipe_import_item_page__download_failed": "Der Server konnte die Website nicht laden. Prüfe die Adresse.",
+  "recipe_import_item_page__file_too_large": "Die Datei ist zu groß.",
+  "recipe_import_item_page__file_type_unsupported": "Nur diese Dateien können importiert werden: {types}",
+  "@recipe_import_item_page__file_type_unsupported": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "recipe_import_item_page__file_version_unsupported": "Die Datei stammt von einem neueren Server. Aktualisiere zuerst diesen Server.",
   "recipe_import_item_page__files": "Dateien",
   "recipe_import_item_page__import_failure": "Die Rezepte konnten nicht importiert werden.",
   "recipe_import_item_page__import_success": "Rezepte erfolgreich importiert.",
+  "recipe_import_item_page__no_recipes_found": "Es wurden keine Rezepte gefunden.",
   "recipe_import_item_page__on_empty": "Noch keine Rezeptquellen vorhanden. Füge eine neue Quelle hinzu.",
   "recipe_import_item_page__on_error": "Fehler beim Laden der Importers.",
   "recipe_import_item_page__urls": "Webseiten",
@@ -684,6 +699,7 @@
   "settings_account_email_page__change_email_success": "E-Mail erfolgreich aktualisiert.",
   "settings_account_email_page__current_email": "Aktuelle E-Mail Adresse",
   "settings_account_email_page__description": "Ändere deine E-Mail Adresse.",
+  "settings_account_email_page__email_taken": "Ein anderes Konto verwendet diese E-Mail-Adresse bereits.",
   "settings_account_email_page__new_email_1": "Neue E-Mail",
   "settings_account_email_page__new_email_2": "Neue E-Mail wiederholen",
   "settings_account_email_page__password": "Aktuelles Passwort",

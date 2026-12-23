@@ -28,6 +28,7 @@ void main() {
       app.sees(l10n.settings_account_page__change_password_success);
       expect(app.server.passwords['anna'], 'Better-Horse-2');
       expect(app.server.sessions, hasLength(1));
+      app.seesNot(Symbols.check_circle_rounded);
       await app.step('Changed');
 
       // This device stays logged in
@@ -44,7 +45,7 @@ void main() {
     await app.tap(l10n.settings_account_page__change_password);
     await app.enterPasswords('wrong', 'Better-Horse-2');
     await app.tap(Symbols.save_rounded);
-    app.sees(l10n.settings_account_page__change_password_failure);
+    app.sees(l10n.common__password_wrong);
     expect(app.server.passwords['anna'], SimulatedServer.password);
     await app.step('Wrong password');
     await app.wait(const Duration(seconds: 5));
@@ -88,7 +89,7 @@ void main() {
 
       await app.enterEmail('ben@example.com');
       await app.tap(Symbols.save_rounded);
-      app.sees(l10n.settings_account_email_page__change_email_failure);
+      app.sees(l10n.settings_account_email_page__email_taken);
       expect(account['email'], 'anna@example.com');
       await app.step('Address taken');
       await app.wait(const Duration(seconds: 5));

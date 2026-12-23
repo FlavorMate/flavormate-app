@@ -9,6 +9,7 @@ import 'package:flavormate/core/riverpod/pageable_state/pageable_state.dart';
 import 'package:flavormate/data/models/extensions/importExport/ie_import_type.dart';
 import 'package:flavormate/data/models/extensions/importExport/ie_import_wrapper.dart';
 import 'package:flavormate/data/models/extensions/importExport/ie_metadata.dart';
+import 'package:flavormate/data/models/shared/models/api_error.dart';
 import 'package:flavormate/data/repositories/extension/import_export/p_ie_importers_item.dart';
 import 'package:flavormate/data/repositories/features/recipe_drafts/p_rest_recipe_drafts.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
@@ -195,16 +196,27 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
       acceptedTypeGroups: [typeGroup],
     );
 
-    setState(() {
-      final allowedItems = selectedFiles.where(
-        (it) => importer.importExtensions
-            .map((it) => it.toLowerCase())
-            .contains(
-              path.extension(it.name).replaceFirst('.', '').toLowerCase(),
-            ),
+    if (!mounted) return;
+
+    final allowedItems = selectedFiles
+        .where(
+          (it) => importer.importExtensions
+              .map((it) => it.toLowerCase())
+              .contains(
+                path.extension(it.name).replaceFirst('.', '').toLowerCase(),
+              ),
+        )
+        .toList();
+
+    setState(() => files.addAll(allowedItems));
+
+    if (allowedItems.length < selectedFiles.length) {
+      context.showTextSnackBar(
+        context.l10n.recipe_import_item_page__file_type_unsupported(
+          importer.importExtensions.map((it) => '.$it').join(', '),
+        ),
       );
-      files.addAll(allowedItems);
-    });
+    }
   }
 
   void removeFile(int index) {
@@ -246,9 +258,7 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(
-        context.l10n.recipe_import_item_page__import_failure,
-      );
+      context.showTextSnackBar(getErrorMessage(response.error!));
     } else {
       context.showTextSnackBar(
         context.l10n.recipe_import_item_page__import_success,
@@ -259,4 +269,17 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
       context.routes.recipeEditor();
     }
   }
+
+  String getErrorMessage(ApiError error) => switch (error.code) {
+    ApiErrorCode.noRecipesFound =>
+      context.l10n.recipe_import_item_page__no_recipes_found,
+    ApiErrorCode.downloadFailed || ApiErrorCode.urlInvalid =>
+      context.l10n.recipe_import_item_page__download_failed,
+    ApiErrorCode.fileTooLarge =>
+      context.l10n.recipe_import_item_page__file_too_large,
+    ApiErrorCode.fileVersionUnsupported =>
+      context.l10n.recipe_import_item_page__file_version_unsupported,
+    _ when error.isUnreachable => context.l10n.common__no_connection,
+    _ => context.l10n.recipe_import_item_page__import_failure,
+  };
 }
