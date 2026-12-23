@@ -180,6 +180,7 @@
   "color__event__spring_2026": "Spring 2026",
   "color__event__summer_2026": "Summer 2026",
   "color__event__winter_2025": "Winter 2025",
+  "common__save_on_error": "Couldn't save your changes. Check your connection and try again.",
   "course__appetizer": "Appetizer",
   "course__bakery": "Bakery",
   "course__dessert": "Dessert",

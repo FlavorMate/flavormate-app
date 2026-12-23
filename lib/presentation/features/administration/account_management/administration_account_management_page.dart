@@ -312,10 +312,16 @@ class _AccountManagementPageState
 
   Future<void> toggleActiveState(AccountFullDto account) async {
     context.showLoadingDialog();
-    await ref.read(provider.notifier).toggleActiveState(account.id);
+    final response = await ref
+        .read(provider.notifier)
+        .toggleActiveState(account.id);
 
     if (!mounted) return;
     context.pop();
+
+    if (response.hasError) {
+      context.showErrorSnackBar(context.l10n.common__save_on_error);
+    }
   }
 
   Future<void> createAccount() async {

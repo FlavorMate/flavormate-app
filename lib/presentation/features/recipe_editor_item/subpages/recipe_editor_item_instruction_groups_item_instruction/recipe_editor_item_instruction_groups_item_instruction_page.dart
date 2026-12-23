@@ -148,10 +148,10 @@ class _RecipeEditorItemInstructionGroupsItemInstructionPageState
     // Saving a pending change would create the deleted item again
     _labelDebouncer.cancel();
 
-    await ref.read(widget.provider.notifier).delete();
+    final deleted = await ref.read(widget.provider.notifier).delete();
 
     if (!mounted) return;
     context.pop();
-    context.pop();
+    if (deleted) context.pop();
   }
 }

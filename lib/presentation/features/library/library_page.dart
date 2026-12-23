@@ -186,7 +186,10 @@ class _LibraryPageState extends ConsumerState<LibraryPage>
 
     if (response?.isEmpty ?? true) return;
 
-    await ref.read(provider.notifier).createBook(response!);
+    final result = await ref.read(provider.notifier).createBook(response!);
+
+    if (!context.mounted || !result.hasError) return;
+    context.showErrorSnackBar(context.l10n.common__save_on_error);
   }
 
   @override

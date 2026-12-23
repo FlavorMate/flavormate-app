@@ -124,10 +124,14 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
   Future<void> setRating(double? val) async {
     context.showLoadingDialog();
 
-    await ref.read(widget.provider.notifier).setRating(val);
+    final response = await ref.read(widget.provider.notifier).setRating(val);
 
     if (!mounted) return;
     context.pop();
+
+    if (response.hasError) {
+      context.showErrorSnackBar(context.l10n.common__save_on_error);
+    }
   }
 
   void decreaseFactor() {

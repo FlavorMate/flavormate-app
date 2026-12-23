@@ -15,19 +15,19 @@ class PRecipeEditorItemDurations extends _$PRecipeEditorItemDurations {
     return ref.watch(_parentProvider.future);
   }
 
-  Future<void> setPrepTime(Duration duration) async {
+  Future<bool> setPrepTime(Duration duration) async {
     return await ref.read(_parentProvider.notifier).setForm({
       'prepTime': duration.iso8601,
     });
   }
 
-  Future<void> setCookTime(Duration duration) async {
+  Future<bool> setCookTime(Duration duration) async {
     return await ref.read(_parentProvider.notifier).setForm({
       'cookTime': duration.iso8601,
     });
   }
 
-  Future<void> setRestTime(Duration duration) async {
+  Future<bool> setRestTime(Duration duration) async {
     return await ref.read(_parentProvider.notifier).setForm({
       'restTime': duration.iso8601,
     });

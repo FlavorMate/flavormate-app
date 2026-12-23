@@ -5,6 +5,7 @@ import 'package:flavormate/data/models/features/books/book_dto.dart';
 import 'package:flavormate/data/models/local/pageable_dto.dart';
 import 'package:flavormate/data/models/shared/enums/order_by.dart';
 import 'package:flavormate/data/models/shared/enums/order_direction.dart';
+import 'package:flavormate/data/models/shared/models/api_response.dart';
 import 'package:flavormate/data/repositories/features/websockets/book/p_socket_book_id.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -40,13 +41,15 @@ class PRestBooks extends _$PRestBooks {
     return response;
   }
 
-  Future<void> createBook(String label) async {
+  Future<ApiResponse<void>> createBook(String label) async {
     final dio = ref.watch(pDioPrivateProvider);
 
     final client = BookControllerApi(dio);
 
-    await client.postBooks(label: label);
+    final response = await client.postBooks(label: label);
 
     ref.invalidateSelf();
+
+    return response;
   }
 }

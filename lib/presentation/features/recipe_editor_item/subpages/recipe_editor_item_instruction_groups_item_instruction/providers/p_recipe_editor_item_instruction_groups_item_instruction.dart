@@ -31,19 +31,19 @@ class PRecipeEditorItemInstructionGroupsItemInstruction
     );
   }
 
-  Future<void> setLabel(String label) async {
+  Future<bool> setLabel(String label) async {
     final form = _baseForm;
 
     form['label'] = label.trimToNull;
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref.read(_parentProvider.notifier).updateChild(form);
   }
 
-  Future<void> delete() async {
+  Future<bool> delete() async {
     final form = _baseForm;
 
     form['delete'] = true;
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref.read(_parentProvider.notifier).updateChild(form);
   }
 }

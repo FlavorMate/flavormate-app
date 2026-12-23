@@ -1,8 +1,7 @@
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/icon_constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
-import 'package:flavormate/core/riverpod/timer/p_timer.dart';
-import 'package:flavormate/core/riverpod/timer/timer_state.dart';
+import 'package:flavormate/core/riverpod/save_state/p_save_state.dart';
 import 'package:flavormate/core/utils/u_debouncer.dart';
 import 'package:flavormate/core/utils/u_riverpod.dart';
 import 'package:flavormate/core/utils/u_validator.dart';
@@ -31,8 +30,7 @@ class StoryEditorItemPage extends ConsumerStatefulWidget {
   PRestStoryDraftsIdProvider get provider =>
       pRestStoryDraftsIdProvider(storyDraftId: id);
 
-  PTimerProvider get autosaveProvider =>
-      pTimerProvider(TimerState.storyEditor.getId(id));
+  PSaveStateProvider get saveStateProvider => pSaveStateProvider(id);
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() =>
@@ -89,7 +87,7 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
       appBarBuilder: (_, _) => FAppBar(
         scrollController: _scrollController,
         title: context.l10n.story_editor_item_page__title,
-        actions: [FSaveState(provider: widget.autosaveProvider)],
+        actions: [FSaveState(provider: widget.saveStateProvider)],
       ),
       floatingActionButtonBuilder: (_, data) => M3EFab(
         size: .regular,

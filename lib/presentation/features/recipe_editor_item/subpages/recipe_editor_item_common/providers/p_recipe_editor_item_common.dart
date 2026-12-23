@@ -15,13 +15,13 @@ class PRecipeEditorItemCommon extends _$PRecipeEditorItemCommon {
     return await ref.watch(_parentProvider.future);
   }
 
-  Future<void> setLabel(String input) async {
+  Future<bool> setLabel(String input) async {
     final label = input.trimToNull;
 
     return await ref.read(_parentProvider.notifier).setForm({'label': label});
   }
 
-  Future<void> setDescription(String input) async {
+  Future<bool> setDescription(String input) async {
     final description = input.trimToNull;
 
     return await ref.read(_parentProvider.notifier).setForm({

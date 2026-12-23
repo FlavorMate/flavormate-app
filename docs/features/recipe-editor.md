@@ -49,7 +49,9 @@ Add photos one at a time from your photo library. The newest photo becomes the c
 
 ## Drafts
 
-Drafts are stored on the server, so you can start on one device and continue on another. They save automatically about a second after your last change, or when you leave the page.
+Drafts are stored on the server, so you can start on one device and continue on another. They save automatically about a second after your last change, or when you leave the page. If saving fails, the app shows a message. Change the field again to retry.
+
+The icon at the top right of the draft's overview shows whether your last changes are saved.
 
 The list of drafts shows a state for each one:
 

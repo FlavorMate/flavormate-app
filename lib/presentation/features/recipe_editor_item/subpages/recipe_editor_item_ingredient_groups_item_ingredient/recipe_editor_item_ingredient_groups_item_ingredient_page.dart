@@ -235,10 +235,10 @@ class _RecipeEditorIngredientPageState
     _amountDebouncer.cancel();
     _labelDebouncer.cancel();
 
-    await ref.read(widget.provider.notifier).delete();
+    final deleted = await ref.read(widget.provider.notifier).delete();
 
     if (!mounted) return;
     context.pop();
-    context.pop();
+    if (deleted) context.pop();
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flavormate/core/apis/rest/p_dio_private.dart';
+import 'package:flavormate/core/riverpod/save_state/p_save_state.dart';
 import 'package:flavormate/core/utils/u_localizations.dart';
 import 'package:flavormate/data/datasources/features/recipe_draft_controller_api.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_dto.dart';
@@ -34,18 +35,12 @@ class PRestRecipeDraftsId extends _$PRestRecipeDraftsId {
     await client.deleteRecipeDraftsId(id: id);
   }
 
-  Future<void> setDiet(Diet diet) async {
-    await setForm({'diet': diet.name});
-
-    ref.invalidateSelf();
-    ref.invalidate(pRestRecipeDraftsProvider);
+  Future<bool> setDiet(Diet diet) async {
+    return await setForm({'diet': diet.name});
   }
 
-  Future<void> setCourse(Course course) async {
-    await setForm({'course': course.name});
-
-    ref.invalidateSelf();
-    ref.invalidate(pRestRecipeDraftsProvider);
+  Future<bool> setCourse(Course course) async {
+    return await setForm({'course': course.name});
   }
 
   Future<ApiResponse<void>> upload() async {
@@ -60,7 +55,8 @@ class PRestRecipeDraftsId extends _$PRestRecipeDraftsId {
     return response;
   }
 
-  Future<void> setForm(Map<String, dynamic> form) async {
+  /// Returns whether the change was saved.
+  Future<bool> setForm(Map<String, dynamic> form) async {
     // The provider may already be disposed when the change is saved, for example if
     // the page was closed meanwhile
     final container = ref.container;
@@ -69,12 +65,16 @@ class PRestRecipeDraftsId extends _$PRestRecipeDraftsId {
 
     final client = RecipeDraftControllerApi(dio);
 
-    await client.putRecipeDraftsId(
-      id: id,
-      form: form,
-    );
+    final saved = await container
+        .read(pSaveStateProvider(id).notifier)
+        .run(() => client.putRecipeDraftsId(id: id, form: form));
+
+    // Keep showing the draft if the server can't be reached
+    if (!saved) return false;
 
     container.invalidate(pRestRecipeDraftsIdProvider(id));
     container.invalidate(pRestRecipeDraftsProvider);
+
+    return true;
   }
 }

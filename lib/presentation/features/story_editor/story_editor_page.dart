@@ -150,10 +150,14 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorPage>
 
     context.showLoadingDialog();
 
-    await ref.read(provider.notifier).deleteDraft(id);
+    final response = await ref.read(provider.notifier).deleteDraft(id);
 
     if (!context.mounted) return;
     context.pop();
+
+    if (response.hasError) {
+      context.showErrorSnackBar(context.l10n.common__save_on_error);
+    }
   }
 
   void openDraft(BuildContext context, bool? value, String id) {

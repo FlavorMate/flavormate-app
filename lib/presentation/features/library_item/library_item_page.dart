@@ -186,10 +186,14 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
   void toggleSubscription(BuildContext context, WidgetRef ref) async {
     context.showLoadingDialog();
 
-    await ref.read(widget.provider.notifier).subscribeToBook();
+    final response = await ref.read(widget.provider.notifier).subscribeToBook();
 
     if (!context.mounted) return;
     context.pop();
+
+    if (response.hasError) {
+      context.showErrorSnackBar(context.l10n.common__save_on_error);
+    }
   }
 
   Future<void> toggleVisibility(
@@ -199,10 +203,16 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
   ) async {
     context.showLoadingDialog();
 
-    await ref.read(widget.provider.notifier).setVisibility(visible);
+    final response = await ref
+        .read(widget.provider.notifier)
+        .setVisibility(visible);
 
     if (!context.mounted) return;
     context.pop();
+
+    if (response.hasError) {
+      context.showErrorSnackBar(context.l10n.common__save_on_error);
+    }
   }
 
   Future<void> changeLabel(

@@ -13,20 +13,20 @@ class PRecipeEditorItemTags extends _$PRecipeEditorItemTags {
     return ref.watch(_parentProvider.selectAsync((data) => data.tags));
   }
 
-  Future<void> addTag(String label) async {
-    if (state.value!.any((tag) => tag == label)) return;
+  Future<bool> addTag(String label) async {
+    if (state.value!.any((tag) => tag == label)) return true;
 
     final list = state.value!.toList();
     list.add(label);
 
-    ref.read(_parentProvider.notifier).setForm({'tags': list});
+    return await ref.read(_parentProvider.notifier).setForm({'tags': list});
   }
 
-  Future<void> deleteTag(String draft) async {
+  Future<bool> deleteTag(String draft) async {
     final list = state.value!.toList();
 
     list.remove(draft);
 
-    ref.read(_parentProvider.notifier).setForm({'tags': list});
+    return await ref.read(_parentProvider.notifier).setForm({'tags': list});
   }
 }
