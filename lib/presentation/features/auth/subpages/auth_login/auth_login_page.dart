@@ -96,6 +96,8 @@ class _AuthLoginPageState extends ConsumerState<AuthLoginPage> {
   void login() async {
     if (!_formKey.currentState!.validate()) return;
 
+    // The error of the last attempt
+    ScaffoldMessenger.of(context).clearSnackBars();
     context.showLoadingDialog();
 
     final response = await ref
