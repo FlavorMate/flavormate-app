@@ -590,6 +590,7 @@
   "recipe_export_item_page__export_failure": "The recipes couldn't be exported.",
   "recipe_export_item_page__export_success": "Recipes exported successfully.",
   "recipe_export_item_page__on_error": "Error while loading the exporter.",
+  "recipe_export_item_page__recipes_on_error": "Recipes couldn't be loaded.",
   "recipe_export_page__description": "Choose the export target you want and export recipes out the app quickly and easily.",
   "recipe_export_page__on_empty": "There aren't any exporters yet.",
   "recipe_export_page__on_error": "Error while loading the exporters.",

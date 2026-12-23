@@ -590,6 +590,7 @@
   "recipe_export_item_page__export_failure": "Die Rezepte konnten nicht exportiert werden.",
   "recipe_export_item_page__export_success": "Rezepte erfolgreich exportiert.",
   "recipe_export_item_page__on_error": "Fehler beim Laden des Exporters.",
+  "recipe_export_item_page__recipes_on_error": "Die Rezepte konnten nicht geladen werden.",
   "recipe_export_page__description": "Wähle das gewünschte Exportziel aus, um Rezepte schnell und unkompliziert aus der App zu exportieren.",
   "recipe_export_page__on_empty": "Es sind noch keine Exportquellen verfügbar.",
   "recipe_export_page__on_error": "Fehler beim Laden der Exportquellen.",
