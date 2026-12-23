@@ -118,7 +118,6 @@ void main() {
 
   testFlow(
     'The connection returns while the app starts',
-    knownBug: 'the start page never asks the server again',
     (app) async {
       app.server.online = false;
       await app.open();
@@ -131,7 +130,6 @@ void main() {
 
   testFlow(
     'The connection is lost while the app starts',
-    knownBug: 'the start page shows a loading animation forever',
     (app) async {
       app.server.failNext('GET /v3/units');
       await app.open();
@@ -142,7 +140,6 @@ void main() {
 
   testFlow(
     'An error message disappears after the next, successful login',
-    knownBug: 'the message is still shown on the home page',
     startAt: StartAt.serverChosen,
     prepare: (server) => server.failNext('POST /v3/auth/login'),
     (app) async {

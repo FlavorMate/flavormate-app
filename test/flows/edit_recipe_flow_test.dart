@@ -86,7 +86,6 @@ void main() {
 
   testFlow(
     'Saving one field fails and another one succeeds',
-    knownBug: 'the editor shows "saved" although a value was lost',
     (app) async {
       await app.createDraft();
       await app.tap(app.l10n.recipe_editor_item_page__serving);
@@ -97,17 +96,81 @@ void main() {
       await app.wait();
       await app.back();
 
-      final amount = (app.draft['serving'] as Json)['amount'];
-      expect(
-        amount == 4 || find.byIcon(Symbols.save_rounded).evaluate().isEmpty,
-        isTrue,
-      );
+      expect((app.draft['serving'] as Json)['amount'], 4);
+      app.sees(Symbols.save_rounded);
     },
   );
 
+  testFlow('A rejected value is corrected', (app) async {
+    await app.createDraft();
+    await app.tap(app.l10n.recipe_editor_item_page__serving);
+    // The server never accepts the first value
+    app.server.failNext(
+      _save,
+      answer: SimulatedServer.error(400, 'INVALID_REQUEST'),
+    );
+    await app.type(app.l10n.recipe_editor_item_serving_page__amount, '4');
+    await app.wait();
+    await app.type(app.l10n.recipe_editor_item_serving_page__amount, '6');
+    await app.wait();
+    await app.back();
+
+    app.sees(Symbols.save_rounded);
+    expect(
+      app.server.sent(_save).map((it) => it.json['serving']),
+      [
+        {'amount': 4.0},
+        {'amount': 6.0},
+      ],
+    );
+  });
+
+  testFlow('Adding an ingredient fails and is repeated', (app) async {
+    await app.createDraft();
+    await app.tap(app.l10n.recipe_editor_item_page__ingredient_groups);
+    app.sees(app.l10n.recipe_editor_item_ingredient_groups_page__on_empty);
+
+    app.server.failNext(_save);
+    await app.tap(Symbols.add_rounded);
+    expect(app.draft['ingredientGroups'], isEmpty);
+    await app.tap(Symbols.add_rounded);
+    expect(app.draft['ingredientGroups'], hasLength(1));
+  });
+
+  testFlow('An unsaved ingredient is deleted', (app) async {
+    await app.createDraft();
+    await _createIngredient(app);
+    app.server.failNext(_save);
+    await app.type(_ingredientLabel(app), 'Flour');
+    await app.wait();
+    await app.tap(_deleteInAppBar);
+    await app.tap(app.l10n.btn_yes);
+    await app.type(
+      app.l10n.recipe_editor_item_ingredient_groups_item_page__label,
+      'Dough',
+    );
+    await app.wait();
+
+    final group = app.draft['ingredientGroups'].single as Json;
+    expect(group['label'], 'Dough');
+    expect(group['ingredients'], isEmpty);
+  });
+
+  testFlow('Loading the ingredient groups fails', (app) async {
+    await app.createDraft();
+    await app.tap(app.l10n.recipe_editor_item_page__ingredient_groups);
+
+    // The group is created, but the draft can't be loaded again
+    app.server.failNext('GET /v3/recipe-drafts/{id}');
+    await app.tap(Symbols.add_rounded);
+    await app.step('New group');
+    await app.back();
+    app.sees(app.l10n.recipe_editor_item_ingredient_groups_page__on_error);
+    await app.step('Error');
+  });
+
   testFlow(
     'Leaving the durations while they are saved',
-    knownBug: 'the closed page is changed, which causes an error',
     (app) async {
       await app.createDraft();
       await app.tap(app.l10n.recipe_editor_item_page__durations);
@@ -124,7 +187,6 @@ void main() {
 
   testFlow(
     'Adding two tags quickly',
-    knownBug: 'the second tag replaces the first one',
     (app) async {
       await app.createDraft();
       await app.tap(app.l10n.recipe_editor_item_page__tags);
@@ -136,12 +198,20 @@ void main() {
       }
       await app.wait();
       expect(app.draft['tags'], ['sweet', 'quick']);
+      app.sees('#sweet');
+      app.sees('#quick');
+
+      app.server.failNext(_save);
+      await app.type(app.l10n.recipe_editor_item_tags__add_tag, 'easy');
+      await app.tester.testTextInput.receiveAction(TextInputAction.done);
+      await app.wait();
+      app.sees('#quick');
+      app.seesNot('#easy');
     },
   );
 
   testFlow(
     'Typing a unit without choosing the suggestion',
-    knownBug: 'the unit is shown, but not saved',
     (app) async {
       await app.createDraft();
       await _createIngredient(app);
@@ -151,7 +221,26 @@ void main() {
       await app.type(_ingredientLabel(app), 'Flour');
       await app.wait();
       app.sees('gram');
-      expect(_ingredient(app)['unit'], isNotNull);
+      expect((_ingredient(app)['unit'] as Json)['labelSg'], 'gram');
+
+      // Abbreviations are enough, and unknown units aren't kept
+      await app.type(_unitLabel(app), 'ml');
+      await app.tap(app.field(_amountLabel(app)));
+      app.sees('milliliter');
+      await app.type(_unitLabel(app), 'handful');
+      await app.tap(app.field(_amountLabel(app)));
+      app.sees('milliliter');
+
+      await app.type(_unitLabel(app), 'piece');
+      await app.back();
+      await app.wait();
+      expect((_ingredient(app)['unit'] as Json)['labelSg'], 'piece');
+
+      await app.tap(find.textContaining('Flour'));
+      await app.type(_unitLabel(app), '');
+      await app.back();
+      await app.wait();
+      expect(_ingredient(app)['unit'], isNull);
     },
   );
 
@@ -170,7 +259,6 @@ void main() {
 
   testFlow(
     'Deleting an ingredient',
-    knownBug: 'the closing page looks for the deleted ingredient',
     (app) async {
       await app.createDraft();
       await _createIngredient(app);
