@@ -37,18 +37,19 @@ class PRestBooksOwn extends _$PRestBooksOwn {
     return response;
   }
 
-  Future<ApiResponse<void>> toggleRecipeInBook(
+  /// Adds the recipe to the book, or removes it if [inBook] is false.
+  Future<ApiResponse<void>> setRecipeInBook(
     String bookId,
-    String recipeId,
-  ) async {
+    String recipeId, {
+    required bool inBook,
+  }) async {
     final dio = ref.watch(pDioPrivateProvider);
 
     final client = BookControllerApi(dio);
 
-    final response = await client.putBooksIdRecipe(
-      bookId: bookId,
-      recipeId: recipeId,
-    );
+    final response = inBook
+        ? await client.putBooksIdRecipe(bookId: bookId, recipeId: recipeId)
+        : await client.deleteBooksIdRecipe(bookId: bookId, recipeId: recipeId);
 
     ref.invalidateSelf();
     ref.invalidate(pRestBooksProvider);

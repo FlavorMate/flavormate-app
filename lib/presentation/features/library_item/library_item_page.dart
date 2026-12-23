@@ -116,7 +116,8 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
                       ? Symbols.heart_minus_rounded
                       : Symbols.heart_plus_rounded,
                 ),
-                onPressed: () => toggleSubscription(context, ref),
+                onPressed: () =>
+                    setSubscribed(context, ref, !data.isSubscribed),
               ),
         body: SafeArea(
           child: FProviderState(
@@ -182,10 +183,16 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
     );
   }
 
-  void toggleSubscription(BuildContext context, WidgetRef ref) async {
+  Future<void> setSubscribed(
+    BuildContext context,
+    WidgetRef ref,
+    bool subscribed,
+  ) async {
     context.showLoadingDialog();
 
-    final response = await ref.read(widget.provider.notifier).subscribeToBook();
+    final response = await ref
+        .read(widget.provider.notifier)
+        .setSubscribed(subscribed);
 
     if (!context.mounted) return;
     context.pop();
