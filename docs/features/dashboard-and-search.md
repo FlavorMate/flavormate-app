@@ -27,7 +27,7 @@ Search covers recipes, books, authors, categories, tags and stories. To see only
 - Part of a name is enough, and capital letters don't matter. The shortest names come first.
 - You find your own books and public ones. Authors are listed under their display name.
 
-The search bar suggests results as you type. When it's empty, it shows your recent searches, which are only stored on your device. You can delete them one by one.
+The search bar suggests results as you type. When it's empty, it shows your last 20 searches, which are only stored on your device. You can delete them one by one.
 
 <div class="screenshots" markdown>
 
