@@ -177,6 +177,39 @@ class SimulatedServer implements HttpClientAdapter {
       return Answer.nothing;
     },
 
+    // Administration
+    'GET /v3/admin/accounts': (it) => _page(it, accounts),
+    'POST /v3/admin/account': (it) {
+      final answer = _createAccount(it.json.cast(), enabled: true);
+      return answer ?? Answer.nothing;
+    },
+    'PUT /v3/admin/account/{id}': (it) {
+      final account = _find(accounts, it.parameters['id']);
+      final password = it.json['password'] as String;
+      if (!_isSecure(password)) return error(400, 'PASSWORD_TOO_WEAK');
+      passwords[account['username'] as String] = password;
+      _endSessions(account, except: _access[it.token]!.$2);
+      return Answer.nothing;
+    },
+    'PUT /v3/admin/account/{id}/activeState': (it) {
+      final account = _find(accounts, it.parameters['id']);
+      if (it.json['enabled'] == false) _requireOtherAdmin(account);
+      account['enabled'] = it.json['enabled'];
+      return Answer.nothing;
+    },
+    'DELETE /v3/admin/account/{id}': (it) {
+      final account = _find(accounts, it.parameters['id']);
+      _requireOtherAdmin(account);
+      _endSessions(account);
+      accounts.remove(account);
+      for (final items in [recipes, drafts, books, stories, storyDrafts]) {
+        items.removeWhere(
+          (item) => (item['ownedBy'] as Json)['id'] == account['id'],
+        );
+      }
+      return Answer.nothing;
+    },
+
     // Import and export
     'GET /v3/import-export/import': (it) => Answer(
       200,
@@ -892,6 +925,15 @@ class SimulatedServer implements HttpClientAdapter {
 
   Answer _register(ServerRequest request) {
     final form = request.json.cast<String, String>();
+    final problem = _createAccount(form, enabled: false);
+    if (problem != null) return problem;
+
+    mails.add((form['email']!.trim(), 'verify'));
+    return const Answer(200, true);
+  }
+
+  /// Returns an answer if the account can't be created.
+  Answer? _createAccount(Map<String, String> form, {required bool enabled}) {
     final username = form['username']!.trim();
     final displayName = form['displayName']!.trim();
     final email = form['email']!.trim();
@@ -907,11 +949,20 @@ class SimulatedServer implements HttpClientAdapter {
 
     addAccount(username, displayName, form['password']!).addAll({
       'email': email,
-      'enabled': false,
-      'verified': false,
+      'enabled': enabled,
+      'verified': enabled,
     });
-    mails.add((email, 'verify'));
-    return const Answer(200, true);
+    return null;
+  }
+
+  /// The server always needs an admin who can log in.
+  void _requireOtherAdmin(Json account) {
+    bool isAdmin(Json it) => (it['roles'] as List).contains('Admin');
+    if (!isAdmin(account)) return;
+    final others = accounts.where(
+      (it) => it != account && isAdmin(it) && it['enabled'] == true,
+    );
+    if (others.isEmpty) throw error(409, 'LAST_ADMIN');
   }
 
   /// Always answers the same, so that nobody can find out who has an account.
@@ -992,6 +1043,8 @@ class SimulatedServer implements HttpClientAdapter {
         'createdAt',
       'CreatedOn' => 'createdOn',
       'Label' => 'label',
+      'Username' => 'username',
+      'DisplayName' => 'displayName',
       _ => null,
     };
     if (key != null && items.every((it) => it.containsKey(key))) {
