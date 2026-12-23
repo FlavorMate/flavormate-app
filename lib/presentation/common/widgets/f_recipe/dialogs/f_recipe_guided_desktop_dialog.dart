@@ -85,7 +85,7 @@ class FRecipeGuidedDesktopDialog extends StatelessWidget {
                         ),
                         FRecipeDurationsTable(
                           prepTime: recipe.prepTime,
-                          cookTime: recipe.prepTime,
+                          cookTime: recipe.cookTime,
                           restTime: recipe.restTime,
                         ),
                       ],
