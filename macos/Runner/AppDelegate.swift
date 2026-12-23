@@ -41,6 +41,7 @@ class AppDelegate: FlutterAppDelegate {
       NSApplication.shared.applicationIconImage = NSImage(named: iconName!)
       NSWorkspace.shared.setIcon(
         NSImage(named: iconName!), forFile: Bundle.main.bundlePath, options: [])
+      result(true)
     })
   }
 }
