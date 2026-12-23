@@ -55,7 +55,7 @@ Open the menu of a photo to:
 
 ## Drafts
 
-Drafts are stored on the server, so you can start on one device and continue on another. They save automatically about a second after your last change, or when you leave the page. If saving fails, the app shows a message. What you typed is sent again with your next change. Change the field again to retry.
+Drafts are stored on the server, so you can start on one device and continue on another. They save automatically about a second after your last change, or when you leave the page. If saving fails, the app shows a message. What you typed is sent again with your next change, as long as the app stays open.
 
 The icon at the top right of the draft's overview shows whether your last changes are saved.
 
