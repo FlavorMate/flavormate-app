@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flavormate/core/apis/rest/p_dio_auth.dart';
 import 'package:flavormate/core/apis/rest/p_dio_public.dart';
 import 'package:flavormate/core/cache/provider/p_cached_image_manager.dart';
@@ -99,13 +98,10 @@ class PAuth extends _$PAuth {
 
   /// Whether the server answered that the refresh token can't be used anymore.
   bool _isRejected(Object error) => switch (error) {
+    // Without an error body, a 404 may come from a proxy while the server is down
+    UnknownApiError(:final statusCode) => const [401, 403].contains(statusCode),
     // The server answers with 404 if the account was deleted
     ApiError(:final statusCode) => const [401, 403, 404].contains(statusCode),
-    // Without an error body, a 404 may come from a proxy while the server is down
-    DioException(:final response) => const [
-      401,
-      403,
-    ].contains(response?.statusCode),
     _ => false,
   };
 

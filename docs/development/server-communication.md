@@ -38,10 +38,8 @@ Every refresh replaces the refresh token, so two refreshes at the same time woul
 
 API clients extend `ControllerApi`:
 
-- If the server answers with a JSON error, the result is an `ApiResponse` with `hasError` set.
-- Any other failure, such as a timeout, is thrown as a `DioException`.
-
-Code that shows a loading dialog has to handle both. Otherwise the dialog stays open.
+- `post`, `put` and `delete` don't throw if a request fails. They return an `ApiResponse` with `hasError` set. If the error doesn't come from FlavorMate, it's an `UnknownApiError`, with status code 0 if there was no answer at all.
+- `get` only does this for JSON errors from the server. Any other failure, such as a timeout, is thrown as a `DioException`, so that the provider changes to its error state.
 
 ## Pagination
 

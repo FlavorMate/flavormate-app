@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dart_mappable/dart_mappable.dart';
 import 'package:dio/dio.dart';
 import 'package:flavormate/core/extensions/e_object.dart';
 import 'package:flavormate/data/models/shared/models/api_error.dart';
@@ -23,10 +24,7 @@ abstract class ControllerApi {
 
       return ApiResponse.fromData(result);
     } on DioException catch (e) {
-      if (e.response == null || e.response!.data is! Map) rethrow;
-
-      final error = ApiErrorMapper.fromMap(e.response!.data);
-      return ApiResponse.fromError(error);
+      return ApiResponse.fromError(_toError(e));
     }
   }
 
@@ -71,10 +69,7 @@ abstract class ControllerApi {
 
       return ApiResponse.fromData(result);
     } on DioException catch (e) {
-      if (e.response == null || e.response!.data is! Map) rethrow;
-
-      final error = ApiErrorMapper.fromMap(e.response!.data);
-      return ApiResponse.fromError(error);
+      return ApiResponse.fromError(_toError(e));
     }
   }
 
@@ -97,10 +92,7 @@ abstract class ControllerApi {
 
       return ApiResponse.fromData(result);
     } on DioException catch (e) {
-      if (e.response == null || e.response!.data is! Map) rethrow;
-
-      final error = ApiErrorMapper.fromMap(e.response!.data);
-      return ApiResponse.fromError(error);
+      return ApiResponse.fromError(_toError(e));
     }
   }
 
@@ -128,12 +120,24 @@ abstract class ControllerApi {
 
       return ApiResponse.fromData(result);
     } on DioException catch (e) {
-      final data = _decodeBytes(e.response?.data);
-      if (data is! Map<String, dynamic>) rethrow;
-
-      final error = ApiErrorMapper.fromMap(data);
-      return ApiResponse.fromError(error);
+      return ApiResponse.fromError(_toError(e));
     }
+  }
+
+  /// Also covers requests without an answer, so that callers only have to check
+  /// [ApiResponse.hasError].
+  static ApiError _toError(DioException exception) {
+    final data = _decodeBytes(exception.response?.data);
+
+    if (data is Map<String, dynamic>) {
+      try {
+        return ApiErrorMapper.fromMap(data);
+      } on MapperException {
+        // The error doesn't come from FlavorMate
+      }
+    }
+
+    return UnknownApiError(exception);
   }
 
   /// Requests for binary data also receive errors as bytes.

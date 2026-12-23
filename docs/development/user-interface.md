@@ -111,21 +111,19 @@ The mixin also provides `openFilterDialog()` for sorting. Set `defaultOrderBy` a
 | `context.showErrorSnackBar(…)` | The same in the error color |
 | `context.showLoadingDialog()` | Blocks the page until you call `context.pop()` |
 
-Always close the loading dialog, also when the request throws an exception:
+Close the loading dialog before you check the result:
 
 ```dart
 context.showLoadingDialog();
 
-var failed = false;
-try {
-  final response = await ref.read(provider.notifier).deleteBook();
-  failed = response.hasError;
-} on DioException {
-  failed = true;
-}
+final response = await ref.read(provider.notifier).deleteBook();
 
 if (!context.mounted) return;
 context.pop();
+
+if (response.hasError) {
+  context.showErrorSnackBar(context.l10n.common__save_on_error);
+}
 ```
 
 Many existing pages skip the `try` block, so their dialog stays open if the connection fails.

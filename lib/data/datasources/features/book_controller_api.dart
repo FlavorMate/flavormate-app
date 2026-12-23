@@ -145,14 +145,12 @@ class BookControllerApi extends ControllerApi {
     return response.data!;
   }
 
-  Future<String> postBooks({required String label}) async {
-    final response = await post<String>(
+  Future<ApiResponse<String>> postBooks({required String label}) async {
+    return await post(
       url: '$_root/',
       data: jsonEncode({'label': label}),
       mapper: (data) => data,
     );
-
-    return response.data!;
   }
 
   Future<ApiResponse<void>> deleteBooksId({
