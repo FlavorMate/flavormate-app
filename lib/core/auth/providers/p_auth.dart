@@ -1,7 +1,7 @@
 import 'package:flavormate/core/apis/rest/p_dio_auth.dart';
 import 'package:flavormate/core/apis/rest/p_dio_public.dart';
 import 'package:flavormate/core/cache/provider/p_cached_image_manager.dart';
-import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/core/constants/route_constants.dart';
 import 'package:flavormate/core/navigation/p_go_router.dart';
 import 'package:flavormate/core/storage/secure_storage/providers/p_secure_storage.dart';
 import 'package:flavormate/core/storage/secure_storage/providers/p_ss_jwt.dart';
@@ -14,6 +14,7 @@ import 'package:flavormate/data/models/core/auth/tokens_dto.dart';
 import 'package:flavormate/data/models/shared/models/api_error.dart';
 import 'package:flavormate/data/models/shared/models/api_response.dart';
 import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'p_auth.g.dart';
@@ -117,11 +118,17 @@ class PAuth extends _$PAuth {
       }
     }
 
+    await endSession();
+  }
+
+  /// Logs out in the app only, for example if the account doesn't exist anymore.
+  Future<void> endSession() async {
     // Clear shared preferences
     await ref.read(pCachedImageManagerProvider.notifier).clear();
     await ref.read(pSecureStorageProvider.notifier).clear();
     await ref.read(pSPProvider.notifier).clear();
 
-    navigationKey.currentContext!.routes.server(replace: true);
+    // Also closes the pages below, which belong to the account
+    navigationKey.currentContext!.goNamed(RouteConstants.Server.name);
   }
 }

@@ -1,4 +1,3 @@
-import 'package:flavormate/core/auth/providers/p_auth.dart';
 import 'package:flavormate/core/constants/breakpoint_constants.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/icon_constants.dart';
@@ -8,6 +7,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_date_time.dart';
 import 'package:flavormate/core/riverpod/pageable_state/p_pageable_state.dart';
 import 'package:flavormate/core/riverpod/pageable_state/pageable_state.dart';
+import 'package:flavormate/core/storage/secure_storage/providers/p_ss_jwt.dart';
 import 'package:flavormate/data/models/core/auth/session_dto.dart';
 import 'package:flavormate/data/models/shared/enums/order_by.dart';
 import 'package:flavormate/data/repositories/core/auth/p_sessions.dart';
@@ -71,7 +71,8 @@ class _SettingsAccountSessionsPageState
   @override
   Widget build(BuildContext context) {
     final currentSessionId = ref.watch(
-      pAuthProvider.select((it) => it.sessionId),
+      // Without a login while logging out
+      pSSJwtProvider.select((it) => it.value?.sessionId),
     );
 
     return Scaffold(
