@@ -227,7 +227,14 @@ class _LoginPageState extends ConsumerState<AuthPage> {
   }
 
   void openOIDC(OIDCProvider provider) async {
-    context.showLoadingDialog();
+    bool cancelled = false;
+
+    context.showLoadingDialog(
+      onCancel: () {
+        cancelled = true;
+        ref.read(pOIDCProvider.notifier).cancelRequest();
+      },
+    );
 
     final accessToken = await ref
         .read(pOIDCProvider.notifier)
@@ -236,6 +243,7 @@ class _LoginPageState extends ConsumerState<AuthPage> {
     if (accessToken == null) {
       if (!mounted) return;
       context.pop();
+      if (cancelled) return;
       context.showTextSnackBar(
         context.l10n.auth_page__oidc_error(provider.label),
       );

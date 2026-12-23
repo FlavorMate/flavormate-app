@@ -19,6 +19,11 @@ part 'p_oidc.g.dart';
 
 @riverpod
 class POIDC extends _$POIDC {
+  static const _loginTimeout = Duration(minutes: 10);
+
+  /// Completes when the user cancels the current login.
+  Completer<Null>? _cancelled;
+
   @override
   Future<List<OIDCProvider>> build() async {
     // The browser can't return to the web app through the redirect address
@@ -33,12 +38,31 @@ class POIDC extends _$POIDC {
     return response.hasError ? [] : response.data!;
   }
 
-  Future<String?> requestTokens(OIDCProvider provider) async {
+  /// Opens the login in the browser and returns the access token.
+  ///
+  /// Returns null if the login fails, takes too long or is cancelled with
+  /// [cancelRequest].
+  Future<String?> requestTokens(OIDCProvider provider) {
+    final cancelled = _cancelled = Completer<Null>();
+
+    return Future.any([_requestTokens(provider, cancelled), cancelled.future]);
+  }
+
+  /// Stops waiting for the login.
+  void cancelRequest() {
+    final cancelled = _cancelled;
+    if (cancelled != null && !cancelled.isCompleted) cancelled.complete();
+  }
+
+  Future<String?> _requestTokens(
+    OIDCProvider provider,
+    Completer<Null> cancelled,
+  ) async {
     try {
       final scopes = ['openid', 'profile', 'email'];
 
       // 1. PKCE
-      final codeVerifier = _generateCodeVerifier();
+      final codeVerifier = _generateRandomString(128);
       final codeChallenge = _generateCodeChallenge(codeVerifier);
 
       // 2. Discovery
@@ -47,21 +71,28 @@ class POIDC extends _$POIDC {
       final discovery = jsonDecode(discoveryResp.body);
       final authEndpoint = discovery['authorization_endpoint'] as String;
 
-      // 3. Open browser
+      if (cancelled.isCompleted) return null;
+
+      // 3. Listen for the redirect, then open the browser
+      final loginState = _generateRandomString(32);
+      final redirect = _waitForRedirect(
+        provider.redirectUri,
+        loginState,
+        cancelled.future,
+      );
+
       await _openAuthUrl(
         clientId: provider.clientId,
         redirectUri: provider.redirectUri,
+        state: loginState,
         codeChallenge: codeChallenge,
         scopes: scopes,
         authorizationEndpoint: authEndpoint,
       );
 
-      // 4. Listen for redirect
-      final codeUri = await ref
-          .read(pAppLinksProvider.notifier)
-          .waitForNextElement();
-
-      final code = codeUri.queryParameters['code']!;
+      // 4. Wait for the redirect. There is no code if the user denied access
+      final code = (await redirect)?.queryParameters['code'];
+      if (code == null) return null;
 
       // 5. Exchange code for id token
       final dio = ref.read(pDioPublicProvider);
@@ -77,7 +108,38 @@ class POIDC extends _$POIDC {
 
       return idToken.data;
     } catch (e) {
+      // Also stops listening for the redirect
+      if (!cancelled.isCompleted) cancelled.complete();
       return null;
+    }
+  }
+
+  Future<Uri?> _waitForRedirect(
+    String redirectUri,
+    String loginState,
+    Future<Null> cancelled,
+  ) async {
+    final expected = Uri.parse(redirectUri);
+    final redirect = Completer<Uri?>();
+
+    // Ignore other links, such as shared recipes or an earlier login
+    final subscription = ref.read(pAppLinksProvider).uriLinkStream.listen((
+      uri,
+    ) {
+      if (redirect.isCompleted) return;
+      if (uri.scheme != expected.scheme || uri.host != expected.host) return;
+      if (uri.queryParameters['state'] != loginState) return;
+
+      redirect.complete(uri);
+    });
+
+    try {
+      return await Future.any([redirect.future, cancelled]).timeout(
+        _loginTimeout,
+        onTimeout: () => null,
+      );
+    } finally {
+      await subscription.cancel();
     }
   }
 
@@ -114,7 +176,7 @@ class POIDC extends _$POIDC {
     }
   }
 
-  static String _generateCodeVerifier([int length = 128]) {
+  static String _generateRandomString(int length) {
     const chars =
         'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
     final rand = Random.secure();
@@ -133,6 +195,7 @@ class POIDC extends _$POIDC {
   static Future<void> _openAuthUrl({
     required String clientId,
     required String redirectUri,
+    required String state,
     required String codeChallenge,
     required List<String> scopes,
     required String authorizationEndpoint,
@@ -144,6 +207,7 @@ class POIDC extends _$POIDC {
             'redirect_uri': redirectUri,
             'response_type': 'code',
             'scope': scopes.join(' '),
+            'state': state,
             'code_challenge': codeChallenge,
             'code_challenge_method': 'S256',
           },

@@ -28,7 +28,7 @@ Otherwise, ask an administrator to [set a new password](../features/administrati
 
 If your server has OpenID Connect providers configured, they appear under **Log in with**. If the provider account isn't linked to a FlavorMate account yet, the app asks for your FlavorMate username and password once to link them. The countdown at the top shows how much time you have. Logging in with a provider doesn't create a FlavorMate account.
 
-The login opens in your browser. Finish it within one minute, or the app stops waiting and you have to start again.
+The login opens in your browser. The app waits for up to 10 minutes. If you close the browser without logging in, select **Cancel** in the app.
 
 !!! note "Not available on Windows and in the web app"
 
