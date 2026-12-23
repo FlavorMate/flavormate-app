@@ -8,7 +8,6 @@ import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_curren
 import 'package:flavormate/data/models/core/version/version.dart';
 import 'package:flavormate/data/repositories/core/server/p_server_compatibility.dart';
 import 'package:flavormate/data/repositories/core/server/p_server_features.dart';
-import 'package:flavormate/data/repositories/features/units/p_rest_unit_conversions.dart';
 import 'package:flavormate/data/repositories/features/units/p_rest_units.dart';
 import 'package:flavormate/presentation/common/widgets/f_logo.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive_card.dart';
@@ -36,7 +35,6 @@ class _SplashPageState extends ConsumerState<SplashPage> {
 
           await ref.read(pServerFeaturesProvider.future);
           await ref.read(pRestUnitsProvider(pageSize: -1).future);
-          await ref.read(pRestUnitConversionsProvider.future);
 
           if (!mounted) return;
           switch (comparison) {

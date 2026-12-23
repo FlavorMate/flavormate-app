@@ -84,12 +84,8 @@ Open an ingredient and select **Add nutrition**. Then either:
 Open Food Facts only works if the amount is greater than 0 and the unit can be converted to grams:
 
 - **Weight**: milligram, gram, kilogram, ounce, pound
-- **Volume**: milliliter, centiliter, deciliter, liter, teaspoon, tablespoon, cup, pint, quart, gallon
+- **Volume**: milliliter, centiliter, deciliter, liter, teaspoon, tablespoon, cup, pint, quart, gallon. The app counts 1 ml as 1 g, so the values are less exact for ingredients that are lighter or heavier than water, such as flour or honey.
 
 The server looks up new products once an hour, so the values can take a while to appear. To enter values yourself again, delete the EAN first.
-
-!!! warning "Use grams with an EAN"
-
-    In the current version, Open Food Facts values are only calculated correctly if the ingredient's unit is gram. With other units, the result is wrong: 2 kg counts as 2 g. Values you enter yourself aren't affected.
 
 To start from an existing recipe instead, see [Import and export](import-and-export.md).
