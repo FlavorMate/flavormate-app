@@ -43,9 +43,15 @@ class ImportExportControllerApi extends ControllerApi {
     final formMap = <String, dynamic>{};
 
     if (data.files.isNotEmpty) {
-      formMap['file'] = data.files
-          .map((it) => MultipartFile.fromFileSync(it.path))
-          .toList();
+      // Files don't have a path in the browser, so read them as a stream
+      formMap['file'] = [
+        for (final file in data.files)
+          MultipartFile.fromStream(
+            file.openRead,
+            await file.length(),
+            filename: file.name,
+          ),
+      ];
     }
 
     if (data.urls.isNotEmpty) {

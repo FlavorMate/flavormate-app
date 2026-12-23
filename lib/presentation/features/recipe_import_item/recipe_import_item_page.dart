@@ -193,7 +193,9 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
       final allowedItems = selectedFiles.where(
         (it) => importer.importExtensions
             .map((it) => it.toLowerCase())
-            .contains(path.extension(it.path).substring(1).toLowerCase()),
+            .contains(
+              path.extension(it.name).replaceFirst('.', '').toLowerCase(),
+            ),
       );
       files.addAll(allowedItems);
     });
