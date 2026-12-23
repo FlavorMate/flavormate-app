@@ -33,7 +33,7 @@ class POidcLink extends _$POidcLink {
     return data;
   }
 
-  Future<ApiResponse<bool>> deleteLink(OidcLinkDto link) async {
+  Future<ApiResponse<void>> deleteLink(OidcLinkDto link) async {
     final dio = ref.read(pDioPrivateProvider);
     final client = OIDCControllerApi(dio);
 

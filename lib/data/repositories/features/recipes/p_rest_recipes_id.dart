@@ -50,7 +50,7 @@ class PRestRecipesId extends _$PRestRecipesId {
     return response;
   }
 
-  Future<ApiResponse<bool>> deleteRecipe() async {
+  Future<ApiResponse<void>> deleteRecipe() async {
     final dio = ref.read(pDioPrivateProvider);
 
     final client = RecipeControllerApi(dio);

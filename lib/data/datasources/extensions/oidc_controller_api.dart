@@ -62,13 +62,13 @@ class OIDCControllerApi extends ControllerApi {
     return response.data!;
   }
 
-  Future<ApiResponse<bool>> deleteLink({
+  Future<ApiResponse<void>> deleteLink({
     required String providerId,
     required String subject,
   }) async {
     return await delete(
       url: '$_root/link/$providerId/${Uri.encodeComponent(subject)}',
-      mapper: (data) => bool.parse(data),
+      mapper: ControllerApi.nullMapper,
     );
   }
 

@@ -35,7 +35,7 @@ class PSessions extends _$PSessions {
     return response;
   }
 
-  Future<ApiResponse<bool>> delete({required String id}) async {
+  Future<ApiResponse<void>> delete({required String id}) async {
     final dio = ref.read(pDioPrivateProvider);
 
     final client = AuthControllerApi(dio);
@@ -47,7 +47,7 @@ class PSessions extends _$PSessions {
     return response;
   }
 
-  Future<ApiResponse<bool>> deleteAllSessionsButCurrent() async {
+  Future<ApiResponse<void>> deleteAllSessionsButCurrent() async {
     final refreshToken = ref.read(pAuthProvider).refreshToken;
 
     final dio = ref.read(pDioAuthProvider(refreshToken));

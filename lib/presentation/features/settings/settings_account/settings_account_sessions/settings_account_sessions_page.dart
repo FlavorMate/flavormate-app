@@ -1,3 +1,4 @@
+import 'package:flavormate/core/auth/providers/p_auth.dart';
 import 'package:flavormate/core/constants/breakpoint_constants.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/icon_constants.dart';
@@ -7,8 +8,6 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_date_time.dart';
 import 'package:flavormate/core/riverpod/pageable_state/p_pageable_state.dart';
 import 'package:flavormate/core/riverpod/pageable_state/pageable_state.dart';
-import 'package:flavormate/core/storage/secure_storage/providers/p_ss_jwt.dart';
-import 'package:flavormate/core/utils/u_jwt.dart';
 import 'package:flavormate/data/models/core/auth/session_dto.dart';
 import 'package:flavormate/data/models/shared/enums/order_by.dart';
 import 'package:flavormate/data/repositories/core/auth/p_sessions.dart';
@@ -70,8 +69,9 @@ class _SettingsAccountSessionsPageState
 
   @override
   Widget build(BuildContext context) {
-    final refreshToken = ref.watch(pSSJwtProvider).requireValue!.refreshToken;
-    final hashedToken = UJWT.hashToken(refreshToken);
+    final currentSessionId = ref.watch(
+      pAuthProvider.select((it) => it.sessionId),
+    );
 
     return Scaffold(
       appBar: FAppBar(
@@ -128,7 +128,7 @@ class _SettingsAccountSessionsPageState
                       itemBuilder: (item, index, first, last) {
                         final link = item;
 
-                        final currentSession = hashedToken == link.tokenHash;
+                        final currentSession = link.id == currentSessionId;
 
                         return FTile.manual(
                           first: first,

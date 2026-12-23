@@ -212,7 +212,7 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
 
     final result = await ref.read(widget.provider.notifier).delete();
 
-    if (result.hasError || result.data != true) {
+    if (result.hasError) {
       if (!mounted) return;
       context.showTextSnackBar(
         context.l10n.recipes_item_page__delete_failure,
