@@ -89,11 +89,13 @@ FProviderStruct(
 
 ## Lists that load more
 
-`FLazySliverList` keeps the pages it has loaded. It ignores a provider that reloads the page it already shows, so the list stays as it was after a change. To reload it:
+`FLazySliverList`, `FLazySliverGrid` and `FLazyTable` keep the pages they have loaded. When the provider reloads, for example after a change, they request these pages again and keep the scroll position.
+
+To go back to the first page instead, for example after a new sort order:
 
 1. Use `FOrderMixin` in the page's state.
 2. Pass `orderKey` as the list's `key`.
-3. After a change, call:
+3. Call:
 
     ```dart
     resetLazyList(() => ref.read(widget.pageProvider.notifier).reset());

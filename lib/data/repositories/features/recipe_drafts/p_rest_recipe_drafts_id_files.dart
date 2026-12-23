@@ -41,6 +41,8 @@ class PRestRecipeDraftsIdFiles extends _$PRestRecipeDraftsIdFiles {
   }
 
   Future<ApiResponse<void>> addImage(XFile file) async {
+    final container = ref.container;
+
     final dio = ref.watch(pDioPrivateProvider);
 
     final client = RecipeDraftControllerApi(dio);
@@ -57,13 +59,16 @@ class PRestRecipeDraftsIdFiles extends _$PRestRecipeDraftsIdFiles {
       file: multipart,
     );
 
-    ref.invalidateSelf();
-    ref.invalidate(pRestRecipeDraftsIdProvider(recipeDraftId));
+    // The page also uses a second provider with all photos
+    container.invalidate(pRestRecipeDraftsIdFilesProvider);
+    container.invalidate(pRestRecipeDraftsIdProvider(recipeDraftId));
 
     return response;
   }
 
   Future<ApiResponse<void>> deleteImage(String id) async {
+    final container = ref.container;
+
     final dio = ref.watch(pDioPrivateProvider);
 
     final client = RecipeDraftControllerApi(dio);
@@ -73,8 +78,9 @@ class PRestRecipeDraftsIdFiles extends _$PRestRecipeDraftsIdFiles {
       fileId: id,
     );
 
-    ref.invalidateSelf();
-    ref.invalidate(pRestRecipeDraftsIdProvider(recipeDraftId));
+    // The page also uses a second provider with all photos
+    container.invalidate(pRestRecipeDraftsIdFilesProvider);
+    container.invalidate(pRestRecipeDraftsIdProvider(recipeDraftId));
 
     return response;
   }
