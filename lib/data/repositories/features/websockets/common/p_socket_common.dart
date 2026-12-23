@@ -17,6 +17,7 @@ class PSocketCommon extends _$PSocketCommon {
     // Since auth in websockets is not supported in web, disable them here
     if (kIsWeb || kIsWasm) {
       yield .Empty;
+      return;
     }
 
     final server = ref.watch(pSPCurrentServerProvider)!;
