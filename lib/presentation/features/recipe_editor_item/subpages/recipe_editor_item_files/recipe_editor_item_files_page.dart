@@ -3,19 +3,19 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/icon_constants.dart';
 import 'package:flavormate/core/constants/shape_constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
-import 'package:flavormate/core/extensions/e_list.dart';
 import 'package:flavormate/core/riverpod/pageable_state/pageable_state.dart';
+import 'package:flavormate/core/storage/shared_preferences/providers/settings/p_settings_image_mode.dart';
+import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_file_dto.dart';
 import 'package:flavormate/data/repositories/features/recipe_drafts/p_rest_recipe_drafts_id.dart';
 import 'package:flavormate/data/repositories/features/recipe_drafts/p_rest_recipe_drafts_id_files.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
-import 'package:flavormate/presentation/common/slivers/f_sliver_grid.dart';
 import 'package:flavormate/presentation/common/slivers/f_page_introduction_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
-import 'package:flavormate/presentation/common/widgets/f_content_image_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
+import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_builder.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
@@ -115,54 +115,29 @@ class _RecipeEditorItemFilesPageState
 
                       const FSizedBoxSliver(height: PADDING),
 
-                      FSliverGrid(
-                        provider: widget.provider,
-                        rowHeight: FContentImageCard.HEIGHT,
-                        itemBuilder:
-                            (
-                              item, {
-                              required index,
-                              required topLeft,
-                              required topRight,
-                              required bottomLeft,
-                              required bottomRight,
-                            }) => FContentImageCard(
-                              key: ValueKey(item.id),
-                              imageSelector: item.url,
-                              onTap: () => context.showFullscreenImage(
-                                urls: allUrls,
-                                index: index,
-                              ),
-                              topLeft: topLeft,
-                              topRight: topRight,
-                              bottomLeft: bottomLeft,
-                              bottomRight: bottomRight,
-                              children: [
-                                if (item.id == coverId)
-                                  const Positioned(
-                                    top: PADDING / 2,
-                                    left: PADDING / 2,
-                                    child: _CoverBadge(),
-                                  ),
-                                Positioned(
-                                  top: PADDING / 2,
-                                  right: PADDING / 2,
-                                  child: _FileMenu(
-                                    isCover: item.id == coverId,
-                                    index: index,
-                                    length: allFiles.data.length,
-                                    setCover: (isCover) =>
-                                        setCover(isCover ? item.id : null),
-                                    move: (newIndex) => moveImage(
-                                      allFiles.data,
-                                      index,
-                                      newIndex,
-                                    ),
-                                    delete: () => deleteImage(item.id),
-                                  ),
-                                ),
-                              ],
+                      SliverReorderableList(
+                        itemCount: allFiles.data.length,
+                        onReorderItem: reorder,
+                        proxyDecorator: (child, _, _) =>
+                            _DraggedScope(child: child),
+                        itemBuilder: (context, index) {
+                          final file = allFiles.data[index];
+                          return _FileTile(
+                            key: ValueKey(file.id),
+                            file: file,
+                            isCover: file.id == coverId,
+                            index: index,
+                            length: allFiles.data.length,
+                            onTap: () => context.showFullscreenImage(
+                              urls: allUrls,
+                              index: index,
                             ),
+                            setCover: (isCover) =>
+                                setCover(isCover ? file.id : null),
+                            move: (newIndex) => reorder(index, newIndex),
+                            delete: () => deleteImage(file.id),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -240,36 +215,172 @@ class _RecipeEditorItemFilesPageState
     }
   }
 
-  Future<void> setCover(String? id) {
-    return _save(() => ref.read(widget.draftProvider.notifier).setCover(id));
-  }
-
-  Future<void> moveImage(
-    List<RecipeDraftFileDto> files,
-    int oldIndex,
-    int newIndex,
-  ) {
-    final ids = files.map((it) => it.id).toList().swapItems(oldIndex, newIndex);
-
-    return _save(() => ref.read(widget.provider.notifier).setOrder(ids));
-  }
-
   /// If saving fails, `PSaveState` shows a message.
-  Future<void> _save(Future<bool> Function() change) async {
+  Future<void> setCover(String? id) async {
     context.showLoadingDialog();
 
-    await change();
-
-    // Wait for the new data, because the next change is based on it
-    if (mounted) {
-      await Future.wait([
-        ref.read(widget.provider.future),
-        ref.read(widget.draftProvider.future),
-      ]).then((_) {}, onError: (_) {});
-    }
+    await ref.read(widget.draftProvider.notifier).setCover(id);
 
     if (!mounted) return;
     context.pop();
+  }
+
+  /// If saving fails, `PSaveState` shows a message.
+  void reorder(int oldIndex, int newIndex) {
+    ref.read(widget.provider.notifier).reorder(oldIndex, newIndex);
+  }
+}
+
+/// Marks the row that is currently dragged.
+class _DraggedScope extends InheritedWidget {
+  const _DraggedScope({required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_DraggedScope>() != null;
+
+  @override
+  bool updateShouldNotify(_DraggedScope oldWidget) => false;
+}
+
+/// A photo as a row of a segmented M3E list.
+class _FileTile extends ConsumerWidget {
+  final RecipeDraftFileDto file;
+  final bool isCover;
+
+  final int index;
+  final int length;
+
+  final VoidCallback onTap;
+  final void Function(bool isCover) setCover;
+  final void Function(int newIndex) move;
+  final VoidCallback delete;
+
+  const _FileTile({
+    super.key,
+    required this.file,
+    required this.isCover,
+    required this.index,
+    required this.length,
+    required this.onTap,
+    required this.setCover,
+    required this.move,
+    required this.delete,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = M3ETheme.of(context);
+    final listTheme = theme.listTheme;
+    final itemTheme = listTheme.item;
+
+    final dragged = _DraggedScope.of(context);
+    final dragRadius = BorderRadius.circular(
+      listTheme.reorder.resolvedDragRadius(listTheme),
+    );
+
+    final resolution = UImage.getResolution(
+      ref,
+      context,
+      ref.watch(pSettingsImageModeProvider),
+      itemTheme.leadingImageSize,
+    );
+
+    final row = M3EListRowSurface(
+      radius: dragged
+          ? dragRadius
+          : calculateCardRadius(
+              position: calculateCardPosition(index, length),
+              outerRadius: listTheme.cardList.outerRadius,
+              innerRadius: listTheme.cardList.innerRadius,
+            ),
+      color: dragged
+          ? listTheme.reorder.resolvedDragColor(theme.colorScheme)
+          : theme.colorScheme.surfaceContainer,
+      elevation: 0,
+      minHeight: itemTheme.twoLineHeight,
+      onTap: onTap,
+      child: Padding(
+        padding: .only(
+          left: itemTheme.horizontalPadding,
+          top: itemTheme.verticalPadding,
+          bottom: itemTheme.verticalPadding,
+          // The drag handle has its own padding
+          right: itemTheme.horizontalPadding - _DragHandle.padding,
+        ),
+        child: Row(
+          children: [
+            M3EListImage(
+              child: FImage(imageSrc: file.url(resolution), type: .secure),
+            ),
+            SizedBox(width: itemTheme.gap),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: .start,
+                mainAxisSize: .min,
+                spacing: PADDING / 4,
+                children: [
+                  Text(
+                    context.l10n.recipe_editor_item_files_page__photo(
+                      index + 1,
+                    ),
+                    style: itemTheme.headlineStyle(
+                      theme.typeScale,
+                      theme.colorScheme,
+                    ),
+                  ),
+                  if (isCover) const _CoverBadge(),
+                ],
+              ),
+            ),
+            _FileMenu(
+              isCover: isCover,
+              index: index,
+              length: length,
+              setCover: setCover,
+              move: move,
+              delete: delete,
+            ),
+            _DragHandle(index: index),
+          ],
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: .only(
+        bottom: index == length - 1 ? 0 : listTheme.cardList.gap,
+      ),
+      child: Material(
+        type: dragged ? .canvas : .transparency,
+        color: Colors.transparent,
+        elevation: dragged ? listTheme.reorder.dragElevation : 0,
+        shadowColor: context.colorScheme.shadow,
+        borderRadius: dragRadius,
+        child: row,
+      ),
+    );
+  }
+}
+
+class _DragHandle extends StatelessWidget {
+  static const double padding = 12;
+
+  final int index;
+
+  const _DragHandle({required this.index});
+
+  @override
+  Widget build(BuildContext context) {
+    return ReorderableDragStartListener(
+      index: index,
+      child: const MouseRegion(
+        cursor: SystemMouseCursors.grab,
+        child: Padding(
+          padding: .all(padding),
+          child: Icon(Symbols.reorder_rounded),
+        ),
+      ),
+    );
   }
 }
 
@@ -320,13 +431,14 @@ class _FileMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return M3EMenu.entries(
-      anchorBuilder: (_, open) => M3EIconButton(
-        variant: .standard,
-        decoration: .new(
-          backgroundColor: .all(context.colorScheme.primaryContainer),
+      // Otherwise, the label would become part of the row
+      anchorBuilder: (_, open) => MergeSemantics(
+        child: M3EIconButton(
+          variant: .standard,
+          semanticLabel: MaterialLocalizations.of(context).showMenuTooltip,
+          onPressed: open,
+          icon: const Icon(Symbols.more_vert_rounded),
         ),
-        onPressed: open,
-        icon: const Icon(Symbols.more_vert_rounded),
       ),
       entries: [
         M3EMenuEntry(
@@ -338,21 +450,15 @@ class _FileMenu extends StatelessWidget {
               : context.l10n.recipe_editor_item_files_page__set_cover,
           onPressed: () => setCover(!isCover),
         ),
-        if (index > 1)
-          M3EMenuEntry(
-            leading: const Icon(Symbols.first_page_rounded),
-            label: context.l10n.recipe_editor_item_files_page__move_start,
-            onPressed: () => move(0),
-          ),
         if (index > 0)
           M3EMenuEntry(
-            leading: const Icon(Symbols.arrow_back_rounded),
+            leading: const Icon(Symbols.arrow_upward_rounded),
             label: context.l10n.recipe_editor_item_files_page__move_forward,
             onPressed: () => move(index - 1),
           ),
         if (index < length - 1)
           M3EMenuEntry(
-            leading: const Icon(Symbols.arrow_forward_rounded),
+            leading: const Icon(Symbols.arrow_downward_rounded),
             label: context.l10n.recipe_editor_item_files_page__move_back,
             onPressed: () => move(index + 1),
           ),

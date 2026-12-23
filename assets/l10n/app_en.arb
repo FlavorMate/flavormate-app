@@ -433,7 +433,7 @@
   "recipe_editor_item_durations_page_duration_picker__title": "Duration",
   "recipe_editor_item_files_page__cover": "Cover",
   "recipe_editor_item_files_page__delete": "Delete file?",
-  "recipe_editor_item_files_page__description": "Add some photos to show off your dish. Use the menu of a photo to choose the cover and to change the order. If you don't choose a cover, the newest photo is used.",
+  "recipe_editor_item_files_page__description": "Drag photos into the order you want. The cover is shown in lists. If you don't choose one, the newest photo is used.",
   "recipe_editor_item_files_page__file_add_on_error": "Error while uploading the image.",
   "recipe_editor_item_files_page__file_add_on_success": "Image uploaded successfully.",
   "recipe_editor_item_files_page__file_add_too_large": "The image is too large (max. 10 MB)",
@@ -441,9 +441,17 @@
   "recipe_editor_item_files_page__file_delete_on_success": "Image deleted successfully.",
   "recipe_editor_item_files_page__move_back": "One place back",
   "recipe_editor_item_files_page__move_forward": "One place forward",
-  "recipe_editor_item_files_page__move_start": "Move to the start",
   "recipe_editor_item_files_page__on_empty": "There isn't any media yet.",
   "recipe_editor_item_files_page__on_error": "Error while loading media.",
+  "recipe_editor_item_files_page__photo": "Photo {number}",
+  "@recipe_editor_item_files_page__photo": {
+    "placeholders": {
+      "number": {
+        "example": "1",
+        "type": "int"
+      }
+    }
+  },
   "recipe_editor_item_files_page__reset_cover": "Reset cover",
   "recipe_editor_item_files_page__set_cover": "Use as cover",
   "recipe_editor_item_files_page__title": "Media",

@@ -433,7 +433,7 @@
   "recipe_editor_item_durations_page_duration_picker__title": "Zeitangabe",
   "recipe_editor_item_files_page__cover": "Titelbild",
   "recipe_editor_item_files_page__delete": "Datei löschen?",
-  "recipe_editor_item_files_page__description": "Füge Fotos hinzu, um dein Gericht zu präsentieren. Im Menü eines Fotos kannst du das Titelbild wählen und die Reihenfolge ändern. Ohne Auswahl wird das neueste Foto zum Titelbild.",
+  "recipe_editor_item_files_page__description": "Ziehe die Fotos in die gewünschte Reihenfolge. Das Titelbild wird in Listen angezeigt. Ohne Auswahl wird das neueste Foto verwendet.",
   "recipe_editor_item_files_page__file_add_on_error": "Fehler beim Hochladen des Bildes.",
   "recipe_editor_item_files_page__file_add_on_success": "Bild erfolgreich hochgeladen.",
   "recipe_editor_item_files_page__file_add_too_large": "Das Bild ist zu groß (max. 10 MB)",
@@ -441,9 +441,17 @@
   "recipe_editor_item_files_page__file_delete_on_success": "Bild erfolgreich gelöscht.",
   "recipe_editor_item_files_page__move_back": "Eins nach hinten",
   "recipe_editor_item_files_page__move_forward": "Eins nach vorne",
-  "recipe_editor_item_files_page__move_start": "An den Anfang",
   "recipe_editor_item_files_page__on_empty": "Es sind noch keine Medien vorhanden.",
   "recipe_editor_item_files_page__on_error": "Fehler beim Laden der Medien.",
+  "recipe_editor_item_files_page__photo": "Foto {number}",
+  "@recipe_editor_item_files_page__photo": {
+    "placeholders": {
+      "number": {
+        "example": "1",
+        "type": "int"
+      }
+    }
+  },
   "recipe_editor_item_files_page__reset_cover": "Auswahl aufheben",
   "recipe_editor_item_files_page__set_cover": "Als Titelbild",
   "recipe_editor_item_files_page__title": "Medien",

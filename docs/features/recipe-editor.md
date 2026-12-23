@@ -45,10 +45,12 @@ Categories are fixed. Choose as many as you like. Tags are your own keywords. Th
 
 ### Photos
 
-Add photos one at a time from your photo library. Open the menu of a photo to:
+Add photos one at a time from your photo library. Drag the handle on the right of a photo to change the order in which the recipe shows them. Select a photo to see it in full size.
+
+Open the menu of a photo to:
 
 - **Use it as cover**: lists and shared links show the cover. If you don't choose one, the newest photo is used. **Reset cover** undoes your choice.
-- **Move it**: the recipe shows the photos in this order.
+- **Move it** one place forward or back, if you'd rather not drag.
 - **Delete it**: if it was the cover, the newest photo is used again.
 
 ## Drafts
