@@ -38,9 +38,9 @@ Every group needs at least one entry, and every ingredient needs a name. Amounts
 - **Unit**: type a few letters and choose from the suggestions. Abbreviations such as "g" work too. You can't add your own units.
 - **Order**: drag the handle on the right of a group or entry.
 
-!!! warning "Check the order after moving something"
+!!! warning "Don't move instruction groups"
 
-    In the current version, entries you move down end up one place too high, so moving down by one does nothing. Move the entry below it up instead. The order of instruction groups can't be changed at all. Trying to do so adds empty ingredient groups to the draft, which you then have to delete.
+    In the current version, the order of instruction groups can't be changed. Trying to do so adds empty ingredient groups to the draft, which you then have to delete.
 
 ### Tags and categories
 
