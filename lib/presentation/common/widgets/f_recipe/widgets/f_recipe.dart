@@ -4,7 +4,6 @@ import 'package:flavormate/core/extensions/e_string.dart';
 import 'package:flavormate/core/utils/u_double.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_nutrition.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_recipe.dart';
-import 'package:flavormate/data/repositories/features/units/p_rest_unit_conversions.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/layouts/f_recipe_desktop_layout.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/layouts/f_recipe_mobile_layout.dart';
 import 'package:material_ui/material_ui.dart';
@@ -123,7 +122,6 @@ class _FRecipeState extends ConsumerState<FRecipe> {
   }
 
   CommonNutrition? calculateNutrition(CommonRecipe recipe) {
-    final provider = ref.read(pRestUnitConversionsProvider.notifier);
     final nutrition = <CommonNutrition>[];
     for (var iG in recipe.ingredientGroups) {
       for (var i in iG.ingredients) {
@@ -131,27 +129,18 @@ class _FRecipeState extends ConsumerState<FRecipe> {
 
         var nutritionalValue = CommonNutrition.empty();
 
-        if (i.unit == null || EString.isEmpty(i.nutrition!.openFoodFactsId)) {
+        if (EString.isEmpty(i.nutrition!.openFoodFactsId)) {
           nutritionalValue = nutritionalValue.add(i.nutrition!);
         } else {
-          // nutrition info is for 100g
-          final conversionFactor =
-              provider.convertFromGram(i.unit!.unitRef.id) ?? 1;
+          final grams = i.unit?.unitRef.grams;
 
-          // e.g.  100g = 80  kcal => 2kg = 1600 kcal
-          //         1g = 0.8 kcal
-          //
-          // amount / conversionFactor = factor
-          //    2kg / 0.001            = 2000
-          //
-          // kcal (per 1g) * factor = convertedNutrition
-          // 0.8 kcal      * 2000   = 1600 kcal
+          // Without the weight, the values would be wrong
+          if (grams == null) continue;
 
-          final factor = (i.amount! / conversionFactor);
-
-          final convertedNutrition = i.nutrition!.multiply(0.01 * factor);
-
-          nutritionalValue = nutritionalValue.add(convertedNutrition);
+          // Open Food Facts values are for 100 g
+          nutritionalValue = nutritionalValue.add(
+            i.nutrition!.multiply(i.amount! * grams / 100),
+          );
         }
 
         nutritionalValue = nutritionalValue.multiply(amountFactor);

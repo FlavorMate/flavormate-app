@@ -32,7 +32,7 @@ The draft is missing required information. Open the sections that aren't complet
 ## Nutrition values are missing or wrong
 
 - After you add a product by its EAN, the server can take an hour or longer to load the values.
-- With an EAN, the values are only correct if the ingredient's unit is gram. See [Add nutrition](features/recipe-editor.md#add-nutrition).
+- With an EAN, the ingredient needs an amount and a unit that can be converted to grams. See [Add nutrition](features/recipe-editor.md#add-nutrition).
 
 ## A feature is missing
 

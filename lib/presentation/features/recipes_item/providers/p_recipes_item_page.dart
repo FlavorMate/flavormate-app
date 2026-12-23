@@ -5,7 +5,6 @@ import 'package:flavormate/data/models/shared/models/api_response.dart';
 import 'package:flavormate/data/repositories/extension/ratings/p_rest_ratings_id.dart';
 import 'package:flavormate/data/repositories/features/accounts/p_rest_accounts_self.dart';
 import 'package:flavormate/data/repositories/features/recipes/p_rest_recipes_id.dart';
-import 'package:flavormate/data/repositories/features/units/p_rest_unit_conversions.dart';
 import 'package:flavormate/presentation/features/recipes_item/models/p_recipe_wrapper.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -15,7 +14,6 @@ part 'p_recipes_item_page.g.dart';
 class PRecipesItemPage extends _$PRecipesItemPage {
   @override
   Future<PRecipePageWrapper> build(String id) async {
-    await ref.watch(pRestUnitConversionsProvider.future);
     final recipe = await ref.watch(pRestRecipesIdProvider(id).future);
     final user = await ref.watch(pRestAccountsSelfProvider.future);
     final isBringEnabled = ref.watch(pFeatureBringProvider);
