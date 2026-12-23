@@ -76,7 +76,7 @@ class MorePage extends ConsumerWidget {
               FTileGroup(
                 title: context.l10n.more_page__import_export__title,
                 items: [
-                  if (importEnabled)
+                  if (user.canImport && importEnabled)
                     FTile(
                       label:
                           context.l10n.more_page__import_export__import_title,
@@ -89,7 +89,7 @@ class MorePage extends ConsumerWidget {
                       onTap: () => context.routes.recipeImport(),
                     ),
 
-                  if (exportEnabled)
+                  if (user.canExport && exportEnabled)
                     FTile(
                       label:
                           context.l10n.more_page__import_export__export_title,
