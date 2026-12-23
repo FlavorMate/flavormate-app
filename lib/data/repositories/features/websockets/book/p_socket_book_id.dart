@@ -9,9 +9,15 @@ import 'package:websocket_universal/websocket_universal.dart';
 
 part 'p_socket_book_id.g.dart';
 
-@Riverpod(keepAlive: true)
+@riverpod
 class PSocketBookId extends _$PSocketBookId {
   static const _root = 'v3/websocket/book';
+
+  /// How long the connection stays open after its last listener is gone.
+  ///
+  /// A provider drops its listeners while it reloads, so closing the connection right
+  /// away would open a new one on every reload.
+  static const _closeDelay = Duration(seconds: 30);
 
   @override
   Stream<String?> build(String id) async* {
@@ -20,8 +26,13 @@ class PSocketBookId extends _$PSocketBookId {
       return;
     }
 
+    final link = ref.keepAlive();
+    Timer? closeTimer;
+    ref.onCancel(() => closeTimer = Timer(_closeDelay, link.close));
+    ref.onResume(() => closeTimer?.cancel());
+
     final server = ref.watch(pSPCurrentServerProvider)!;
-    final auth = ref.read(pAuthProvider);
+    final auth = ref.watch(pAuthProvider);
 
     final wsUrl = UWebSocket.url(server, '$_root/$id');
 
@@ -31,15 +42,16 @@ class PSocketBookId extends _$PSocketBookId {
       SocketSimpleTextProcessor(),
     );
 
+    ref.onDispose(() async {
+      closeTimer?.cancel();
+      await textSocketHandler.disconnect('manual disconnect');
+      textSocketHandler.close();
+    });
+
     /// 3. Connect & send message:
     await textSocketHandler.connect(
       params: .new(headers: {'Authorization': 'Bearer ${auth.accessToken}'}),
     );
-
-    ref.onDispose(() async {
-      await textSocketHandler.disconnect('manual disconnect');
-      textSocketHandler.close();
-    });
 
     await for (final message in textSocketHandler.incomingMessagesStream) {
       yield message;
