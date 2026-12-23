@@ -34,9 +34,12 @@ void main() {
 
       await app.type(l10n.login_password_text_field__label, 'wrong');
       await app.tap(app.button(l10n.btn_login));
-      app.sees(l10n.auth_login_page__login_on_error);
+      app.sees(l10n.auth_login_page__credentials_invalid);
       app.sees('anna');
       await app.step('Wrong password');
+
+      // With large text, the message covers the button on small phones
+      await app.wait(const Duration(seconds: 5));
 
       await app.type(
         l10n.login_password_text_field__label,
@@ -73,7 +76,7 @@ void main() {
       await _openPassword(app);
       app.server.online = false;
       await app.tap(app.button(app.l10n.btn_login));
-      app.sees(app.l10n.auth_login_page__login_on_error);
+      app.sees(app.l10n.auth_login_page__no_connection);
       await app.step('No connection');
 
       app.server.online = true;
@@ -83,14 +86,35 @@ void main() {
   );
 
   testFlow(
-    'The account is not enabled yet',
+    'The account is not ready yet',
     startAt: StartAt.serverChosen,
-    prepare: (server) => server.accounts.single['enabled'] = false,
+    prepare: (server) => server.accounts.single
+      ..['enabled'] = false
+      ..['verified'] = false,
     (app) async {
+      final account = app.server.accounts.single;
+      final login = app.button(app.l10n.btn_login);
+
       await _openPassword(app);
-      await app.tap(app.button(app.l10n.btn_login));
-      app.sees(app.l10n.auth_login_page__login_on_error);
+      await app.tap(login);
+      app.sees(app.l10n.auth_login_page__account_not_enabled);
       await app.step('Not enabled');
+
+      account['enabled'] = true;
+      await app.tap(login);
+      app.sees(app.l10n.auth_login_page__account_not_verified);
+      app.seesNot(app.l10n.auth_login_page__account_not_enabled);
+
+      account['verified'] = true;
+      app.server.failNext(
+        'POST /v3/auth/login',
+        answer: SimulatedServer.error(500, 'INTERNAL_ERROR'),
+      );
+      await app.tap(login);
+      app.sees(app.l10n.auth_login_page__login_on_error);
+
+      await app.tap(login);
+      expect(app.location, '/home');
     },
   );
 
@@ -145,10 +169,10 @@ void main() {
     (app) async {
       await _openPassword(app);
       await app.tap(app.button(app.l10n.btn_login));
-      app.sees(app.l10n.auth_login_page__login_on_error);
+      app.sees(app.l10n.auth_login_page__no_connection);
       await app.tap(app.button(app.l10n.btn_login));
       expect(app.location, '/home');
-      app.seesNot(app.l10n.auth_login_page__login_on_error);
+      app.seesNot(app.l10n.auth_login_page__no_connection);
     },
   );
 

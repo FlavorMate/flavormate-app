@@ -1,5 +1,6 @@
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/data/models/shared/models/api_error.dart';
 import 'package:flavormate/core/extensions/e_ref.dart';
 import 'package:flavormate/presentation/common/layouts/auth_page_template.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_button.dart';
@@ -111,11 +112,21 @@ class _AuthLoginPageState extends ConsumerState<AuthLoginPage> {
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(
-        context.l10n.auth_login_page__login_on_error,
-      );
+      context.showTextSnackBar(getErrorMessage(response.error!));
     }
   }
+
+  String getErrorMessage(ApiError error) => switch (error.code) {
+    ApiErrorCode.credentialsInvalid =>
+      context.l10n.auth_login_page__credentials_invalid,
+    ApiErrorCode.accountNotEnabled =>
+      context.l10n.auth_login_page__account_not_enabled,
+    ApiErrorCode.accountNotVerified =>
+      context.l10n.auth_login_page__account_not_verified,
+    // The server didn't answer
+    _ when error.statusCode == 0 => context.l10n.auth_login_page__no_connection,
+    _ => context.l10n.auth_login_page__login_on_error,
+  };
 
   void startRecovery() {
     context.routes.recovery();

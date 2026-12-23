@@ -74,9 +74,13 @@
   "administration_account_management_page__username": "Benutzername",
   "administration_account_management_password_dialog__new_password": "Neues Passwort",
   "administration_account_management_password_dialog__title": "Passwort setzen",
+  "auth_login_page__account_not_enabled": "Dein Konto ist noch nicht freigeschaltet. Bitte wende dich an einen Administrator.",
+  "auth_login_page__account_not_verified": "Bitte bestätige zuerst deine E-Mail-Adresse.",
+  "auth_login_page__credentials_invalid": "Der Benutzername oder das Passwort ist falsch.",
   "auth_login_page__forgot_password": "Passwort vergessen?",
   "auth_login_page__hint_1": "Mit FlavorMate-Konto anmelden",
   "auth_login_page__login_on_error": "Anmeldung fehlgeschlagen.",
+  "auth_login_page__no_connection": "Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal.",
   "auth_login_page__title": "Anmeldung",
   "auth_page__hint": "Benutzername eingeben",
   "auth_page__login_with": "Anmelden mit:",
@@ -485,7 +489,7 @@
   "recipe_editor_item_ingredient_groups_item_ingredient_page_unit_picker__on_error": "Fehler beim Laden der Einheiten.",
   "recipe_editor_item_ingredient_groups_item_ingredient_page_unit_picker__title": "Einheit",
   "recipe_editor_item_ingredient_groups_item_page__add_ingredient": "Zutat hinzufügen",
-  "recipe_editor_item_ingredient_groups_item_page__delete": "Zutat löschen?",
+  "recipe_editor_item_ingredient_groups_item_page__delete": "Gruppe löschen?",
   "recipe_editor_item_ingredient_groups_item_page__label": "Gruppenname",
   "recipe_editor_item_ingredient_groups_item_page__title": "Zutaten",
   "recipe_editor_item_ingredient_groups_page__create": "Gruppe erstellen",
@@ -539,7 +543,15 @@
   "recipe_editor_item_page__instruction_groups_hint": "Schritte und Hinweise",
   "recipe_editor_item_page__media": "Medien",
   "recipe_editor_item_page__media_hint": "Fotos und Galerie",
-  "recipe_editor_item_page__not_complete": "Der Entwurf benötigt noch weitere Angaben.",
+  "recipe_editor_item_page__not_complete": "Der Entwurf benötigt noch weitere Angaben: {fields}",
+  "@recipe_editor_item_page__not_complete": {
+    "placeholders": {
+      "fields": {
+        "example": "Serving, Course",
+        "type": "String"
+      }
+    }
+  },
   "recipe_editor_item_page__on_error": "Fehler beim Laden des Entwurfs.",
   "recipe_editor_item_page__origin": "Rezeptquelle",
   "recipe_editor_item_page__origin_hint": "Quelle oder Website",

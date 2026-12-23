@@ -39,6 +39,30 @@ void main() {
     },
   );
 
+  testFlow(
+    'Only one part of a recipe is missing',
+    prepare: (server) => server.addRecipe('Pancakes'),
+    (app) async {
+      await _editRecipe(app);
+      app.draft['course'] = null;
+      await app.enterCommon('Waffles');
+      await app.openPreview();
+      app.sees(
+        app.l10n.recipe_editor_item_page__not_complete(
+          app.l10n.recipe_editor_item_page__course,
+        ),
+      );
+      await app.step('Course is missing');
+
+      await app.inPage(
+        app.l10n.recipe_editor_item_page__course,
+        () => app.tap(app.l10n.course__dessert),
+      );
+      await app.openPreview();
+      expect(app.location, endsWith('/preview'));
+    },
+  );
+
   testFlow('Leaving right after typing', (app) async {
     await app.createDraft();
     await app.inPage(
@@ -163,6 +187,7 @@ void main() {
     // The group is created, but the draft can't be loaded again
     app.server.failNext('GET /v3/recipe-drafts/{id}');
     await app.tap(Symbols.add_rounded);
+    app.sees(app.l10n.recipe_editor_item_page__on_error);
     await app.step('New group');
     await app.back();
     app.sees(app.l10n.recipe_editor_item_ingredient_groups_page__on_error);
@@ -270,6 +295,7 @@ void main() {
       app.seesNot('Flour');
 
       await app.tap(_deleteInAppBar);
+      app.sees(app.l10n.recipe_editor_item_ingredient_groups_item_page__delete);
       await app.step('Delete the group?');
       await app.tap(app.l10n.btn_yes);
       expect(app.draft['ingredientGroups'], isEmpty);
