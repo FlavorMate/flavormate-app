@@ -63,6 +63,13 @@ class _RecipeEditorItemIngredientGroupsItemPageState
   }
 
   @override
+  void deactivate() {
+    // Save what was typed just before leaving. In dispose, it's too late to use ref.
+    _labelDebounce.flush();
+    super.deactivate();
+  }
+
+  @override
   void dispose() {
     _scrollController.dispose();
     _labelController.dispose();
@@ -206,6 +213,9 @@ class _RecipeEditorItemIngredientGroupsItemPageState
 
     if (response != true || !mounted) return;
     context.showLoadingDialog();
+
+    // Saving a pending change would create the deleted item again
+    _labelDebounce.cancel();
 
     await ref.read(widget.provider.notifier).delete();
 

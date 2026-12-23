@@ -40,7 +40,7 @@ WebSocket events tell providers to reload when data changes on the server. See [
 
 ## Drafts
 
-Recipes and stories are edited as drafts on the server. Each editor page has its own provider that watches one part of the draft. A change travels up to the draft's provider, which sends only the changed fields and reloads the draft. Text fields wait one second after the last keystroke (`UDebouncer`).
+Recipes and stories are edited as drafts on the server. Each editor page has its own provider that watches one part of the draft. A change travels up to the draft's provider, which sends only the changed fields and reloads the draft. Text fields wait one second after the last keystroke (`UDebouncer`) and save right away when the page closes.
 
 Drafts and published recipes use different models. `CommonRecipe` turns both into one, so the preview and the recipe page share the same widgets.
 
