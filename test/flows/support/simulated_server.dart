@@ -199,14 +199,7 @@ class SimulatedServer implements HttpClientAdapter {
     },
     'DELETE /v3/admin/account/{id}': (it) {
       final account = _find(accounts, it.parameters['id']);
-      _requireOtherAdmin(account);
-      _endSessions(account);
-      accounts.remove(account);
-      for (final items in [recipes, drafts, books, stories, storyDrafts]) {
-        items.removeWhere(
-          (item) => (item['ownedBy'] as Json)['id'] == account['id'],
-        );
-      }
+      _deleteAccount(account);
       return Answer.nothing;
     },
 
@@ -248,6 +241,13 @@ class SimulatedServer implements HttpClientAdapter {
     },
     'GET /v3/accounts/{id}/avatar/{file}': _image,
     'GET /v3/accounts/self': (it) => Answer(200, it.account),
+    'POST /v3/accounts/self/delete': (it) {
+      if (it.json['password'] != passwords[it.account['username']]) {
+        return error(409, 'PASSWORD_WRONG');
+      }
+      _deleteAccount(it.account);
+      return Answer.nothing;
+    },
     'GET /v3/accounts': (it) => _page(it, accounts.map(_accountPreview)),
     'GET /v3/accounts/{id}': (it) => Answer(
       200,
@@ -953,6 +953,17 @@ class SimulatedServer implements HttpClientAdapter {
       'verified': enabled,
     });
     return null;
+  }
+
+  void _deleteAccount(Json account) {
+    _requireOtherAdmin(account);
+    _endSessions(account);
+    accounts.remove(account);
+    for (final items in [recipes, drafts, books, stories, storyDrafts]) {
+      items.removeWhere(
+        (item) => (item['ownedBy'] as Json)['id'] == account['id'],
+      );
+    }
   }
 
   /// The server always needs an admin who can log in.

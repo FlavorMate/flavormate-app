@@ -53,4 +53,6 @@ Logging out deletes the app's [local data](local-data.md), including your theme 
 
 ## Delete your account
 
-You can't delete your account in the app. Ask an administrator to do it. If you want to keep your recipes, [export them](import-and-export.md#export) first.
+Select **Delete account** at the bottom of the account settings and confirm with your password. This permanently deletes your account and everything that belongs to it, such as your recipes, drafts, books and stories, also for everyone else on the server. It can't be undone. If you want to keep your recipes, [export them](import-and-export.md#export) first.
+
+The last administrator of a server can't delete their account. If you don't know your password, ask an administrator to delete your account.
