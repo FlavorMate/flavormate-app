@@ -163,7 +163,6 @@ void main() {
   for (final isImport in const [true, false]) {
     testFlow(
       isImport ? 'A server without importers' : 'A server without exporters',
-      knownBug: '105, the page shows an error',
       prepare: (server) => server.plugins.clear(),
       (app) async {
         final l10n = app.l10n;

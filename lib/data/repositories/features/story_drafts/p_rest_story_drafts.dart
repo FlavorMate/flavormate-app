@@ -42,7 +42,7 @@ class PRestStoryDrafts extends _$PRestStoryDrafts {
 
     final response = await client.deleteStoryDraftsId(id: id);
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }
@@ -54,7 +54,7 @@ class PRestStoryDrafts extends _$PRestStoryDrafts {
 
     final response = await client.postStoryDrafts();
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }

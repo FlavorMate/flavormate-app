@@ -48,7 +48,7 @@ class PRestBooks extends _$PRestBooks {
 
     final response = await client.postBooks(label: label);
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }

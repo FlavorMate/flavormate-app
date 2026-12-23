@@ -783,6 +783,7 @@
   "story_editor_item_page__content": "Content",
   "story_editor_item_page__label": "Label",
   "story_editor_item_page__not_complete": "The draft needs more information.",
+  "story_editor_item_page__on_error": "Error while loading the draft.",
   "story_editor_item_page__recipe_on_error": "Error while loading the recipe.",
   "story_editor_item_page__title": "Story editor",
   "story_editor_item_preview_page__on_error": "Error while loading the draft.",
