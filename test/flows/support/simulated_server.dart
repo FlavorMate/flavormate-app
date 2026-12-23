@@ -1,0 +1,946 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'open_api.dart';
+
+/// What the server answers. [body] is a text, bytes or JSON.
+class Answer implements Exception {
+  final int status;
+  final Object? body;
+
+  const Answer(this.status, [this.body]);
+
+  static const nothing = Answer(204);
+}
+
+class ServerRequest {
+  final String method;
+  final Uri uri;
+  final Object? body;
+  final String? token;
+
+  /// The values in the path, for example `id`.
+  Map<String, String> parameters = const {};
+
+  /// The account that sent the request.
+  Json account = const {};
+
+  ServerRequest(this.method, this.uri, this.body, this.token);
+
+  /// The app also sends options that aren't set, as `page=`. The real server
+  /// ignores them.
+  late final Map<String, String> query = {
+    for (final MapEntry(:key, :value) in uri.queryParameters.entries)
+      if (value.isNotEmpty) key: value,
+  };
+
+  Json get json => body as Json;
+
+  @override
+  String toString() => '$method ${uri.path}${body is Json ? ' $body' : ''}';
+}
+
+class _Failure {
+  final String operation;
+  final Answer? answer;
+  int remaining;
+
+  _Failure(this.operation, this.answer, this.remaining);
+}
+
+/// A FlavorMate server that only exists in memory and remembers all changes.
+///
+/// It behaves like the real one as far as the flows need it. Every request and
+/// answer is compared with the server's [OpenApi] description, and differences
+/// are collected in [problems].
+class SimulatedServer implements HttpClientAdapter {
+  static const url = 'https://flavormate.example.com';
+  static const username = 'anna';
+  static const password = 'Correct-Horse-1';
+
+  String version = '7.0.0';
+
+  /// How long the server takes for an answer.
+  Duration latency = const Duration(milliseconds: 40);
+
+  /// Whether the server can be reached.
+  bool online = true;
+
+  /// How long new access tokens are valid.
+  Duration tokenLifetime = const Duration(minutes: 5);
+
+  final features = {
+    'Ratings',
+    'Registration',
+    'Recovery',
+    'Story',
+    'OpenFoodFacts',
+    'Share',
+    'Import',
+    'Export',
+  };
+
+  final accounts = <Json>[];
+  final passwords = <String, String>{};
+  final recipes = <Json>[];
+  final drafts = <Json>[];
+  final books = <Json>[];
+
+  /// Everything that was requested, in this order.
+  final requests = <ServerRequest>[];
+
+  /// Differences to the real server, and requests it doesn't know.
+  final problems = <String>[];
+
+  /// How many requests are not answered yet.
+  int pending = 0;
+
+  final _access = <String, (String account, String session)>{};
+  final _refresh = <String, (String account, String session)>{};
+  final _images = <String, Uint8List>{};
+  final _failures = <_Failure>[];
+  int _ids = 0;
+  int _ticks = 0;
+
+  late final Map<String, Answer Function(ServerRequest)> _handlers = {
+    'GET /v3/version': (_) => Answer(200, version),
+    'GET /v3/features': (_) => Answer(200, features.toList()),
+    'GET /v3/oidc2': (_) => const Answer(200, <Object>[]),
+
+    // Login
+    'POST /v3/auth/login': _login,
+    'POST /v3/auth/refresh': _renew,
+    'POST /v3/auth/logout': _logout,
+
+    // Accounts
+    'GET /v3/accounts/self': (it) => Answer(200, it.account),
+    'GET /v3/accounts/{id}': (it) => Answer(
+      200,
+      _accountPreview(_find(accounts, it.parameters['id'])),
+    ),
+
+    // Lists
+    'GET /v3/units': (it) => _page(it, _units(it.query['language']!)),
+    'GET /v3/category-groups': (it) =>
+        _page(it, _categoryGroups(it.query['language']!)),
+    'GET /v3/highlights': (it) => _page(it, const []),
+    'GET /v3/stories': (it) => _page(it, const []),
+    'GET /v3/books': (it) => _page(it, books),
+    'GET /v3/books/own': (it) => _page(it, books),
+
+    // Recipes
+    'GET /v3/recipes': (it) => _page(it, recipes.map(_recipePreview)),
+    'GET /v3/recipes/random': (it) => _page(it, recipes.map(_recipePreview)),
+    'GET /v3/recipes/{id}': (it) => Answer(200, _public(_recipe(it))),
+    'POST /v3/recipes/{id}': _editRecipe,
+    'DELETE /v3/recipes/{id}': (it) {
+      recipes.remove(_recipe(it));
+      return Answer.nothing;
+    },
+    'GET /v3/recipes/{id}/files': (it) =>
+        _page(it, (_recipe(it)['files'] as List).cast()),
+    'GET /v3/recipes/{id}/files/{file}': _image,
+    'GET /v3/ratings/{recipeId}': (_) => Answer.nothing,
+
+    // Drafts
+    'GET /v3/recipe-drafts': (it) => _page(it, drafts.map(_draftPreview)),
+    'POST /v3/recipe-drafts': (it) {
+      final draft = _newDraft(it.account);
+      drafts.add(draft);
+      return Answer(200, draft['id']);
+    },
+    'GET /v3/recipe-drafts/{id}': (it) => Answer(200, _public(_draft(it))),
+    'PUT /v3/recipe-drafts/{id}': _updateDraft,
+    'POST /v3/recipe-drafts/{id}': _publish,
+    'DELETE /v3/recipe-drafts/{id}': (it) {
+      drafts.remove(_draft(it));
+      return Answer.nothing;
+    },
+    'GET /v3/recipe-drafts/{id}/files': (it) =>
+        _page(it, (_draft(it)['files'] as List).cast()),
+    'POST /v3/recipe-drafts/{id}/files': _upload,
+    'GET /v3/recipe-drafts/{id}/files/{file}': _image,
+    'DELETE /v3/recipe-drafts/{id}/files/{file}': _deleteFile,
+  };
+
+  SimulatedServer() {
+    addAccount(username, 'Anna Example', password);
+  }
+
+  // ---------------------------------------------------------------------------
+  // For tests
+
+  Json addAccount(String username, String displayName, String password) {
+    final account = {
+      'id': newId(),
+      'displayName': displayName,
+      'username': username,
+      'avatar': null,
+      'diet': 'Meat',
+      'email': '$username@example.com',
+      'enabled': true,
+      'verified': true,
+      'firstLogin': false,
+      'createdOn': _now(),
+      'lastActivity': null,
+      'roles': ['User', 'Import', 'Export'],
+    };
+    accounts.add(account);
+    passwords[username] = password;
+    return account;
+  }
+
+  /// The tokens the app stores after a login.
+  Json newTokens([String username = SimulatedServer.username]) {
+    final account = accounts.firstWhere((it) => it['username'] == username);
+    return _newTokens(account['id'] as String, newId());
+  }
+
+  /// A complete recipe of [username].
+  Json addRecipe(String label, {String username = SimulatedServer.username}) {
+    final account = accounts.firstWhere((it) => it['username'] == username);
+    final recipe = _newRecipe(account)
+      ..addAll({
+        'label': label,
+        'description': 'A recipe for testing',
+        'cookTime': 'PT20M',
+        'course': 'MainDish',
+        'diet': 'Vegetarian',
+        'serving': {'id': newId(), 'amount': 2.0, 'label': 'portions'},
+        'ingredientGroups': [
+          {
+            'id': newId(),
+            'index': 0,
+            'label': null,
+            'ingredients': [
+              {
+                'id': newId(),
+                'index': 0,
+                'label': 'Flour',
+                'amount': 250.0,
+                'unit': _units('en').first,
+                'nutrition': {'id': newId()},
+              },
+            ],
+          },
+        ],
+        'instructionGroups': [
+          {
+            'id': newId(),
+            'index': 0,
+            'label': null,
+            'instructions': [
+              {'id': newId(), 'index': 0, 'label': 'Mix everything.'},
+            ],
+          },
+        ],
+      });
+    recipes.add(recipe);
+    return recipe;
+  }
+
+  /// Changes the only recipe, as if somebody else published it.
+  void changeRecipe(Json changes) {
+    final recipe = recipes.single..addAll(changes);
+    recipe['_revision'] = (recipe['_revision'] as int) + 1;
+  }
+
+  /// Lets the next requests fail. [operation] is for example
+  /// `PUT /v3/recipe-drafts/{id}`. Without an [answer], the connection is lost.
+  void failNext(String operation, {Answer? answer, int times = 1}) {
+    _failures.add(_Failure(operation, answer, times));
+  }
+
+  /// All access tokens become invalid, but logins can be renewed.
+  void expireTokens() => _access.clear();
+
+  /// Everybody has to log in again.
+  void endAllSessions() {
+    _access.clear();
+    _refresh.clear();
+  }
+
+  /// The requests of an operation, for example `PUT /v3/recipe-drafts/{id}`.
+  List<ServerRequest> sent(String operation) => requests
+      .where(
+        (it) =>
+            OpenApi.instance.find(it.method, it.uri.path)?.name == operation,
+      )
+      .toList();
+
+  static Answer error(int status, String code, [String message = 'Error']) =>
+      Answer(status, {
+        'request': url,
+        'statusCode': status,
+        'statusText': code,
+        'code': code,
+        'message': message,
+        'id': '',
+      });
+
+  /// Ids look random, but are the same in every run.
+  String newId() {
+    final number = (++_ids).toRadixString(16).padLeft(12, '0');
+    return '00000000-0000-4000-8000-$number';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Requests
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    pending++;
+    try {
+      final bytes = BytesBuilder();
+      if (requestStream != null) await requestStream.forEach(bytes.add);
+
+      await Future<void>.delayed(latency);
+
+      return _toResponse(_answer(options, bytes.takeBytes()));
+    } finally {
+      pending--;
+    }
+  }
+
+  Answer _answer(RequestOptions options, Uint8List bytes) {
+    final lost = DioException.connectionError(
+      requestOptions: options,
+      reason: 'The simulated server is offline',
+    );
+    if (!online) throw lost;
+
+    final authorization = options.headers['Authorization'] as String?;
+    final request = ServerRequest(
+      options.method,
+      options.uri,
+      _parseBody(options, bytes),
+      authorization?.replaceFirst('Bearer ', ''),
+    );
+    requests.add(request);
+
+    final operation = OpenApi.instance.find(request.method, request.uri.path);
+    if (operation == null) {
+      problems.add('The server has no $request');
+      return error(404, 'NOT_FOUND');
+    }
+    request.parameters = operation.parameters;
+
+    final failure = _failures
+        .where((it) => it.operation == operation.name)
+        .firstOrNull;
+    if (failure != null) {
+      if (--failure.remaining == 0) _failures.remove(failure);
+      if (failure.answer == null) throw lost;
+      return failure.answer!;
+    }
+
+    final known = problems.length;
+    final answer = _handle(operation, request);
+    problems.addAll(operation.checkAnswer(answer.status, answer.body));
+    problems.skip(known).forEach(printOnFailure);
+    return answer;
+  }
+
+  Answer _handle(ApiOperation operation, ServerRequest request) {
+    if (operation.role case final role?) {
+      final tokens = role == 'Refresh' ? _refresh : _access;
+      final owner = tokens[request.token];
+      if (owner == null) return error(401, 'TOKEN_INVALID');
+      request.account = accounts.firstWhere((it) => it['id'] == owner.$1);
+    }
+
+    final wrong = operation.checkRequest(request.query, request.body);
+    if (wrong.isNotEmpty) {
+      problems.addAll(wrong);
+      return error(400, 'INVALID_REQUEST', wrong.first);
+    }
+
+    final handler = _handlers[operation.name];
+    if (handler == null) {
+      problems.add("The simulated server doesn't support $operation yet");
+      return error(404, 'NOT_FOUND');
+    }
+
+    try {
+      final answer = handler(request);
+      return Answer(answer.status, _withoutNulls(answer.body));
+    } on Answer catch (answer) {
+      return answer;
+    } catch (error, stackTrace) {
+      problems.add(
+        'The simulated server failed at $request: $error\n$stackTrace',
+      );
+      rethrow;
+    }
+  }
+
+  /// The real server leaves out empty fields.
+  static Object? _withoutNulls(Object? json) => switch (json) {
+    final Json map => {
+      for (final MapEntry(:key, :value) in map.entries)
+        if (value != null) key: _withoutNulls(value),
+    },
+    final Uint8List bytes => bytes,
+    final List<dynamic> list => list.map(_withoutNulls).toList(),
+    _ => json,
+  };
+
+  static Object? _parseBody(RequestOptions options, Uint8List bytes) {
+    if (options.data is FormData) return options.data;
+    if (bytes.isEmpty) return null;
+    final text = utf8.decode(bytes);
+    try {
+      return jsonDecode(text);
+    } on FormatException {
+      return text;
+    }
+  }
+
+  static ResponseBody _toResponse(Answer answer) {
+    ResponseBody respond(List<int> bytes, String type) =>
+        ResponseBody.fromBytes(
+          bytes,
+          answer.status,
+          headers: {
+            Headers.contentTypeHeader: [type],
+          },
+        );
+
+    return switch (answer.body) {
+      null => ResponseBody.fromBytes(const [], answer.status),
+      final Uint8List bytes => respond(bytes, 'image/webp'),
+      final String text => respond(utf8.encode(text), 'text/plain'),
+      final bool value => respond(utf8.encode('$value'), 'text/plain'),
+      final json => respond(utf8.encode(jsonEncode(json)), 'application/json'),
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Login
+
+  Answer _login(ServerRequest request) {
+    final name = (request.json['username'] as String).toLowerCase();
+    final account = accounts
+        .where((it) => it['username'] == name || it['email'] == name)
+        .firstOrNull;
+
+    if (account == null ||
+        passwords[account['username']] != request.json['password']) {
+      return error(401, 'CREDENTIALS_INVALID');
+    }
+    if (account['enabled'] != true) return error(401, 'ACCOUNT_NOT_ENABLED');
+    if (account['verified'] != true) return error(401, 'ACCOUNT_NOT_VERIFIED');
+
+    return Answer(200, _newTokens(account['id'] as String, newId()));
+  }
+
+  Answer _renew(ServerRequest request) {
+    final (account, session) = _refresh.remove(request.token)!;
+    return Answer(200, _newTokens(account, session));
+  }
+
+  Answer _logout(ServerRequest request) {
+    final (_, session) = _refresh.remove(request.token)!;
+    _access.removeWhere((_, it) => it.$2 == session);
+    return const Answer(200, true);
+  }
+
+  Json _newTokens(String account, String session) {
+    String token(Duration lifetime) {
+      String encode(Json json) =>
+          base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
+      final expires = DateTime.now().add(lifetime).millisecondsSinceEpoch;
+      final payload = {
+        'exp': expires ~/ 1000,
+        'sub': account,
+        'sid': session,
+        'jti': newId(),
+      };
+      return '${encode({'alg': 'none'})}.${encode(payload)}.signature';
+    }
+
+    final access = token(tokenLifetime);
+    final refresh = token(const Duration(days: 7));
+    _access[access] = (account, session);
+    _refresh[refresh] = (account, session);
+
+    return {
+      'access_token': access,
+      'token_type': 'Bearer',
+      'expires_in': tokenLifetime.inSeconds,
+      'refresh_token': refresh,
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Lists
+
+  Answer _page(ServerRequest request, Iterable<Json> all) {
+    final items = all.toList();
+    final page = int.parse(request.query['page'] ?? '0');
+    final size = int.parse(request.query['pageSize'] ?? '6');
+
+    final key = switch (request.query['orderBy']) {
+      'CreatedOn' => 'createdOn',
+      'Label' => 'label',
+      _ => null,
+    };
+    if (key != null && items.every((it) => it.containsKey(key))) {
+      items.sort((a, b) => '${a[key]}'.compareTo('${b[key]}'));
+      if (request.query['orderDirection'] == 'Descending') {
+        items.setAll(0, items.reversed.toList());
+      }
+    }
+
+    final shown = size <= 0 ? items : items.skip(page * size).take(size);
+    return Answer(200, {
+      'metadata': {
+        'totalElements': items.length,
+        'pageSize': size,
+        'currentPage': page + 1,
+        'totalPages': size <= 0 ? 1 : (items.length / size).ceil(),
+      },
+      'data': shown.toList(),
+    });
+  }
+
+  static List<Json> _units(String language) {
+    Json unit(int id, String ref, String en, String de, [String? short]) => {
+      'id': '10000000-0000-4000-8000-00000000000$id',
+      'unitRef': {
+        'id': '20000000-0000-4000-8000-00000000000$id',
+        'description': ref,
+      },
+      'labelSg': language == 'de' ? de : en,
+      'labelSgAbrv': short,
+      'labelPl': null,
+      'labelPlAbrv': null,
+    };
+
+    return [
+      unit(1, 'gram', 'gram', 'Gramm', 'g'),
+      unit(2, 'milliliter', 'milliliter', 'Milliliter', 'ml'),
+      unit(3, 'piece', 'piece', 'Stück'),
+    ];
+  }
+
+  static List<Json> _categoryGroups(String language) {
+    Json category(int id, String en, String de) => {
+      'id': '30000000-0000-4000-8000-00000000000$id',
+      'label': language == 'de' ? de : en,
+      'recipeCount': 0,
+      'cover': null,
+    };
+
+    return [
+      {
+        'id': '40000000-0000-4000-8000-000000000001',
+        'label': language == 'de' ? 'Anlass' : 'Occasion',
+        'categories': [
+          category(1, 'Birthday', 'Geburtstag'),
+          category(2, 'Picnic', 'Picknick'),
+        ],
+      },
+      {
+        'id': '40000000-0000-4000-8000-000000000002',
+        'label': language == 'de' ? 'Jahreszeit' : 'Season',
+        'categories': [
+          category(3, 'Spring', 'Frühling'),
+          category(4, 'Winter', 'Winter'),
+        ],
+      },
+    ];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Recipes and drafts
+
+  /// Later calls return a later time.
+  String _now() => DateTime.utc(
+    2026,
+    12,
+    1,
+    12,
+  ).add(Duration(seconds: _ticks++)).toIso8601String();
+
+  static Json _find(List<Json> items, String? id) =>
+      items.where((it) => it['id'] == id).firstOrNull ??
+      (throw error(404, 'NOT_FOUND'));
+
+  Json _recipe(ServerRequest it) => _find(recipes, it.parameters['id']);
+
+  Json _draft(ServerRequest it) => _find(drafts, it.parameters['id']);
+
+  /// Fields starting with `_` are only for the server.
+  static Json _public(Json json) => {
+    for (final MapEntry(:key, :value) in json.entries)
+      if (!key.startsWith('_')) key: value,
+  };
+
+  static Json _pick(Json json, List<String> keys) => {
+    for (final key in keys) key: json[key],
+  };
+
+  static Json _recipePreview(Json recipe) => _pick(recipe, const [
+    'id',
+    'createdOn',
+    'label',
+    'diet',
+    'cookTime',
+    'prepTime',
+    'restTime',
+    'cover',
+  ]);
+
+  static Json _draftPreview(Json draft) => _pick(draft, const [
+    'id',
+    'version',
+    'createdOn',
+    'lastModifiedOn',
+    'label',
+    'originId',
+  ]);
+
+  static Json _accountPreview(Json account) =>
+      _pick(account, const ['id', 'displayName', 'username', 'avatar']);
+
+  static T _copy<T>(T json) => jsonDecode(jsonEncode(json)) as T;
+
+  Json _newRecipe(Json account) => {
+    'id': newId(),
+    'createdOn': _now(),
+    'version': 1,
+    'ownedBy': _accountPreview(account),
+    'prepTime': 'PT0S',
+    'cookTime': 'PT0S',
+    'restTime': 'PT0S',
+    'cover': null,
+    'categories': <Object>[],
+    'files': <Object>[],
+    'tags': <Object>[],
+    'url': null,
+    '_revision': 0,
+  };
+
+  Json _newDraft(Json account) => {
+    'id': newId(),
+    'version': 1,
+    'createdOn': _now(),
+    'lastModifiedOn': _now(),
+    'label': null,
+    'originId': null,
+    'ownedBy': _accountPreview(account),
+    'description': null,
+    'prepTime': 'PT0S',
+    'cookTime': 'PT0S',
+    'restTime': 'PT0S',
+    'serving': <String, dynamic>{
+      'id': newId(),
+      'amount': null,
+      'label': null,
+    },
+    'ingredientGroups': <Object>[],
+    'instructionGroups': <Object>[],
+    'categories': <Object>[],
+    'tags': <Object>[],
+    'course': null,
+    'diet': null,
+    'url': null,
+    'cover': null,
+    'files': <Object>[],
+    '_cover': null,
+    '_revision': null,
+  };
+
+  Answer _editRecipe(ServerRequest request) {
+    final recipe = _recipe(request);
+    final existing = drafts.where(
+      (it) =>
+          it['originId'] == recipe['id'] &&
+          (it['ownedBy'] as Json)['id'] == request.account['id'],
+    );
+    if (existing.isNotEmpty) return Answer(200, existing.first['id']);
+
+    final draft = _newDraft(request.account);
+    for (final key in const [
+      'label',
+      'description',
+      'prepTime',
+      'cookTime',
+      'restTime',
+      'serving',
+      'ingredientGroups',
+      'instructionGroups',
+      'categories',
+      'course',
+      'diet',
+      'url',
+    ]) {
+      draft[key] = _copy(recipe[key]);
+    }
+    draft['tags'] = [for (final tag in recipe['tags'] as List) tag['label']];
+    draft['files'] = [
+      for (final file in recipe['files'] as List)
+        _newFile('recipe-drafts', draft, _images[file['id']]!),
+    ];
+    draft['originId'] = recipe['id'];
+    draft['_revision'] = recipe['_revision'];
+    _sortFiles(draft, const []);
+    drafts.add(draft);
+
+    return Answer(200, draft['id']);
+  }
+
+  Answer _updateDraft(ServerRequest request) {
+    final draft = _draft(request);
+    final form = request.json;
+
+    for (final MapEntry(:key, :value) in form.entries) {
+      switch (key) {
+        case 'serving':
+          (draft['serving'] as Json).addAll(value as Json);
+        case 'ingredientGroups':
+          _updateRows(draft[key] as List, value as List, 'ingredients');
+        case 'instructionGroups':
+          _updateRows(draft[key] as List, value as List, 'instructions');
+        case 'categories':
+          final all = _categoryGroups(
+            'en',
+          ).expand((it) => it['categories'] as List).cast<Json>();
+          draft['categories'] = [
+            for (final id in value as List)
+              all.firstWhere(
+                (it) => it['id'] == id,
+                orElse: () => throw error(400, 'INVALID_REQUEST'),
+              ),
+          ];
+        case 'files':
+          _sortFiles(draft, (value as List).cast());
+        case 'cover':
+          draft['_cover'] = value;
+          _updateCover(draft);
+        case 'prepTime' || 'cookTime' || 'restTime':
+          draft[key] = _normalizeDuration(value as String);
+        default:
+          draft[key] = value is String && value.trim().isEmpty ? null : value;
+      }
+    }
+    draft['version'] = (draft['version'] as int) + 1;
+
+    return Answer.nothing;
+  }
+
+  /// `PT0H25M0S` becomes `PT25M`.
+  static String _normalizeDuration(String value) {
+    int part(String unit) =>
+        int.parse(RegExp('(\\d+)$unit').firstMatch(value)?.group(1) ?? '0');
+    final minutes = (part('D') * 24 + part('H')) * 60 + part('M');
+    final result = [
+      if (minutes >= 60) '${minutes ~/ 60}H',
+      if (minutes % 60 > 0) '${minutes % 60}M',
+      if (part('S') > 0) '${part('S')}S',
+    ].join();
+    return 'PT${result.isEmpty ? '0S' : result}';
+  }
+
+  /// Groups, ingredients and instructions that don't exist yet are created.
+  /// [children] is only set for groups.
+  void _updateRows(
+    List<dynamic> rows,
+    List<dynamic> forms, [
+    String? children,
+  ]) {
+    for (final form in forms.cast<Json>()) {
+      final id = form['id'] as String;
+      if (form['delete'] == true) {
+        rows.removeWhere((it) => it['id'] == id);
+        continue;
+      }
+
+      var row = rows.cast<Json>().where((it) => it['id'] == id).firstOrNull;
+      if (row == null) {
+        row = <String, dynamic>{
+          'id': id,
+          'index': rows.length,
+          'label': null,
+        };
+        if (children != null) row[children] = <Object>[];
+        rows.add(row);
+      }
+
+      for (final MapEntry(:key, :value) in form.entries) {
+        switch (key) {
+          case 'ingredients' || 'instructions':
+            _updateRows(row[key] as List, value as List);
+          case 'unit':
+            row['unit'] = value == null
+                ? null
+                : _units('en').firstWhere((it) => it['id'] == value);
+          case 'nutrition':
+            row['nutrition'] = {'id': newId(), ...value as Json};
+          default:
+            row[key] = value;
+        }
+      }
+    }
+
+    rows.sort((a, b) => (a['index'] as int).compareTo(b['index'] as int));
+    for (final (index, row) in rows.indexed) {
+      row['index'] = index;
+    }
+  }
+
+  static List<String> _missing(Json draft) {
+    bool complete(String groups, String rows) {
+      final all = (draft[groups] as List).cast<Json>();
+      return all.isNotEmpty &&
+          all.every(
+            (it) => (it[rows] as List).every((r) => r['label'] != null),
+          );
+    }
+
+    final serving = draft['serving'] as Json;
+    return [
+      for (final key in const ['label', 'course', 'diet'])
+        if (draft[key] == null) key,
+      if (serving['amount'] == null || serving['label'] == null) 'serving',
+      if (!complete('ingredientGroups', 'ingredients')) 'ingredientGroups',
+      if (!complete('instructionGroups', 'instructions')) 'instructionGroups',
+    ];
+  }
+
+  Answer _publish(ServerRequest request) {
+    final draft = _draft(request);
+
+    final missing = _missing(draft);
+    if (missing.isNotEmpty) {
+      return error(400, 'DRAFT_INCOMPLETE', 'Missing: ${missing.join(', ')}');
+    }
+
+    var recipe = recipes
+        .where((it) => it['id'] == draft['originId'])
+        .firstOrNull;
+    if (recipe == null) {
+      recipe = _newRecipe(request.account);
+      recipes.add(recipe);
+    } else if (request.query['force'] != 'true' &&
+        draft['_revision'] != recipe['_revision']) {
+      return error(409, 'CHANGED_MEANWHILE');
+    }
+
+    final json = _copy(_public(draft))
+      ..removeWhere(
+        (key, _) => const {
+          'id',
+          'version',
+          'createdOn',
+          'lastModifiedOn',
+          'originId',
+          'ownedBy',
+          'tags',
+          'cover',
+          'files',
+        }.contains(key),
+      );
+    recipe.addAll(json);
+    recipe['_revision'] = (recipe['_revision'] as int) + 1;
+    recipe['version'] = (recipe['version'] as int) + 1;
+    recipe['tags'] = [
+      for (final tag in draft['tags'] as List)
+        {'id': newId(), 'label': tag, 'recipeCount': 1, 'cover': null},
+    ];
+
+    final files = (draft['files'] as List).cast<Json>();
+    final published = <Json>[
+      for (final file in files)
+        _newFile('recipes', recipe, _images[file['id']]!),
+    ];
+    for (final (index, file) in published.indexed) {
+      file.remove('temporary');
+      file['index'] = index;
+    }
+    final cover = files.indexWhere(
+      (it) => it['id'] == (draft['cover'] as Json?)?['id'],
+    );
+    recipe['files'] = published;
+    recipe['cover'] = cover < 0 ? null : published[cover];
+
+    drafts.remove(draft);
+    return Answer(200, recipe['id']);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Images
+
+  Json _newFile(String root, Json owner, Uint8List bytes) {
+    final id = newId();
+    _images[id] = bytes;
+    return {
+      'id': id,
+      'index': 0,
+      'temporary': true,
+      'path': '/v3/$root/${owner['id']}/files/$id',
+    };
+  }
+
+  Answer _upload(ServerRequest request) {
+    final draft = _draft(request);
+    final file = (request.body as FormData).files.single.value;
+    if (file.length == 0) return error(400, 'IMAGE_UNSUPPORTED');
+
+    final added = _newFile('recipe-drafts', draft, photo);
+    (draft['files'] as List).add(added);
+    _sortFiles(draft, const []);
+    return Answer(200, added);
+  }
+
+  Answer _deleteFile(ServerRequest request) {
+    final draft = _draft(request);
+    final files = draft['files'] as List;
+    files.remove(_find(files.cast(), request.parameters['file']));
+    _sortFiles(draft, const []);
+    return Answer.nothing;
+  }
+
+  /// Images that are missing in [ids] stay at the end.
+  void _sortFiles(Json draft, List<String> ids) {
+    final files = (draft['files'] as List).cast<Json>();
+    draft['files'] = [
+      for (final id in ids) _find(files, id),
+      ...files.where((it) => !ids.contains(it['id'])),
+    ];
+    for (final (index, file) in (draft['files'] as List).indexed) {
+      file['index'] = index;
+    }
+    _updateCover(draft);
+  }
+
+  /// Without a choice, the newest image is the cover.
+  void _updateCover(Json draft) {
+    final files = (draft['files'] as List).cast<Json>().toList();
+    final chosen = files.where((it) => it['id'] == draft['_cover']).firstOrNull;
+    files.sort((a, b) => '${a['id']}'.compareTo('${b['id']}'));
+    draft['cover'] = chosen ?? files.lastOrNull;
+  }
+
+  Answer _image(ServerRequest request) {
+    final bytes = _images[request.parameters['file']];
+    return bytes == null ? error(404, 'NOT_FOUND') : Answer(200, bytes);
+  }
+
+  /// The photo used for every image.
+  static final Uint8List photo = File(
+    'test/_resources/recipe_files/0b1564ca-b2ba-4378-ac48-02266ca78aab.webp',
+  ).readAsBytesSync();
+}

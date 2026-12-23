@@ -1,0 +1,346 @@
+import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
+import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
+
+import 'support/flow_app.dart';
+import 'support/open_api.dart';
+import 'support/recipe_steps.dart';
+import 'support/simulated_server.dart';
+
+const _save = 'PUT /v3/recipe-drafts/{id}';
+
+void main() {
+  setUpFlows();
+
+  testFlow(
+    'Editing a published recipe',
+    looks: [Look.phone, Look.tablet],
+    prepare: (server) => server.addRecipe('Pancakes'),
+    (app) async {
+      await _editRecipe(app);
+      await app.step('Editor');
+
+      await app.enterCommon('Waffles');
+      await app.openPreview();
+      app.sees('Waffles');
+      await app.publish();
+      app.sees(app.l10n.recipe_editor_item_preview_page__upload_success);
+
+      expect(app.server.recipes.single['label'], 'Waffles');
+      expect(app.server.recipes.single['description'], 'A recipe for testing');
+
+      await app.tap(app.l10n.home_quick_actions__all_recipes);
+      app.sees('Waffles');
+      app.seesNot('Pancakes');
+      await app.tap('Waffles');
+      app.sees('Waffles');
+      await app.step('Recipe');
+    },
+  );
+
+  testFlow('Leaving right after typing', (app) async {
+    await app.createDraft();
+    await app.inPage(
+      app.l10n.recipe_editor_item_page__common,
+      () => app.type(app.l10n.recipe_editor_item_common_page__name, 'Soup'),
+    );
+    await app.wait();
+    expect(app.draft['label'], 'Soup');
+    app.sees('Soup');
+
+    await app.back();
+    app.sees('Soup');
+    await app.step('Drafts');
+  });
+
+  testFlow('Continuing a draft after a restart', (app) async {
+    await app.createDraft();
+    await app.enterCommon('Soup');
+    await app.open();
+    await app.openEditor();
+    await app.tap('Soup');
+    await app.tap(app.l10n.recipe_editor_item_page__common);
+    app.sees('Soup');
+  });
+
+  testFlow('Saving fails and is repeated', (app) async {
+    await app.createDraft();
+    await app.tap(app.l10n.recipe_editor_item_page__common);
+
+    app.server.failNext(_save);
+    await _typeAndSee(
+      app,
+      app.l10n.recipe_editor_item_common_page__name,
+      'Soup',
+      app.l10n.common__save_on_error,
+    );
+    await app.back();
+    app.sees(Symbols.sync_problem_rounded);
+    await app.step('Not saved');
+
+    await app.enterCommon('Soup of the day');
+    app.sees(Symbols.save_rounded);
+    expect(app.draft['label'], 'Soup of the day');
+  });
+
+  testFlow(
+    'Saving one field fails and another one succeeds',
+    knownBug: 'the editor shows "saved" although a value was lost',
+    (app) async {
+      await app.createDraft();
+      await app.tap(app.l10n.recipe_editor_item_page__serving);
+      app.server.failNext(_save);
+      await app.type(app.l10n.recipe_editor_item_serving_page__amount, '4');
+      await app.wait();
+      await app.type(app.l10n.recipe_editor_item_serving_page__label, 'cups');
+      await app.wait();
+      await app.back();
+
+      final amount = (app.draft['serving'] as Json)['amount'];
+      expect(
+        amount == 4 || find.byIcon(Symbols.save_rounded).evaluate().isEmpty,
+        isTrue,
+      );
+    },
+  );
+
+  testFlow(
+    'Leaving the durations while they are saved',
+    knownBug: 'the closed page is changed, which causes an error',
+    (app) async {
+      await app.createDraft();
+      await app.tap(app.l10n.recipe_editor_item_page__durations);
+      await app.tap(app.l10n.recipe_editor_item_durations_page__cook_time);
+      await app.type(app.l10n.time__minutes_long, '25');
+      app.server.latency = const Duration(seconds: 1);
+      await app.tap(app.l10n.btn_save, wait: false);
+      await app.tester.pump(const Duration(milliseconds: 400));
+      await app.back();
+      await app.wait();
+      app.checkErrors();
+    },
+  );
+
+  testFlow(
+    'Adding two tags quickly',
+    knownBug: 'the second tag replaces the first one',
+    (app) async {
+      await app.createDraft();
+      await app.tap(app.l10n.recipe_editor_item_page__tags);
+      app.server.latency = const Duration(milliseconds: 500);
+      for (final tag in ['sweet', 'quick']) {
+        await app.type(app.l10n.recipe_editor_item_tags__add_tag, tag);
+        await app.tester.testTextInput.receiveAction(TextInputAction.done);
+        await app.tester.pump(const Duration(milliseconds: 300));
+      }
+      await app.wait();
+      expect(app.draft['tags'], ['sweet', 'quick']);
+    },
+  );
+
+  testFlow(
+    'Typing a unit without choosing the suggestion',
+    knownBug: 'the unit is shown, but not saved',
+    (app) async {
+      await app.createDraft();
+      await _createIngredient(app);
+      await app.type(_unitLabel(app), 'gram');
+      // Closes the suggestions
+      await app.tap(app.field(_amountLabel(app)));
+      await app.type(_ingredientLabel(app), 'Flour');
+      await app.wait();
+      app.sees('gram');
+      expect(_ingredient(app)['unit'], isNotNull);
+    },
+  );
+
+  testFlow(
+    'Amounts with a decimal comma',
+    looks: [Look.phoneGermanDark],
+    (app) async {
+      await app.createDraft();
+      await _createIngredient(app);
+      await app.type(_amountLabel(app), '2,5');
+      await app.wait();
+      expect(_ingredient(app)['amount'], 2.5);
+      await app.step('Amount');
+    },
+  );
+
+  testFlow(
+    'Deleting an ingredient',
+    knownBug: 'the closing page looks for the deleted ingredient',
+    (app) async {
+      await app.createDraft();
+      await _createIngredient(app);
+      await app.type(_ingredientLabel(app), 'Flour');
+      await app.tap(_deleteInAppBar);
+      await app.step('Delete?');
+      await app.tap(app.l10n.btn_yes);
+      expect(app.draft['ingredientGroups'].single['ingredients'], isEmpty);
+      app.seesNot('Flour');
+
+      await app.tap(_deleteInAppBar);
+      await app.step('Delete the group?');
+      await app.tap(app.l10n.btn_yes);
+      expect(app.draft['ingredientGroups'], isEmpty);
+    },
+  );
+
+  testFlow(
+    'Somebody else changed the recipe meanwhile',
+    prepare: (server) => server.addRecipe('Pancakes'),
+    (app) async {
+      await _editRecipe(app);
+      await app.enterCommon('Waffles');
+      app.server.changeRecipe({'label': 'Crêpes'});
+
+      await app.openPreview();
+      await app.publish();
+      app.sees(app.l10n.f_publish_conflict_dialog__title);
+      await app.step('Conflict');
+
+      await app.tap(app.l10n.btn_cancel);
+      expect(app.location, endsWith('/preview'));
+      expect(app.server.recipes.single['label'], 'Crêpes');
+
+      await app.publish();
+      await app.tap(app.l10n.f_publish_conflict_dialog__publish_anyway);
+      expect(app.location, '/home');
+      expect(app.server.recipes.single['label'], 'Waffles');
+    },
+  );
+
+  testFlow(
+    'Discarding a draft after somebody else changed the recipe',
+    prepare: (server) => server.addRecipe('Pancakes'),
+    (app) async {
+      await _editRecipe(app);
+      app.server.changeRecipe({'label': 'Crêpes'});
+      await app.openPreview();
+      await app.publish();
+      await app.tap(app.l10n.f_publish_conflict_dialog__delete_draft);
+      expect(app.server.drafts, isEmpty);
+      expect(app.location, '/home');
+      app.sees(app.l10n.recipe_editor_page__delete_success);
+
+      await app.openEditor();
+      app.sees(app.l10n.recipe_editor_page__on_empty);
+    },
+  );
+
+  testFlow(
+    'Publishing fails',
+    prepare: (server) => server.addRecipe('Pancakes'),
+    (app) async {
+      await _editRecipe(app);
+      await app.openPreview();
+
+      for (final answer in [null, SimulatedServer.error(500, 'INTERNAL')]) {
+        app.server.failNext(
+          'POST /v3/recipe-drafts/{id}',
+          answer: answer,
+        );
+        await app.publish();
+        app.sees(app.l10n.recipe_editor_item_preview_page__upload_failure);
+        app.sees('Pancakes');
+      }
+      await app.step('Failed');
+
+      await app.publish();
+      expect(app.location, '/home');
+    },
+  );
+
+  testFlow('Creating a draft without a connection', (app) async {
+    await app.openEditor();
+    app.server.online = false;
+    await app.tap(Symbols.add_rounded);
+    app.sees(app.l10n.recipe_editor_page__create_error);
+    await app.step('No connection');
+  });
+
+  testFlow('Deleting a draft', (app) async {
+    await app.createDraft();
+    await app.enterCommon('Soup');
+    await app.back();
+    await app.tap(Symbols.delete_rounded);
+    expect(find.byType(FConfirmDialog), findsOneWidget);
+    await app.tap(app.l10n.btn_yes);
+    app.sees(app.l10n.recipe_editor_page__on_empty);
+    expect(app.server.drafts, isEmpty);
+  });
+
+  testFlow(
+    'Deleting a recipe',
+    prepare: (server) => server
+      ..addRecipe('Pancakes')
+      ..addRecipe('Waffles'),
+    (app) async {
+      await _openRecipe(app, 'Pancakes');
+      await app.tap(Symbols.more_vert_rounded);
+      await app.step('Menu');
+      await app.tap(app.l10n.recipes_item_action_button__delete);
+      await app.tap(app.l10n.btn_yes);
+      app.sees(app.l10n.recipes_item_page__delete_success);
+      expect(app.server.recipes.single['label'], 'Waffles');
+      app.seesNot('Pancakes');
+      await app.step('Deleted');
+    },
+  );
+}
+
+/// Text fields have the same icon to clear them.
+final _deleteInAppBar = find.descendant(
+  of: find.byType(FAppBar),
+  matching: find.byIcon(Symbols.delete_rounded),
+);
+
+Future<void> _openRecipe(FlowApp app, String label) async {
+  await app.tap(app.l10n.home_quick_actions__all_recipes);
+  await app.tap(label);
+}
+
+Future<void> _editRecipe(FlowApp app) async {
+  await _openRecipe(app, 'Pancakes');
+  await app.tap(Symbols.more_vert_rounded);
+  await app.tap(app.l10n.recipes_item_action_button__edit);
+  app.sees(app.l10n.recipe_editor_item_page__common);
+}
+
+/// Messages disappear after a few seconds, so this doesn't wait too long.
+Future<void> _typeAndSee(
+  FlowApp app,
+  String label,
+  String text,
+  String message,
+) async {
+  await app.type(label, text);
+  await app.tester.pump(const Duration(milliseconds: 1100));
+  await app.tester.pump(const Duration(milliseconds: 500));
+  await app.tester.pump(const Duration(milliseconds: 500));
+  app.sees(message);
+}
+
+Future<void> _createIngredient(FlowApp app) async {
+  await app.tap(app.l10n.recipe_editor_item_page__ingredient_groups);
+  await app.tap(Symbols.add_rounded);
+  await app.tap(
+    app.l10n.recipe_editor_item_ingredient_groups_item_page__add_ingredient,
+  );
+}
+
+Json _ingredient(FlowApp app) =>
+    app.draft['ingredientGroups'].single['ingredients'].single as Json;
+
+String _amountLabel(FlowApp app) =>
+    app.l10n.recipe_editor_item_ingredient_groups_item_ingredient_page__amount;
+
+String _unitLabel(FlowApp app) => app
+    .l10n
+    .recipe_editor_item_ingredient_groups_item_ingredient_page_unit_picker__title;
+
+/// The page has the same title as this field.
+String _ingredientLabel(FlowApp app) =>
+    app.l10n.recipe_editor_item_ingredient_groups_item_ingredient_page__label;

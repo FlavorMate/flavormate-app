@@ -1,0 +1,5834 @@
+---
+components:
+  schemas:
+    AccountDeleteDto:
+      type: object
+      required:
+      - password
+      properties:
+        password:
+          type: string
+    AccountFileDto:
+      type: object
+      required:
+      - id
+      - path
+      properties:
+        id:
+          type: string
+        path:
+          type: string
+    AccountForm:
+      type: object
+      required:
+      - displayName
+      - username
+      - password
+      - email
+      properties:
+        displayName:
+          type: string
+        username:
+          type: string
+        password:
+          type: string
+        email:
+          type: string
+    AccountFullDto:
+      type: object
+      required:
+      - id
+      - displayName
+      - username
+      - diet
+      - email
+      - enabled
+      - verified
+      - firstLogin
+      - createdOn
+      - roles
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+        username:
+          type: string
+        avatar:
+          anyOf:
+          - $ref: "#/components/schemas/AccountFileDto"
+          - type: "null"
+        diet:
+          $ref: "#/components/schemas/Diet"
+        email:
+          type: string
+        enabled:
+          type: boolean
+        verified:
+          type: boolean
+        firstLogin:
+          type: boolean
+        createdOn:
+          $ref: "#/components/schemas/Instant"
+        lastActivity:
+          anyOf:
+          - $ref: "#/components/schemas/Instant"
+          - type: "null"
+        roles:
+          type: array
+          items:
+            type: string
+    AccountNameDto:
+      required:
+      - displayName
+      properties:
+        displayName:
+          type: string
+        id:
+          description: Missing in shared recipes
+          type: string
+        username:
+          description: Missing in shared recipes
+          type: string
+        avatar:
+          $ref: "#/components/schemas/AccountFileDto"
+      type: object
+    AccountPasswordForm:
+      type: object
+      required:
+      - password
+      properties:
+        password:
+          type: string
+    AccountPreviewDto:
+      type: object
+      required:
+      - id
+      - displayName
+      - username
+      properties:
+        id:
+          type: string
+        displayName:
+          type: string
+        username:
+          type: string
+        avatar:
+          anyOf:
+          - $ref: "#/components/schemas/AccountFileDto"
+          - type: "null"
+    AccountStateForm:
+      type: object
+      required:
+      - enabled
+      properties:
+        enabled:
+          type: boolean
+    AccountUpdateDto:
+      type: object
+      required: []
+      properties:
+        displayName:
+          type:
+          - string
+          - "null"
+        diet:
+          anyOf:
+          - $ref: "#/components/schemas/Diet"
+          - type: "null"
+        email:
+          type:
+          - string
+          - "null"
+        oldPassword:
+          type:
+          - string
+          - "null"
+        newPassword:
+          type:
+          - string
+          - "null"
+    BinaryFile:
+      type: string
+      format: binary
+    BookCreateDto:
+      type: object
+      required:
+      - label
+      properties:
+        label:
+          type: string
+    BookDto:
+      type: object
+      required:
+      - id
+      - version
+      - createdOn
+      - lastModifiedOn
+      - ownedBy
+      - label
+      - visible
+      - recipeCount
+      - subscriberCount
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+          format: int64
+        createdOn:
+          $ref: "#/components/schemas/Instant"
+        lastModifiedOn:
+          $ref: "#/components/schemas/Instant"
+        ownedBy:
+          $ref: "#/components/schemas/AccountPreviewDto"
+        label:
+          type: string
+        visible:
+          type: boolean
+        cover:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeFileDtoPreview"
+          - type: "null"
+        recipeCount:
+          type: integer
+          format: int32
+        subscriberCount:
+          type: integer
+          format: int32
+    BookUpdateDto:
+      type: object
+      required: []
+      properties:
+        label:
+          type:
+          - string
+          - "null"
+        visible:
+          type:
+          - boolean
+          - "null"
+    CategoryDto:
+      type: object
+      required:
+      - id
+      - label
+      - recipeCount
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        recipeCount:
+          type: integer
+          format: int32
+        cover:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeFileDtoPreview"
+          - type: "null"
+    CategoryGroupDto:
+      type: object
+      required:
+      - id
+      - label
+      - categories
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryDto"
+    Course:
+      type: string
+      enum:
+      - Appetizer
+      - MainDish
+      - Dessert
+      - SideDish
+      - Bakery
+      - Drink
+    Diet:
+      type: string
+      enum:
+      - Meat
+      - Fish
+      - Vegetarian
+      - Vegan
+    Direction:
+      type: string
+      enum:
+      - Ascending
+      - Descending
+    Duration:
+      type: string
+      format: duration
+      examples:
+      - P1D
+    ErrorCode:
+      type: string
+      enum:
+      - INVALID_REQUEST
+      - TOKEN_INVALID
+      - FORBIDDEN
+      - NOT_FOUND
+      - CONFLICT
+      - INTERNAL_ERROR
+      - CREDENTIALS_INVALID
+      - ACCOUNT_NOT_ENABLED
+      - ACCOUNT_NOT_VERIFIED
+      - ACCOUNT_EXISTS
+      - EMAIL_INVALID
+      - EMAIL_TAKEN
+      - LAST_ADMIN
+      - PASSWORD_REQUIRED
+      - PASSWORD_TOO_WEAK
+      - PASSWORD_WRONG
+      - LOGIN_ALREADY_LINKED
+      - LOGIN_NOT_LINKED
+      - PROVIDER_ERROR
+      - CHANGED_MEANWHILE
+      - DRAFT_INCOMPLETE
+      - IMAGE_UNSUPPORTED
+      - DOWNLOAD_FAILED
+      - FILE_TOO_LARGE
+      - FILE_VERSION_UNSUPPORTED
+      - NO_RECIPES_FOUND
+      - URL_INVALID
+      - FEATURE_DISABLED
+    ExceptionDto:
+      type: object
+      required:
+      - request
+      - statusCode
+      - statusText
+      - code
+      - message
+      properties:
+        request:
+          type: string
+        statusCode:
+          type: integer
+          format: int32
+        statusText:
+          type: string
+        code:
+          $ref: "#/components/schemas/ErrorCode"
+        message:
+          type: string
+        id:
+          type:
+          - string
+          - "null"
+    HighlightDto:
+      type: object
+      required:
+      - id
+      - date
+      - diet
+      - recipe
+      properties:
+        id:
+          type: string
+        date:
+          $ref: "#/components/schemas/LocalDate"
+        diet:
+          $ref: "#/components/schemas/Diet"
+        recipe:
+          $ref: "#/components/schemas/RecipeDtoPreview"
+        cover:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeFileDtoPreview"
+          - type: "null"
+    HtmlPage:
+      type: string
+    IEImportType:
+      type: string
+      enum:
+      - FileImport
+      - UrlImport
+    IEPluginMetadataDto:
+      type: object
+      required:
+      - id
+      - name
+      - version
+      - author
+      - import
+      - importShortDescription
+      - importLongDescription
+      - importMimeTypes
+      - importExtensions
+      - export
+      - exportShortDescription
+      - exportLongDescription
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        version:
+          type: string
+        author:
+          type: string
+        import:
+          type: array
+          items:
+            $ref: "#/components/schemas/IEImportType"
+        importShortDescription:
+          type: string
+        importLongDescription:
+          type: string
+        importMimeTypes:
+          type: array
+          items:
+            type: string
+        importExtensions:
+          type: array
+          items:
+            type: string
+        export:
+          type: boolean
+        exportShortDescription:
+          type: string
+        exportLongDescription:
+          type: string
+    ImageResolution:
+      type: string
+      enum:
+      - Original
+      - P16
+      - P32
+      - P64
+      - P128
+      - P256
+      - P512
+      - P1024
+      - P2048
+      - P3072
+      - W160
+      - W256
+      - W320
+      - W480
+      - W640
+      - W960
+      - W1280
+      - W1920
+      - W2560
+      - W3840
+      - S32
+      - S64
+      - S128
+      - S256
+      - S512
+      - S1024
+      - S2048
+      - S3072
+    Instant:
+      type: string
+      format: date-time
+      examples:
+      - 2022-03-10T16:15:50Z
+    LocalDate:
+      type: string
+      format: date
+      examples:
+      - 2022-03-10
+    LoginForm:
+      type: object
+      required:
+      - username
+      - password
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    Metadata:
+      type: object
+      required:
+      - totalElements
+      - pageSize
+      - currentPage
+      - totalPages
+      properties:
+        totalElements:
+          type: integer
+          format: int64
+        pageSize:
+          type: integer
+          format: int32
+        currentPage:
+          type: integer
+          format: int32
+        totalPages:
+          type: integer
+          format: int32
+    OIDCExchangeForm:
+      type: object
+      required:
+      - issuer
+      - clientId
+      - code
+      - codeVerifier
+      - redirectUri
+      properties:
+        issuer:
+          type: string
+        clientId:
+          type: string
+        code:
+          type: string
+        codeVerifier:
+          type: string
+        redirectUri:
+          type: string
+    OIDCMappingDto:
+      type: object
+      required:
+      - issuer
+      - subject
+      - name
+      - createdOn
+      - providerId
+      - providerName
+      properties:
+        issuer:
+          type: string
+        subject:
+          type: string
+        name:
+          type: string
+        createdOn:
+          $ref: "#/components/schemas/Instant"
+        providerId:
+          type: string
+        providerName:
+          type: string
+        icon:
+          type:
+          - string
+          - "null"
+          contentEncoding: base64
+    OIDCProviderDto:
+      type: object
+      required:
+      - url
+      - id
+      - issuer
+      - clientId
+      - label
+      - redirectUri
+      properties:
+        url:
+          type: string
+        id:
+          type: string
+        issuer:
+          type: string
+        clientId:
+          type: string
+        label:
+          type: string
+        redirectUri:
+          type: string
+        icon:
+          type:
+          - string
+          - "null"
+          contentEncoding: base64
+    PageableDtoAccountFullDto:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountFullDto"
+    PageableDtoAccountPreviewDto:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountPreviewDto"
+    PageableDtoBookDto:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookDto"
+    PageableDtoCategoryDto:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryDto"
+    PageableDtoCategoryGroupDto:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryGroupDto"
+    PageableDtoHighlightDto:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/HighlightDto"
+    PageableDtoOIDCMappingDto:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/OIDCMappingDto"
+    PageableDtoRecipeDraftDtoPreview:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeDraftDtoPreview"
+    PageableDtoRecipeDraftFileDto:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeDraftFileDto"
+    PageableDtoRecipeDtoPreview:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeDtoPreview"
+    PageableDtoRecipeFileDtoPreview:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeFileDtoPreview"
+    PageableDtoSearchDto:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchDto"
+    PageableDtoSessionDto:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SessionDto"
+    PageableDtoStoryDraftDtoPreview:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/StoryDraftDtoPreview"
+    PageableDtoStoryDtoPreview:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/StoryDtoPreview"
+    PageableDtoTagDto:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/TagDto"
+    PageableDtoTokenDto:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/TokenDto"
+    PageableDtoUnitLocalizedDto:
+      type: object
+      required:
+      - metadata
+      - data
+      properties:
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/UnitLocalizedDto"
+    PasswordResetForm:
+      type: object
+      required:
+      - email
+      properties:
+        email:
+          type: string
+    RatingsDto:
+      type: object
+      required:
+      - recipeId
+      - star1
+      - star2
+      - star3
+      - star4
+      - star5
+      - total
+      - average
+      properties:
+        recipeId:
+          type: string
+        star1:
+          type: integer
+          format: int64
+        star2:
+          type: integer
+          format: int64
+        star3:
+          type: integer
+          format: int64
+        star4:
+          type: integer
+          format: int64
+        star5:
+          type: integer
+          format: int64
+        total:
+          type: integer
+          format: int64
+        average:
+          type: number
+          format: double
+        ownRating:
+          type:
+          - number
+          - "null"
+          format: double
+    RecipeDraftDtoFull:
+      type: object
+      required:
+      - id
+      - version
+      - createdOn
+      - lastModifiedOn
+      - ownedBy
+      - prepTime
+      - cookTime
+      - restTime
+      - serving
+      - ingredientGroups
+      - instructionGroups
+      - categories
+      - tags
+      - files
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+          format: int64
+        createdOn:
+          $ref: "#/components/schemas/Instant"
+        lastModifiedOn:
+          $ref: "#/components/schemas/Instant"
+        label:
+          type:
+          - string
+          - "null"
+        originId:
+          type:
+          - string
+          - "null"
+        ownedBy:
+          $ref: "#/components/schemas/AccountPreviewDto"
+        description:
+          type:
+          - string
+          - "null"
+        prepTime:
+          $ref: "#/components/schemas/Duration"
+        cookTime:
+          $ref: "#/components/schemas/Duration"
+        restTime:
+          $ref: "#/components/schemas/Duration"
+        serving:
+          $ref: "#/components/schemas/RecipeDraftServingDto"
+        ingredientGroups:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeDraftIngredientGroupDto"
+        instructionGroups:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeDraftInstructionGroupDto"
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryDto"
+        tags:
+          type: array
+          items:
+            type: string
+        course:
+          anyOf:
+          - $ref: "#/components/schemas/Course"
+          - type: "null"
+        diet:
+          anyOf:
+          - $ref: "#/components/schemas/Diet"
+          - type: "null"
+        url:
+          type:
+          - string
+          - "null"
+        cover:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeDraftFileDto"
+          - type: "null"
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeDraftFileDto"
+    RecipeDraftDtoPreview:
+      type: object
+      required:
+      - id
+      - version
+      - createdOn
+      - lastModifiedOn
+      properties:
+        id:
+          type: string
+        version:
+          type: integer
+          format: int64
+        createdOn:
+          $ref: "#/components/schemas/Instant"
+        lastModifiedOn:
+          $ref: "#/components/schemas/Instant"
+        label:
+          type:
+          - string
+          - "null"
+        originId:
+          type:
+          - string
+          - "null"
+    RecipeDraftFileDto:
+      type: object
+      required:
+      - id
+      - index
+      - temporary
+      - path
+      properties:
+        id:
+          type: string
+        index:
+          type: integer
+          format: int32
+        temporary:
+          type: boolean
+        path:
+          type: string
+    RecipeDraftIngredientGroupDto:
+      type: object
+      required:
+      - id
+      - index
+      - ingredients
+      properties:
+        id:
+          type: string
+        index:
+          type: integer
+          format: int32
+        ingredients:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeDraftIngredientGroupItemDto"
+        label:
+          type:
+          - string
+          - "null"
+    RecipeDraftIngredientGroupItemDto:
+      type: object
+      required:
+      - id
+      - index
+      properties:
+        id:
+          type: string
+        index:
+          type: integer
+          format: int32
+        label:
+          type:
+          - string
+          - "null"
+        amount:
+          type:
+          - number
+          - "null"
+          format: double
+        unit:
+          anyOf:
+          - $ref: "#/components/schemas/UnitLocalizedDto"
+          - type: "null"
+        nutrition:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeDraftIngredientGroupItemNutritionDto"
+          - type: "null"
+    RecipeDraftIngredientGroupItemNutritionDto:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+        openFoodFactsId:
+          type:
+          - string
+          - "null"
+        carbohydrates:
+          type:
+          - number
+          - "null"
+          format: double
+        energyKcal:
+          type:
+          - number
+          - "null"
+          format: double
+        fat:
+          type:
+          - number
+          - "null"
+          format: double
+        fiber:
+          type:
+          - number
+          - "null"
+          format: double
+        proteins:
+          type:
+          - number
+          - "null"
+          format: double
+        salt:
+          type:
+          - number
+          - "null"
+          format: double
+        saturatedFat:
+          type:
+          - number
+          - "null"
+          format: double
+        sodium:
+          type:
+          - number
+          - "null"
+          format: double
+        sugars:
+          type:
+          - number
+          - "null"
+          format: double
+    RecipeDraftIngredientGroupItemNutritionUpdateDto:
+      type: object
+      required: []
+      properties:
+        openFoodFactsId:
+          type:
+          - string
+          - "null"
+        carbohydrates:
+          type:
+          - number
+          - "null"
+          format: double
+        energyKcal:
+          type:
+          - number
+          - "null"
+          format: double
+        fat:
+          type:
+          - number
+          - "null"
+          format: double
+        fiber:
+          type:
+          - number
+          - "null"
+          format: double
+        proteins:
+          type:
+          - number
+          - "null"
+          format: double
+        salt:
+          type:
+          - number
+          - "null"
+          format: double
+        saturatedFat:
+          type:
+          - number
+          - "null"
+          format: double
+        sodium:
+          type:
+          - number
+          - "null"
+          format: double
+        sugars:
+          type:
+          - number
+          - "null"
+          format: double
+    RecipeDraftIngredientGroupItemUpdateDto:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+        index:
+          type:
+          - integer
+          - "null"
+          format: int32
+        amount:
+          type:
+          - number
+          - "null"
+          format: double
+        label:
+          type:
+          - string
+          - "null"
+        unit:
+          type:
+          - string
+          - "null"
+        nutrition:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeDraftIngredientGroupItemNutritionUpdateDto"
+          - type: "null"
+        delete:
+          type:
+          - boolean
+          - "null"
+    RecipeDraftIngredientGroupUpdateDto:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+        label:
+          type:
+          - string
+          - "null"
+        index:
+          type:
+          - integer
+          - "null"
+          format: int32
+        ingredients:
+          type:
+          - array
+          - "null"
+          items:
+            $ref: "#/components/schemas/RecipeDraftIngredientGroupItemUpdateDto"
+        delete:
+          type:
+          - boolean
+          - "null"
+    RecipeDraftInstructionGroupDto:
+      type: object
+      required:
+      - id
+      - index
+      - instructions
+      properties:
+        id:
+          type: string
+        index:
+          type: integer
+          format: int32
+        instructions:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeDraftInstructionGroupItemDto"
+        label:
+          type:
+          - string
+          - "null"
+    RecipeDraftInstructionGroupItemDto:
+      type: object
+      required:
+      - id
+      - index
+      properties:
+        id:
+          type: string
+        index:
+          type: integer
+          format: int32
+        label:
+          type:
+          - string
+          - "null"
+    RecipeDraftInstructionGroupItemUpdateDto:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+        index:
+          type:
+          - integer
+          - "null"
+          format: int32
+        label:
+          type:
+          - string
+          - "null"
+        delete:
+          type:
+          - boolean
+          - "null"
+    RecipeDraftInstructionGroupUpdateDto:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+        label:
+          type:
+          - string
+          - "null"
+        index:
+          type:
+          - integer
+          - "null"
+          format: int32
+        instructions:
+          type:
+          - array
+          - "null"
+          items:
+            $ref: "#/components/schemas/RecipeDraftInstructionGroupItemUpdateDto"
+        delete:
+          type:
+          - boolean
+          - "null"
+    RecipeDraftServingDto:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+        amount:
+          type:
+          - number
+          - "null"
+          format: double
+        label:
+          type:
+          - string
+          - "null"
+    RecipeDraftServingUpdateDto:
+      type: object
+      required: []
+      properties:
+        amount:
+          type:
+          - number
+          - "null"
+          format: double
+        label:
+          type:
+          - string
+          - "null"
+    RecipeDraftUpdateDto:
+      type: object
+      required: []
+      properties:
+        cookTime:
+          anyOf:
+          - $ref: "#/components/schemas/Duration"
+          - type: "null"
+        course:
+          anyOf:
+          - $ref: "#/components/schemas/Course"
+          - type: "null"
+        description:
+          type:
+          - string
+          - "null"
+        diet:
+          anyOf:
+          - $ref: "#/components/schemas/Diet"
+          - type: "null"
+        label:
+          type:
+          - string
+          - "null"
+        prepTime:
+          anyOf:
+          - $ref: "#/components/schemas/Duration"
+          - type: "null"
+        restTime:
+          anyOf:
+          - $ref: "#/components/schemas/Duration"
+          - type: "null"
+        serving:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeDraftServingUpdateDto"
+          - type: "null"
+        instructionGroups:
+          type:
+          - array
+          - "null"
+          items:
+            $ref: "#/components/schemas/RecipeDraftInstructionGroupUpdateDto"
+        ingredientGroups:
+          type:
+          - array
+          - "null"
+          items:
+            $ref: "#/components/schemas/RecipeDraftIngredientGroupUpdateDto"
+        categories:
+          type:
+          - array
+          - "null"
+          items:
+            type: string
+        tags:
+          type:
+          - array
+          - "null"
+          items:
+            type: string
+        url:
+          type:
+          - string
+          - "null"
+        cover:
+          type:
+          - string
+          - "null"
+        files:
+          type:
+          - array
+          - "null"
+          items:
+            type: string
+    RecipeDtoFull:
+      type: object
+      required:
+      - id
+      - createdOn
+      - label
+      - prepTime
+      - cookTime
+      - restTime
+      - diet
+      - version
+      - ownedBy
+      - course
+      - categories
+      - files
+      - tags
+      properties:
+        id:
+          type: string
+        createdOn:
+          $ref: "#/components/schemas/Instant"
+        label:
+          type: string
+        prepTime:
+          $ref: "#/components/schemas/Duration"
+        cookTime:
+          $ref: "#/components/schemas/Duration"
+        restTime:
+          $ref: "#/components/schemas/Duration"
+        diet:
+          $ref: "#/components/schemas/Diet"
+        cover:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeFileDtoPreview"
+          - type: "null"
+        version:
+          type: integer
+          format: int64
+        ownedBy:
+          $ref: "#/components/schemas/AccountNameDto"
+        description:
+          type:
+          - string
+          - "null"
+        serving:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeServingDto"
+          - type: "null"
+        instructionGroups:
+          type:
+          - array
+          - "null"
+          items:
+            $ref: "#/components/schemas/RecipeInstructionGroupDto"
+        ingredientGroups:
+          type:
+          - array
+          - "null"
+          items:
+            $ref: "#/components/schemas/RecipeIngredientGroupDto"
+        course:
+          $ref: "#/components/schemas/Course"
+        url:
+          type:
+          - string
+          - "null"
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryDto"
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeFileDtoPreview"
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/TagDto"
+    RecipeDtoPreview:
+      type: object
+      required:
+      - id
+      - createdOn
+      - label
+      - diet
+      - cookTime
+      - prepTime
+      - restTime
+      properties:
+        id:
+          type: string
+        createdOn:
+          $ref: "#/components/schemas/Instant"
+        label:
+          type: string
+        diet:
+          $ref: "#/components/schemas/Diet"
+        cookTime:
+          $ref: "#/components/schemas/Duration"
+        prepTime:
+          $ref: "#/components/schemas/Duration"
+        restTime:
+          $ref: "#/components/schemas/Duration"
+        cover:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeFileDtoPreview"
+          - type: "null"
+    RecipeFileDtoPreview:
+      type: object
+      required:
+      - id
+      - index
+      - path
+      properties:
+        id:
+          type: string
+        index:
+          type: integer
+          format: int32
+        path:
+          type: string
+    RecipeIngredientGroupDto:
+      type: object
+      required:
+      - id
+      - index
+      - ingredients
+      properties:
+        id:
+          type: string
+        index:
+          type: integer
+          format: int32
+        ingredients:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeIngredientGroupItemDto"
+        label:
+          type:
+          - string
+          - "null"
+    RecipeIngredientGroupItemDto:
+      type: object
+      required:
+      - id
+      - label
+      - index
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        index:
+          type: integer
+          format: int32
+        amount:
+          type:
+          - number
+          - "null"
+          format: double
+        unit:
+          anyOf:
+          - $ref: "#/components/schemas/UnitLocalizedDto"
+          - type: "null"
+        nutrition:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeIngredientGroupItemNutritionDto"
+          - type: "null"
+    RecipeIngredientGroupItemNutritionDto:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+        openFoodFactsId:
+          type:
+          - string
+          - "null"
+        carbohydrates:
+          type:
+          - number
+          - "null"
+          format: double
+        energyKcal:
+          type:
+          - number
+          - "null"
+          format: double
+        fat:
+          type:
+          - number
+          - "null"
+          format: double
+        fiber:
+          type:
+          - number
+          - "null"
+          format: double
+        proteins:
+          type:
+          - number
+          - "null"
+          format: double
+        salt:
+          type:
+          - number
+          - "null"
+          format: double
+        saturatedFat:
+          type:
+          - number
+          - "null"
+          format: double
+        sodium:
+          type:
+          - number
+          - "null"
+          format: double
+        sugars:
+          type:
+          - number
+          - "null"
+          format: double
+    RecipeInstructionGroupDto:
+      type: object
+      required:
+      - id
+      - index
+      - instructions
+      properties:
+        id:
+          type: string
+        index:
+          type: integer
+          format: int32
+        instructions:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecipeInstructionGroupItemDto"
+        label:
+          type:
+          - string
+          - "null"
+    RecipeInstructionGroupItemDto:
+      type: object
+      required:
+      - id
+      - index
+      - label
+      properties:
+        id:
+          type: string
+        index:
+          type: integer
+          format: int32
+        label:
+          type: string
+    RecipeRatingFormDto:
+      type: object
+      required:
+      - rating
+      properties:
+        rating:
+          type: number
+          format: double
+    RecipeServingDto:
+      type: object
+      required:
+      - id
+      - amount
+      - label
+      properties:
+        id:
+          type: string
+        amount:
+          type: number
+          format: double
+        label:
+          type: string
+    RecipeTransferDto:
+      type: object
+      required:
+      - newOwner
+      properties:
+        newOwner:
+          type: string
+    RegistrationForm:
+      type: object
+      required:
+      - username
+      - displayName
+      - password
+      - email
+      properties:
+        username:
+          type: string
+        displayName:
+          type: string
+        password:
+          type: string
+        email:
+          type: string
+    SearchDto:
+      type: object
+      required:
+      - id
+      - source
+      - label
+      properties:
+        id:
+          type: string
+        source:
+          $ref: "#/components/schemas/SearchFilter"
+        label:
+          type: string
+        cover:
+          type:
+          - string
+          - "null"
+    SearchFilter:
+      type: string
+      enum:
+      - Account
+      - Book
+      - Category
+      - Recipe
+      - Story
+      - Tag
+    SearchOrderBy:
+      type: string
+      enum:
+      - CreatedOn
+      - Label
+      - Visible
+      - DisplayName
+      - Username
+      - LastActivity
+      - ExpiresAt
+      - Revoked
+    SessionDto:
+      type: object
+      required:
+      - id
+      - createdAt
+      - lastModifiedAt
+      - expiresAt
+      - revoked
+      properties:
+        id:
+          type: string
+        createdAt:
+          $ref: "#/components/schemas/Instant"
+        lastModifiedAt:
+          $ref: "#/components/schemas/Instant"
+        expiresAt:
+          $ref: "#/components/schemas/Instant"
+        revoked:
+          type: boolean
+        userAgent:
+          type:
+          - string
+          - "null"
+    StoryDraftDtoFull:
+      type: object
+      required:
+      - id
+      - ownedBy
+      properties:
+        id:
+          type: string
+        label:
+          type:
+          - string
+          - "null"
+        recipe:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeDtoPreview"
+          - type: "null"
+        cover:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeFileDtoPreview"
+          - type: "null"
+        originId:
+          type:
+          - string
+          - "null"
+        content:
+          type:
+          - string
+          - "null"
+        ownedBy:
+          $ref: "#/components/schemas/AccountPreviewDto"
+    StoryDraftDtoPreview:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+        label:
+          type:
+          - string
+          - "null"
+        recipe:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeDtoPreview"
+          - type: "null"
+        cover:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeFileDtoPreview"
+          - type: "null"
+        originId:
+          type:
+          - string
+          - "null"
+    StoryDraftUpdateDto:
+      type: object
+      required: []
+      properties:
+        label:
+          type:
+          - string
+          - "null"
+        recipe:
+          type:
+          - string
+          - "null"
+        content:
+          type:
+          - string
+          - "null"
+    StoryDtoFull:
+      type: object
+      required:
+      - id
+      - label
+      - content
+      - ownedBy
+      - recipe
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        cover:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeFileDtoPreview"
+          - type: "null"
+        content:
+          type: string
+        ownedBy:
+          $ref: "#/components/schemas/AccountPreviewDto"
+        recipe:
+          $ref: "#/components/schemas/RecipeDtoPreview"
+    StoryDtoPreview:
+      type: object
+      required:
+      - id
+      - label
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        cover:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeFileDtoPreview"
+          - type: "null"
+    TagDto:
+      type: object
+      required:
+      - id
+      - label
+      - recipeCount
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        recipeCount:
+          type: integer
+          format: int32
+        cover:
+          anyOf:
+          - $ref: "#/components/schemas/RecipeFileDtoPreview"
+          - type: "null"
+    TokenDto:
+      type: object
+      required:
+      - id
+      - createdAt
+      - revoked
+      - type
+      - resource
+      properties:
+        id:
+          type: string
+        createdAt:
+          $ref: "#/components/schemas/Instant"
+        expiresAt:
+          anyOf:
+          - $ref: "#/components/schemas/Instant"
+          - type: "null"
+        revoked:
+          type: boolean
+        type:
+          $ref: "#/components/schemas/TokenType"
+        resource:
+          type: string
+    TokenResponseDao:
+      type: object
+      required:
+      - access_token
+      - token_type
+      - expires_in
+      - refresh_token
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+        expires_in:
+          type: integer
+          format: int64
+        refresh_token:
+          type: string
+    TokenType:
+      type: string
+      enum:
+      - BRING
+      - PASSWORD
+      - RESET
+      - SHARE
+      - VERIFY
+    UnitLocalizedDto:
+      type: object
+      required:
+      - id
+      - unitRef
+      - labelSg
+      properties:
+        id:
+          type: string
+        unitRef:
+          $ref: "#/components/schemas/UnitRefDto"
+        labelSg:
+          type: string
+        labelSgAbrv:
+          type:
+          - string
+          - "null"
+        labelPl:
+          type:
+          - string
+          - "null"
+        labelPlAbrv:
+          type:
+          - string
+          - "null"
+    UnitRefDto:
+      type: object
+      required:
+      - id
+      - description
+      properties:
+        id:
+          type: string
+        description:
+          type: string
+  securitySchemes:
+    Token:
+      description: "The access token, or the refresh token for sessions"
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+openapi: 3.1.0
+paths:
+  /s/{shortPath}:
+    get:
+      operationId: redirectToOriginalUrl
+      parameters:
+      - name: shortPath
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "307":
+          description: Redirect
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Shortener
+  /v3/accounts:
+    get:
+      operationId: getAccounts
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoAccountPreviewDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Account
+      security:
+      - Token:
+        - User
+  /v3/accounts/search:
+    get:
+      operationId: getAccountsSearch
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: query
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoAccountPreviewDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Account
+      security:
+      - Token:
+        - User
+  /v3/accounts/self:
+    get:
+      operationId: getAccountsSelf
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountFullDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Account
+      security:
+      - Token:
+        - User
+  /v3/accounts/self/delete:
+    post:
+      operationId: deleteAccountsSelf
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountDeleteDto"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Account
+      security:
+      - Token:
+        - User
+  /v3/accounts/{id}:
+    put:
+      operationId: putAccountsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountUpdateDto"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Account
+      security:
+      - Token:
+        - User
+    get:
+      operationId: getAccountsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountPreviewDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Account
+      security:
+      - Token:
+        - User
+  /v3/accounts/{id}/avatar:
+    delete:
+      operationId: deleteAccountsIdAvatar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Account
+      security:
+      - Token:
+        - User
+    post:
+      operationId: createAccountsIdAvatar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountFileDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Account
+      security:
+      - Token:
+        - User
+  /v3/accounts/{id}/avatar/{file}:
+    get:
+      operationId: getAccountsAvatar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: resolution
+        in: query
+        schema:
+          $ref: "#/components/schemas/ImageResolution"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Account
+      security:
+      - Token:
+        - User
+  /v3/accounts/{id}/books:
+    get:
+      operationId: getAccountsIdBooks
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoBookDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Account
+      security:
+      - Token:
+        - User
+  /v3/accounts/{id}/recipes:
+    get:
+      operationId: getAccountsIdRecipes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoRecipeDtoPreview"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Account
+      security:
+      - Token:
+        - User
+  /v3/accounts/{id}/stories:
+    get:
+      operationId: getAccountsIdStories
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoStoryDtoPreview"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Account
+      security:
+      - Token:
+        - User
+  /v3/admin/account:
+    post:
+      operationId: createAccount
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountForm"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Admin
+      security:
+      - Token:
+        - Admin
+  /v3/admin/account/{id}:
+    put:
+      operationId: setAccountPassword
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountPasswordForm"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Admin
+      security:
+      - Token:
+        - Admin
+    delete:
+      operationId: deleteAccount
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Admin
+      security:
+      - Token:
+        - Admin
+  /v3/admin/account/{id}/activeState:
+    put:
+      operationId: putActiveState
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountStateForm"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Admin
+      security:
+      - Token:
+        - Admin
+  /v3/admin/account/{id}/roles/{role}:
+    put:
+      operationId: putRole
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: role
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Admin
+      security:
+      - Token:
+        - Admin
+    delete:
+      operationId: deleteRole
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: role
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Admin
+      security:
+      - Token:
+        - Admin
+  /v3/admin/accounts:
+    get:
+      operationId: getAdminAccounts
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoAccountFullDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Admin
+      security:
+      - Token:
+        - Admin
+  /v3/auth/login:
+    post:
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginForm"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponseDao"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Auth
+  /v3/auth/logout:
+    post:
+      operationId: logout
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: boolean
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Auth
+      security:
+      - Token:
+        - Refresh
+  /v3/auth/logout/all:
+    post:
+      operationId: logoutAll
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: boolean
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Auth
+      security:
+      - Token:
+        - Refresh
+  /v3/auth/refresh:
+    post:
+      operationId: refresh
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponseDao"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Auth
+      security:
+      - Token:
+        - Refresh
+  /v3/auth/sessions:
+    get:
+      operationId: getAllSessions
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoSessionDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Auth
+      security:
+      - Token:
+        - User
+    delete:
+      operationId: deleteAllSessionsButCurrent
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Auth
+      security:
+      - Token:
+        - Refresh
+  /v3/auth/sessions/{id}:
+    delete:
+      operationId: deleteSession
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Auth
+      security:
+      - Token:
+        - User
+  /v3/books:
+    get:
+      operationId: getBooks
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoBookDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+    post:
+      operationId: createBook
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookCreateDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+  /v3/books/own:
+    get:
+      operationId: getBooksOwn
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoBookDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+  /v3/books/search:
+    get:
+      operationId: getBooksSearch
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: query
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoBookDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+  /v3/books/{bookId}/recipes/{recipeId}:
+    put:
+      operationId: putBooksIdRecipe
+      parameters:
+      - name: bookId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: recipeId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+    get:
+      operationId: getBooksIdContainsRecipe
+      parameters:
+      - name: bookId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: recipeId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: boolean
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+    delete:
+      operationId: deleteBooksIdRecipe
+      parameters:
+      - name: bookId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: recipeId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+  /v3/books/{id}:
+    put:
+      operationId: putBooksId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookUpdateDto"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+    get:
+      operationId: getBooksId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+    delete:
+      operationId: deleteBooksId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+  /v3/books/{id}/recipes:
+    get:
+      operationId: getBooksIdRecipes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoRecipeDtoPreview"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+  /v3/books/{id}/subscriber:
+    put:
+      operationId: putBooksIdSubscriber
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+    get:
+      operationId: getBooksIdSubscriber
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: boolean
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+    delete:
+      operationId: deleteBooksIdSubscriber
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+  /v3/books/{id}/subscribers:
+    get:
+      operationId: getBooksIdSubscribers
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoAccountPreviewDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Book
+      security:
+      - Token:
+        - User
+  /v3/bring/{recipeId}:
+    post:
+      operationId: getBringUrl
+      parameters:
+      - name: recipeId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Bring
+      security:
+      - Token:
+        - User
+  /v3/bring/{token}/{id}:
+    get:
+      operationId: shareBring
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            text/html:
+              schema:
+                type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Bring
+      security: []
+  /v3/bring/{token}/{id}/file/{fileId}:
+    get:
+      operationId: bringFileId
+      parameters:
+      - name: fileId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: resolution
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/ImageResolution"
+          - type: "null"
+        required: false
+      responses:
+        "200":
+          description: OK
+          content:
+            image/webp:
+              schema:
+                $ref: "#/components/schemas/BinaryFile"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Bring
+      security: []
+  /v3/categories:
+    get:
+      operationId: getCategories
+      parameters:
+      - name: language
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoCategoryDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Category
+      security:
+      - Token:
+        - User
+  /v3/categories/search:
+    get:
+      operationId: getCategoriesSearch
+      parameters:
+      - name: language
+        in: query
+        schema:
+          type: string
+        required: true
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: query
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoCategoryDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Category
+      security:
+      - Token:
+        - User
+  /v3/categories/{id}:
+    get:
+      operationId: getCategory
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: language
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Category
+      security:
+      - Token:
+        - User
+  /v3/categories/{id}/recipes:
+    get:
+      operationId: getCategoryRecipes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoRecipeDtoPreview"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Category
+      security:
+      - Token:
+        - User
+  /v3/category-groups:
+    get:
+      operationId: getCategoryGroups
+      parameters:
+      - name: language
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoCategoryGroupDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Category Group
+      security:
+      - Token:
+        - User
+  /v3/features:
+    get:
+      operationId: getEnabledFeatures
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Features
+  /v3/highlights:
+    get:
+      operationId: getHighlights
+      parameters:
+      - name: diet
+        in: query
+        schema:
+          $ref: "#/components/schemas/Diet"
+        required: true
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoHighlightDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Highlight
+      security:
+      - Token:
+        - User
+  /v3/import-export/export:
+    get:
+      operationId: getAvailableExporters
+      parameters:
+      - name: language
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IEPluginMetadataDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - IE Export
+      security:
+      - Token:
+        - Export
+  /v3/import-export/export/{pluginId}:
+    post:
+      operationId: exportMultiple
+      parameters:
+      - name: pluginId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - recipe
+              properties:
+                recipe:
+                  type: array
+                  items:
+                    type: string
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - IE Export
+      security:
+      - Token:
+        - Export
+  /v3/import-export/import:
+    get:
+      operationId: getAvailableImporters
+      parameters:
+      - name: language
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IEPluginMetadataDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - IE Import
+      security:
+      - Token:
+        - Import
+  /v3/import-export/import/{pluginId}:
+    post:
+      operationId: import
+      parameters:
+      - name: pluginId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: []
+              properties:
+                file:
+                  type:
+                  - array
+                  - "null"
+                  items:
+                    type: string
+                    format: binary
+                url:
+                  type:
+                  - array
+                  - "null"
+                  items:
+                    type: string
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - IE Import
+      security:
+      - Token:
+        - Import
+  /v3/oidc2:
+    get:
+      operationId: getProviders
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OIDCProviderDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - OIDC
+  /v3/oidc2/exchange-code:
+    post:
+      operationId: exchangeToken
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OIDCExchangeForm"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - OIDC
+  /v3/oidc2/link:
+    post:
+      operationId: link
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginForm"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponseDao"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - OIDC
+      security:
+      - Token: []
+    get:
+      operationId: getLinks
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoOIDCMappingDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - OIDC
+      security:
+      - Token:
+        - User
+  /v3/oidc2/link/{providerId}/{subject}:
+    delete:
+      operationId: deleteLink
+      parameters:
+      - name: providerId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: subject
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - OIDC
+      security:
+      - Token:
+        - User
+  /v3/oidc2/login:
+    get:
+      operationId: loginWithProvider
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponseDao"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - OIDC
+      security:
+      - Token: []
+  /v3/oidc2/mobile-redirect:
+    get:
+      operationId: mobileRedirect
+      responses:
+        "307":
+          description: Redirect
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - OIDC
+  /v3/ratings/{recipeId}:
+    put:
+      operationId: putRecipesIdRating
+      parameters:
+      - name: recipeId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecipeRatingFormDto"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Ratings
+      security:
+      - Token:
+        - User
+    get:
+      operationId: getRecipesIdRating
+      parameters:
+      - name: recipeId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RatingsDto"
+        "204":
+          description: Nobody has rated the recipe yet
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Ratings
+      security:
+      - Token:
+        - User
+    delete:
+      operationId: deleteRecipesIdRating
+      parameters:
+      - name: recipeId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Ratings
+      security:
+      - Token:
+        - User
+  /v3/recipe-drafts:
+    post:
+      operationId: postRecipeDrafts
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe Draft
+      security:
+      - Token:
+        - User
+    get:
+      operationId: getRecipeDrafts
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoRecipeDraftDtoPreview"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe Draft
+      security:
+      - Token:
+        - User
+  /v3/recipe-drafts/{id}:
+    put:
+      operationId: putRecipeDraftsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecipeDraftUpdateDto"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe Draft
+      security:
+      - Token:
+        - User
+    post:
+      operationId: postRecipeDraftsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: force
+        in: query
+        schema:
+          type: boolean
+          default: false
+        required: false
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe Draft
+      security:
+      - Token:
+        - User
+    get:
+      operationId: getRecipeDraft
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: language
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecipeDraftDtoFull"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe Draft
+      security:
+      - Token:
+        - User
+    delete:
+      operationId: deleteRecipeDraft
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe Draft
+      security:
+      - Token:
+        - User
+  /v3/recipe-drafts/{id}/files:
+    get:
+      operationId: getRecipeDraftsIdFiles
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoRecipeDraftFileDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe Draft
+      security:
+      - Token:
+        - User
+    post:
+      operationId: createRecipeDraftsIdFilesFile
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecipeDraftFileDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe Draft
+      security:
+      - Token:
+        - User
+  /v3/recipe-drafts/{id}/files/{file}:
+    get:
+      operationId: getRecipeDraftsIdFilesFile
+      parameters:
+      - name: file
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: resolution
+        in: query
+        schema:
+          $ref: "#/components/schemas/ImageResolution"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            image/webp:
+              schema:
+                $ref: "#/components/schemas/BinaryFile"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe Draft
+      security:
+      - Token:
+        - User
+    delete:
+      operationId: deleteRecipeDraftsIdFilesFile
+      parameters:
+      - name: file
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe Draft
+      security:
+      - Token:
+        - User
+  /v3/recipes:
+    get:
+      operationId: getRecipes
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoRecipeDtoPreview"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe
+      security:
+      - Token:
+        - User
+  /v3/recipes/random:
+    get:
+      operationId: getRecipesRandom
+      parameters:
+      - name: course
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Course"
+          - type: "null"
+        required: false
+      - name: diet
+        in: query
+        schema:
+          $ref: "#/components/schemas/Diet"
+        required: true
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoRecipeDtoPreview"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe
+      security:
+      - Token:
+        - User
+  /v3/recipes/search:
+    get:
+      operationId: getRecipesSearch
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: query
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoRecipeDtoPreview"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe
+      security:
+      - Token:
+        - User
+  /v3/recipes/{id}:
+    post:
+      operationId: postRecipesId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe
+      security:
+      - Token:
+        - User
+    get:
+      operationId: getRecipe
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: language
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecipeDtoFull"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe
+      security:
+      - Token:
+        - User
+    delete:
+      operationId: deleteRecipesId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe
+      security:
+      - Token:
+        - User
+  /v3/recipes/{id}/cover:
+    get:
+      operationId: getRecipeCover
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: resolution
+        in: query
+        schema:
+          $ref: "#/components/schemas/ImageResolution"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            image/webp:
+              schema:
+                $ref: "#/components/schemas/BinaryFile"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe
+      security:
+      - Token:
+        - User
+  /v3/recipes/{id}/files:
+    get:
+      operationId: getRecipesFiles
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoRecipeFileDtoPreview"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe
+      security:
+      - Token:
+        - User
+  /v3/recipes/{id}/files/{file}:
+    get:
+      operationId: getRecipesFilesId
+      parameters:
+      - name: file
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: resolution
+        in: query
+        schema:
+          $ref: "#/components/schemas/ImageResolution"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            image/webp:
+              schema:
+                $ref: "#/components/schemas/BinaryFile"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe
+      security:
+      - Token:
+        - User
+  /v3/recipes/{id}/transfer:
+    put:
+      operationId: putRecipesIdTransfer
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecipeTransferDto"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recipe
+      security:
+      - Token:
+        - User
+  /v3/recovery/password/reset:
+    put:
+      operationId: requestPasswordReset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordResetForm"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: boolean
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recovery
+  /v3/recovery/password/reset/{token}:
+    get:
+      operationId: showPasswordResetPage
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            text/html:
+              schema:
+                $ref: "#/components/schemas/HtmlPage"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recovery
+      security: []
+    post:
+      operationId: handlePasswordReset
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - password
+              properties:
+                password:
+                  type: string
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            text/html:
+              schema:
+                $ref: "#/components/schemas/HtmlPage"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Recovery
+      security: []
+  /v3/registration:
+    post:
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrationForm"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: boolean
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Registration
+  /v3/registration/verify/{token}:
+    get:
+      operationId: verifyAccount
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            text/html:
+              schema:
+                $ref: "#/components/schemas/HtmlPage"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Registration
+      security: []
+  /v3/search:
+    get:
+      operationId: search
+      parameters:
+      - name: filter
+        in: query
+        schema:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchFilter"
+          minItems: 1
+        required: true
+        explode: false
+      - name: language
+        in: query
+        schema:
+          type: string
+        required: true
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: query
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoSearchDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Search
+      security:
+      - Token:
+        - User
+  /v3/share/{id}:
+    post:
+      operationId: createShareLink
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Share
+      security:
+      - Token:
+        - User
+  /v3/share/{token}/{id}/file/{fileId}:
+    get:
+      operationId: shareFileId
+      parameters:
+      - name: fileId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: resolution
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/ImageResolution"
+          - type: "null"
+        required: false
+      responses:
+        "200":
+          description: OK
+          content:
+            image/webp:
+              schema:
+                $ref: "#/components/schemas/BinaryFile"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Share
+      security: []
+  /v3/share/{token}/{id}/in-app:
+    get:
+      operationId: openInApp
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: language
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecipeDtoFull"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Share
+      security: []
+  /v3/share/{token}/{id}/web:
+    get:
+      operationId: shareWeb
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            text/html:
+              schema:
+                $ref: "#/components/schemas/HtmlPage"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Share
+      security: []
+  /v3/stories:
+    get:
+      operationId: getStories
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoStoryDtoPreview"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Story
+      security:
+      - Token:
+        - User
+  /v3/stories/search:
+    get:
+      operationId: getStoriesSearch
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: query
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoStoryDtoPreview"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Story
+      security:
+      - Token:
+        - User
+  /v3/stories/{id}:
+    get:
+      operationId: getStoriesId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoryDtoFull"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Story
+      security:
+      - Token:
+        - User
+    post:
+      operationId: editStoriesId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Story
+      security:
+      - Token:
+        - User
+    delete:
+      operationId: deleteStoriesId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Story
+      security:
+      - Token:
+        - User
+  /v3/story-drafts:
+    post:
+      operationId: postStoryDrafts
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Story Draft
+      security:
+      - Token:
+        - User
+    get:
+      operationId: getStoryDrafts
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoStoryDraftDtoPreview"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Story Draft
+      security:
+      - Token:
+        - User
+  /v3/story-drafts/{id}:
+    put:
+      operationId: putStoryDraftsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoryDraftUpdateDto"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Story Draft
+      security:
+      - Token:
+        - User
+    post:
+      operationId: postStoryDraftsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: force
+        in: query
+        schema:
+          type: boolean
+          default: false
+        required: false
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Story Draft
+      security:
+      - Token:
+        - User
+    get:
+      operationId: getStoryDraftsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoryDraftDtoFull"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Story Draft
+      security:
+      - Token:
+        - User
+    delete:
+      operationId: deleteStoryDraftsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Story Draft
+      security:
+      - Token:
+        - User
+  /v3/tags:
+    get:
+      operationId: getTags
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoTagDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Tag
+      security:
+      - Token:
+        - User
+  /v3/tags/search:
+    get:
+      operationId: getTagsSearch
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: query
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoTagDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Tag
+      security:
+      - Token:
+        - User
+  /v3/tags/{id}:
+    get:
+      operationId: getTag
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TagDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Tag
+      security:
+      - Token:
+        - User
+  /v3/tags/{id}/recipes:
+    get:
+      operationId: getTagRecipes
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: \S
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoRecipeDtoPreview"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Tag
+      security:
+      - Token:
+        - User
+  /v3/tokens:
+    get:
+      operationId: getAllTokens
+      parameters:
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoTokenDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Token
+      security:
+      - Token:
+        - User
+  /v3/tokens/{id}:
+    delete:
+      operationId: deleteToken
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Token
+      security:
+      - Token:
+        - User
+  /v3/units:
+    get:
+      operationId: getUnitsByLanguage
+      parameters:
+      - name: language
+        in: query
+        schema:
+          type: string
+          pattern: \S
+        required: true
+      - name: orderBy
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/SearchOrderBy"
+          - type: "null"
+        required: false
+      - name: orderDirection
+        in: query
+        schema:
+          anyOf:
+          - $ref: "#/components/schemas/Direction"
+          - type: "null"
+        required: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageableDtoUnitLocalizedDto"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Unit
+      security:
+      - Token:
+        - User
+  /v3/version:
+    get:
+      operationId: getVersion
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExceptionDto"
+      tags:
+      - Version
+info:
+  title: FlavorMate API
+  version: 7.0.0
+  license:
+    name: AGPL-3.0
+    url: https://www.gnu.org/licenses/agpl-3.0.html
