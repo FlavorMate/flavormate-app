@@ -8,24 +8,30 @@ abstract class UValidator {
     return EString.isEmpty(input);
   }
 
+  /// The same rules as on the server. Spaces around the address are allowed, as
+  /// keyboards add them. Remove them before sending it.
   static bool isMail(String input) {
+    final address = input.trim();
     final emailRegex = RegExp(
-      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+      r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@"
+      r'[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?'
+      r'(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$',
     );
 
-    return emailRegex.hasMatch(input);
+    return address.length <= 254 && emailRegex.hasMatch(address);
   }
 
   static bool isEqual(String input, String compare) {
     return input == compare;
   }
 
+  /// The same rules as on the server.
   static bool isSecure(String input) {
-    final passwordRegex = RegExp(
-      r'(?=.*[A-Z])(?=.*[!@#.$&*-])(?=.*[0-9])(?=.*[a-z]).{8,}',
-    );
-
-    return passwordRegex.hasMatch(input);
+    return input.length >= 8 &&
+        input.contains(RegExp('[a-z]')) &&
+        input.contains(RegExp('[A-Z]')) &&
+        input.contains(RegExp('[0-9]')) &&
+        input.contains(RegExp('[^a-zA-Z0-9_]'));
   }
 
   static bool isNumber(String input) {

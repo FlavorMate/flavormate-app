@@ -837,5 +837,5 @@
   "validator__is_equal": "Die Eingaben stimmen nicht überein.",
   "validator__is_http_url": "Bitte gib eine gültige Adresse ein.",
   "validator__is_number": "Bitte gib eine Zahl ein.",
-  "validator__is_secure": "Mindestens ein Groß- und Kleinbuchstabe, ein Sonderzeichen und eine Zahl."
+  "validator__is_secure": "Mindestens 8 Zeichen mit einem Groß- und einem Kleinbuchstaben, einer Zahl und einem Sonderzeichen."
 }

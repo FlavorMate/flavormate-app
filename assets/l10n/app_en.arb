@@ -837,5 +837,5 @@
   "validator__is_equal": "The inputs don't match.",
   "validator__is_http_url": "Please enter a valid address.",
   "validator__is_number": "Please enter a number.",
-  "validator__is_secure": "At least one uppercase and lowercase letter, one special character, and one number."
+  "validator__is_secure": "At least 8 characters with an uppercase and a lowercase letter, a number, and a special character."
 }

@@ -82,6 +82,7 @@ class _FTextFormFieldState extends State<FTextFormField> {
       autocorrect: widget.autocorrect,
       decoration: InputDecoration(
         border: const OutlineInputBorder(),
+        errorMaxLines: 5,
         label: widget.label != null ? Text(widget.label!) : null,
         suffixIcon: showClear ? suffix : null,
         prefixIcon: widget.prefix,

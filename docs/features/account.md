@@ -11,7 +11,7 @@ Select your picture on the home page to open the account dialog. From there you 
 
 ## Change your password
 
-A password needs at least 8 characters, with an uppercase letter, a lowercase letter, a number and one of these special characters: `! @ # . $ & * -`
+A password needs at least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character, for example `!` or `?`. An underscore doesn't count as one.
 
 Changing your password logs out all your other devices. They can keep access for a few minutes (5 by default).
 

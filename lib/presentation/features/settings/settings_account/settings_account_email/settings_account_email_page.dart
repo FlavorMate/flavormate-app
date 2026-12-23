@@ -122,8 +122,8 @@ class _SettingsAccountEmailPageState
                         }
 
                         if (!UValidator.isEqual(
-                          value!,
-                          _newMail1Controller.text,
+                          value!.trim(),
+                          _newMail1Controller.text.trim(),
                         )) {
                           return context.l10n.validator__is_equal;
                         }
@@ -161,7 +161,7 @@ class _SettingsAccountEmailPageState
         .read(widget.provider.notifier)
         .putAccountsId(
           AccountUpdateDto(
-            email: _newMail1Controller.text,
+            email: _newMail1Controller.text.trim(),
             oldPassword: _passwordController.text,
           ),
         );

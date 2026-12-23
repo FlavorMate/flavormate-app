@@ -99,6 +99,7 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
                     context.l10n.auth_register_page__password,
                   ),
                   border: const OutlineInputBorder(),
+                  errorMaxLines: 5,
                 ),
                 autocorrect: false,
                 obscureText: true,
@@ -142,7 +143,7 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
             data: {
               'displayName': _displayNameController.text,
               'username': _usernameController.text,
-              'email': _mailController.text,
+              'email': _mailController.text.trim(),
               'password': _passwordController.text,
             },
           );
