@@ -22,6 +22,7 @@ import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_icon.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -186,10 +187,14 @@ class _RecipeExportItemPageState extends ConsumerState<RecipeExportItemPage>
 
     bool shareResult;
     try {
-      await FilePicker.saveFile(
+      final path = await FilePicker.saveFile(
         fileName: response.data!.fileName,
         bytes: response.data!.bytes,
       );
+
+      // The user cancelled. In the browser, there is never a path
+      if (path == null && !kIsWeb) return;
+
       shareResult = true;
     } catch (e) {
       shareResult = false;
