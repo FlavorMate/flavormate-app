@@ -88,6 +88,8 @@ class _RecipeSearchState extends ConsumerState<StoryEditorItemRecipeSearch> {
                     title: Text(suggestion.label),
                     leading: const Icon(Symbols.book_rounded),
                     onTap: () {
+                      // Otherwise, the search covers the message if saving fails
+                      close();
                       widget.onTap(suggestion.id);
                     },
                   );
