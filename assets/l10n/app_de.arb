@@ -235,7 +235,7 @@
   "f_recipe_nutrition_layout__title": "Nährwerte",
   "f_recipe_nutrition_table__title": "Nährwerte",
   "f_recipe_published__open_original": "Rezeptquelle öffnen",
-  "f_recipe_published__open_original_warning": "Du verlässt diese App.\n\n„{url}“ wird in deinem Browser geöffnet.\n\nFlavorMate ist nicht für den Inhalt verantwortlich.",
+  "f_recipe_published__open_original_warning": "Du verlässt diese App.\n\n`{url}` wird in deinem Browser geöffnet.\n\nFlavorMate ist nicht für den Inhalt verantwortlich.",
   "@f_recipe_published__open_original_warning": {
     "placeholders": {
       "url": {

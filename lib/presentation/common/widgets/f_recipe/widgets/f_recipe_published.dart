@@ -92,6 +92,7 @@ class FRecipePublished extends StatelessWidget {
     final response = await openConfirmDialog(
       context,
       title: context.l10n.f_recipe_published__open_original_warning_title,
+      content: context.l10n.f_recipe_published__open_original_warning(url!),
     );
 
     if (response != true) return;
