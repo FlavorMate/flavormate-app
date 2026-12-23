@@ -71,11 +71,7 @@ Add [[250]] ml of milk and stir for 5 minutes.
 
 If someone doubles the serving, they read "Add 500 ml of milk and stir for 5 minutes."
 
-Only put a number between the brackets, without the unit, and write decimals with a point: `[[1.5]]`.
-
-!!! warning "Don't end a step with a scaled number"
-
-    In the current version, the instructions can't be displayed if a step ends right after the brackets, as in `Add [[250]] g`. Write a few more words after the number, and check the preview before you upload.
+Only put a number between the brackets, without the unit. Decimals work with a point or a comma, such as `[[1.5]]`. If it isn't a number, the text stays as it is, including the brackets.
 
 ## Add nutrition
 

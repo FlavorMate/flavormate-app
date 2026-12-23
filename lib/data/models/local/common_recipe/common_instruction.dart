@@ -6,6 +6,8 @@ part 'common_instruction.mapper.dart';
 
 @MappableClass()
 class CommonInstruction with CommonInstructionMappable {
+  static final _amountPattern = RegExp(r'\[\[([^\[\]]*)\]\]');
+
   final String id;
   final String label;
   final int index;
@@ -34,27 +36,16 @@ class CommonInstruction with CommonInstructionMappable {
     );
   }
 
+  /// Scales the amounts in double square brackets, such as `[[250]]`.
   String format(double amountFactor) {
-    var value = label;
+    return label.replaceAllMapped(_amountPattern, (match) {
+      final amount = double.tryParse(match[1]!.replaceAll(',', '.'));
 
-    int lIndex = -1;
-    int rIndex = -1;
-    do {
-      lIndex = value.indexOf('[[', lIndex + 1);
-      rIndex = value.indexOf(']]', rIndex + 1);
+      // Leave everything that isn't a number as it is
+      if (amount == null) return match[0]!;
 
-      if (lIndex != -1) {
-        var foundText = value.substring(lIndex + 2, rIndex);
-        double newValue = double.tryParse(foundText) ?? 1;
-        newValue = newValue * (amountFactor);
-        value = value.replaceAll(
-          '[[$foundText]]',
-          newValue % 1 == 0
-              ? newValue.toStringAsFixed(0)
-              : newValue.toStringAsFixed(2),
-        );
-      }
-    } while (lIndex != -1);
-    return value;
+      final value = amount * amountFactor;
+      return value.toStringAsFixed(value % 1 == 0 ? 0 : 2);
+    });
   }
 }
