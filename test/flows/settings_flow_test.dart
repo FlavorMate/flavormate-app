@@ -234,8 +234,6 @@ void main() {
 
   testFlow(
     'Deleting the avatar fails',
-    knownBug: '99, nothing is shown',
-    prepare: (server) => server.failNext('DELETE /v3/accounts/{id}/avatar'),
     (app) async {
       final l10n = app.l10n;
       await app.openAccountDialog();
@@ -244,11 +242,34 @@ void main() {
       await app.tap(l10n.avatar_dialog__change);
       await app.wait(const Duration(seconds: 5));
       await app.tap(Symbols.camera_alt_rounded);
+      app.server.online = false;
       await app.tap(l10n.avatar_dialog__delete);
-      await app.step('Failed');
       app.sees(l10n.avatar_utils__change_avatar_failure);
+      await app.step('Failed');
+
+      // The account is still shown
+      app.server.online = true;
+      await app.tap(Symbols.camera_alt_rounded);
+      await app.tap(l10n.avatar_dialog__delete);
+      app.sees(l10n.avatar_utils__change_avatar_success);
+      expect(app.server.accounts.single['avatar'], isNull);
     },
   );
+
+  testFlow('Changing the diet without a connection', (app) async {
+    final l10n = app.l10n;
+    await app.openAccountSettings();
+    await app.tap(l10n.settings_account_page__change_diet);
+    app.server.online = false;
+    await app.tap(l10n.diet__vegan);
+    app.sees(l10n.settings_account_page__change_diet_failure);
+    app.sees(l10n.diet__vegan);
+    await app.step('Failed');
+
+    app.server.online = true;
+    await app.tap(l10n.diet__vegan);
+    app.sees(l10n.settings_account_page__change_diet_success);
+  });
 
   testFlow(
     'Changing the theme',
