@@ -139,6 +139,9 @@ class _RecipeEditorIngredientPageState
                     label: context
                         .l10n
                         .recipe_editor_item_ingredient_groups_item_ingredient_page__amount,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     onChanged: setAmount,
                     clear: () => setAmount(''),
                   ),

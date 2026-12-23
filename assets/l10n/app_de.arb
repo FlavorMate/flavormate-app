@@ -341,7 +341,7 @@
   "lang_en": "Englisch",
   "library_item_info_header__private": "Privat",
   "library_item_info_header__public": "Öffentlich",
-  "library_item_info_header__subscribers": "{count} Abonnenten",
+  "library_item_info_header__subscribers": "{count, plural, =1{1 Abonnent} other{{count} Abonnenten}}",
   "@library_item_info_header__subscribers": {
     "placeholders": {
       "count": {
@@ -451,6 +451,7 @@
   "recipe_editor_item_diet_page__title": "Ernährungsweise",
   "recipe_editor_item_durations_page__cook_time": "Kochzeit",
   "recipe_editor_item_durations_page__description": "Lege die Vorbereitungs-, Koch- und Ruhezeiten für dein Rezept fest.",
+  "recipe_editor_item_durations_page__not_set": "Nicht angegeben",
   "recipe_editor_item_durations_page__prep_time": "Vorbereitungszeit",
   "recipe_editor_item_durations_page__rest_time": "Ruhezeit",
   "recipe_editor_item_durations_page__title": "Zeitangaben",

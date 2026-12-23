@@ -347,7 +347,7 @@ class _DNutritionState
           FTextFormField(
             controller: _energyKcalController,
             label: context.l10n.nutrition__kcal,
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             readOnly: !enableCustom,
             validators: validate,
             prefix: Icon(NutritionType.energyKcal.icon),
@@ -356,7 +356,7 @@ class _DNutritionState
           FTextFormField(
             controller: _carbohydratesController,
             label: '${context.l10n.nutrition__carbohydrates} (g)',
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             readOnly: !enableCustom,
             validators: validate,
             prefix: Icon(NutritionType.carbohydrates.icon),
@@ -364,7 +364,7 @@ class _DNutritionState
           FTextFormField(
             controller: _sugarsController,
             label: '${context.l10n.nutrition__sugars} (g)',
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             readOnly: !enableCustom,
             validators: validate,
             prefix: Icon(NutritionType.sugars.icon),
@@ -373,7 +373,7 @@ class _DNutritionState
           FTextFormField(
             controller: _fatController,
             label: '${context.l10n.nutrition__fats} (g)',
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             readOnly: !enableCustom,
             validators: validate,
             prefix: Icon(NutritionType.fat.icon),
@@ -381,7 +381,7 @@ class _DNutritionState
           FTextFormField(
             controller: _saturatedFatController,
             label: '${context.l10n.nutrition__fats_saturated} (g)',
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             readOnly: !enableCustom,
             validators: validate,
             prefix: Icon(NutritionType.saturatedFat.icon),
@@ -390,7 +390,7 @@ class _DNutritionState
           FTextFormField(
             controller: _fiberController,
             label: '${context.l10n.nutrition__fibers} (g)',
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             readOnly: !enableCustom,
             validators: validate,
             prefix: Icon(NutritionType.fiber.icon),
@@ -398,7 +398,7 @@ class _DNutritionState
           FTextFormField(
             controller: _proteinsController,
             label: '${context.l10n.nutrition__proteins} (g)',
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             readOnly: !enableCustom,
             validators: validate,
             prefix: Icon(NutritionType.proteins.icon),
@@ -406,7 +406,7 @@ class _DNutritionState
           FTextFormField(
             controller: _saltController,
             label: '${context.l10n.nutrition__salt} (g)',
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             readOnly: !enableCustom,
             validators: validate,
             prefix: Icon(NutritionType.salt.icon),
@@ -414,7 +414,7 @@ class _DNutritionState
           FTextFormField(
             controller: _sodiumController,
             label: '${context.l10n.nutrition__sodium} (g)',
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             readOnly: !enableCustom,
             validators: validate,
             prefix: Icon(NutritionType.sodium.icon),

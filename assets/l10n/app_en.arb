@@ -341,7 +341,7 @@
   "lang_en": "English",
   "library_item_info_header__private": "Private",
   "library_item_info_header__public": "Public",
-  "library_item_info_header__subscribers": "{count} subscribers",
+  "library_item_info_header__subscribers": "{count, plural, =1{1 subscriber} other{{count} subscribers}}",
   "@library_item_info_header__subscribers": {
     "placeholders": {
       "count": {
@@ -451,6 +451,7 @@
   "recipe_editor_item_diet_page__title": "Dietary preference",
   "recipe_editor_item_durations_page__cook_time": "Cook time",
   "recipe_editor_item_durations_page__description": "Set the prep, cook, and rest times for your recipe.",
+  "recipe_editor_item_durations_page__not_set": "Not set",
   "recipe_editor_item_durations_page__prep_time": "Preparation time",
   "recipe_editor_item_durations_page__rest_time": "Rest time",
   "recipe_editor_item_durations_page__title": "Durations",

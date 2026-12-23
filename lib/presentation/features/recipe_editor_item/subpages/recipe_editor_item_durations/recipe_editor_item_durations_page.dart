@@ -109,7 +109,7 @@ class _RecipeEditorItemDurationsPageState
                                 label: context
                                     .l10n
                                     .recipe_editor_item_durations_page__prep_time,
-                                subLabel: _prepTime.beautify2(context),
+                                subLabel: _describe(_prepTime),
                                 leading: const FTileIcon(
                                   icon: Symbols.countertops_rounded,
                                 ),
@@ -119,7 +119,7 @@ class _RecipeEditorItemDurationsPageState
                                 label: context
                                     .l10n
                                     .recipe_editor_item_durations_page__cook_time,
-                                subLabel: _cookTime.beautify2(context),
+                                subLabel: _describe(_cookTime),
                                 leading: const FTileIcon(
                                   icon: Symbols.skillet_rounded,
                                 ),
@@ -129,7 +129,7 @@ class _RecipeEditorItemDurationsPageState
                                 label: context
                                     .l10n
                                     .recipe_editor_item_durations_page__rest_time,
-                                subLabel: _restTime.beautify2(context),
+                                subLabel: _describe(_restTime),
                                 leading: const FTileIcon(
                                   icon: Symbols.snooze_rounded,
                                 ),
@@ -148,6 +148,13 @@ class _RecipeEditorItemDurationsPageState
         ),
       );
     }
+  }
+
+  String _describe(Duration duration) {
+    if (duration == Duration.zero) {
+      return context.l10n.recipe_editor_item_durations_page__not_set;
+    }
+    return duration.beautify(context);
   }
 
   void setPrepTime() async {
