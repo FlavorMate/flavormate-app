@@ -499,6 +499,7 @@
     }
   },
   "recipe_editor_item_ingredient_groups_page__on_empty": "There aren't any ingredient groups yet.",
+  "recipe_editor_item_ingredient_groups_page__on_error": "Error while loading ingredient groups.",
   "recipe_editor_item_ingredient_groups_page__title": "Ingredient groups",
   "recipe_editor_item_instruction_groups_item_instruction_page__delete": "Delete instruction?",
   "recipe_editor_item_instruction_groups_item_instruction_page__label": "Instruction",
@@ -517,6 +518,7 @@
     }
   },
   "recipe_editor_item_instruction_groups_page__on_empty": "There aren't any instruction groups yet.",
+  "recipe_editor_item_instruction_groups_page__on_error": "Error while loading instruction groups.",
   "recipe_editor_item_instruction_groups_page__title": "Instruction groups",
   "recipe_editor_item_origin_page__hint_1": "If this recipe comes from a website, enter the address (URL) below to display a reference.",
   "recipe_editor_item_origin_page__label": "URL",

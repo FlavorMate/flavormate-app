@@ -499,6 +499,7 @@
     }
   },
   "recipe_editor_item_ingredient_groups_page__on_empty": "Es gibt noch keine Zutatengruppen.",
+  "recipe_editor_item_ingredient_groups_page__on_error": "Fehler beim Laden der Zutatengruppen.",
   "recipe_editor_item_ingredient_groups_page__title": "Zutatengruppen",
   "recipe_editor_item_instruction_groups_item_instruction_page__delete": "Schritt löschen?",
   "recipe_editor_item_instruction_groups_item_instruction_page__label": "Schritt",
@@ -517,6 +518,7 @@
     }
   },
   "recipe_editor_item_instruction_groups_page__on_empty": "Es gibt noch keine Schrittgruppen.",
+  "recipe_editor_item_instruction_groups_page__on_error": "Fehler beim Laden der Schrittgruppen.",
   "recipe_editor_item_instruction_groups_page__title": "Schrittgruppen",
   "recipe_editor_item_origin_page__hint_1": "Wenn dieses Rezept von einer Website stammt, gib die Adresse (URL) unten ein, um eine Quelle anzuzeigen.",
   "recipe_editor_item_origin_page__label": "URL",

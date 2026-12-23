@@ -61,51 +61,60 @@ class _RecipeEditorItemIngredientGroupsPageState
         label: context.l10n.recipe_editor_item_ingredient_groups_page__create,
         onPressed: createGroup,
       ),
-      builder: (_, data) => FFixedResponsive(
-        child: Column(
-          spacing: PADDING,
-          children: [
-            Expanded(
-              child: Card.outlined(
-                child: ReorderableListView.builder(
-                  scrollController: _scrollController,
-                  buildDefaultDragHandles: false,
-                  itemBuilder: (context, index) {
-                    final group = data.elementAt(index);
-                    return FRoundedListTile(
-                      key: ValueKey(group.id),
-                      onTap: () => openGroup(group.id),
-                      title: Text(getName(context, group.label, index)),
-                      trailing: Row(
-                        spacing: PADDING,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          FProgressColor(
-                            state: group.validPercent,
-                            dynamicColors: true,
-                          ),
-                          ReorderableDragStartListener(
-                            index: index,
-                            child: const Icon(Symbols.reorder_rounded),
-                          ),
-                        ],
+      builder: (_, data) => data.isEmpty
+          ? Center(
+              child: FEmptyMessage(
+                title: context
+                    .l10n
+                    .recipe_editor_item_ingredient_groups_page__on_empty,
+                icon: IconConstants.emptyIcon,
+              ),
+            )
+          : FFixedResponsive(
+              child: Column(
+                spacing: PADDING,
+                children: [
+                  Expanded(
+                    child: Card.outlined(
+                      child: ReorderableListView.builder(
+                        scrollController: _scrollController,
+                        buildDefaultDragHandles: false,
+                        itemBuilder: (context, index) {
+                          final group = data.elementAt(index);
+                          return FRoundedListTile(
+                            key: ValueKey(group.id),
+                            onTap: () => openGroup(group.id),
+                            title: Text(getName(context, group.label, index)),
+                            trailing: Row(
+                              spacing: PADDING,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                FProgressColor(
+                                  state: group.validPercent,
+                                  dynamicColors: true,
+                                ),
+                                ReorderableDragStartListener(
+                                  index: index,
+                                  child: const Icon(Symbols.reorder_rounded),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                        itemCount: data.length,
+                        onReorderItem: reorder,
                       ),
-                    );
-                  },
-                  itemCount: data.length,
-                  onReorderItem: reorder,
-                ),
+                    ),
+                  ),
+
+                  /// Needed to prevent list behind FAB
+                  const SizedBox(height: 56),
+                ],
               ),
             ),
-
-            /// Needed to prevent list behind FAB
-            const SizedBox(height: 56),
-          ],
-        ),
-      ),
       onError: FEmptyMessage(
-        title: context.l10n.recipe_editor_item_ingredient_groups_page__on_empty,
-        icon: IconConstants.emptyIcon,
+        title: context.l10n.recipe_editor_item_ingredient_groups_page__on_error,
+        icon: IconConstants.errorIcon,
       ),
     );
   }
