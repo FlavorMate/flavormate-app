@@ -18,8 +18,8 @@ import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_content_side_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -65,9 +65,9 @@ class _CategoriesItemPageState extends ConsumerState<CategoriesItemPage>
         scrollController: _scrollController,
         title: category.value?.label ?? '',
         actions: [
-          M3EIconButton(
-            variant: .standard,
+          FSymbolButton(
             onPressed: handleFilterDialog,
+            label: context.l10n.btn_filter,
             icon: const Icon(Symbols.filter_alt_rounded),
           ),
         ],

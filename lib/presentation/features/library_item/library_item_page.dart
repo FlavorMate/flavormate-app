@@ -18,6 +18,7 @@ import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_menu_anchor.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/features/library_item/dialogs/edit_book_dialog.dart';
 import 'package:flavormate/presentation/features/library_item/providers/p_library_item.dart';
 import 'package:flavormate/presentation/features/library_item/widgets/library_item_info_header.dart';
@@ -72,8 +73,8 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
         title: data.book.label,
         scrollController: _scrollController,
         actions: [
-          M3EIconButton(
-            variant: .standard,
+          FSymbolButton(
+            label: context.l10n.btn_filter,
             icon: const Icon(Symbols.filter_alt_rounded),
             onPressed: handleFilterDialog,
           ),

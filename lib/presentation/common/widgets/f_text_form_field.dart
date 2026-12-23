@@ -119,7 +119,11 @@ class _ClearButton extends StatelessWidget {
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: clear,
-        child: Icon(Symbols.delete_rounded, color: context.blendedColors.error),
+        child: Icon(
+          Symbols.delete_rounded,
+          color: context.blendedColors.error,
+          semanticLabel: context.l10n.btn_clear,
+        ),
       ),
     );
   }

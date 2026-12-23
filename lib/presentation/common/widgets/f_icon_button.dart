@@ -9,6 +9,9 @@ class FIconButton extends StatelessWidget {
   final IconData icon;
 
   final String? label;
+
+  /// The name of a button without a [label].
+  final String? tooltip;
   final double? width;
   final double height;
 
@@ -16,6 +19,7 @@ class FIconButton extends StatelessWidget {
     required this.onPressed,
     required this.icon,
     this.label,
+    this.tooltip,
     this.height = 40,
     this.width,
     super.key,
@@ -27,13 +31,16 @@ class FIconButton extends StatelessWidget {
       return SizedBox(
         height: height,
         width: height,
-        child: M3EIconButton(
-          variant: .filled,
-          icon: Icon(
-            icon,
-            color: FTextColor.filledButton.getThemeColor(context),
+        child: MergeSemantics(
+          child: M3EIconButton(
+            variant: .filled,
+            tooltip: tooltip,
+            icon: Icon(
+              icon,
+              color: FTextColor.filledButton.getThemeColor(context),
+            ),
+            onPressed: onPressed,
           ),
-          onPressed: onPressed,
         ),
       );
     } else {

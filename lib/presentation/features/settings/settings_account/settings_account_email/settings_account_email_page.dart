@@ -60,6 +60,7 @@ class _SettingsAccountEmailPageState
         size: .regular,
         onPressed: updateValue,
         icon: const Icon(Symbols.save_rounded),
+        tooltip: context.l10n.btn_save,
       ),
       body: SafeArea(
         child: FResponsive(

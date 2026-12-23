@@ -122,6 +122,7 @@
   "btn_apply": "Anwenden",
   "btn_back": "Zurück",
   "btn_cancel": "Abbrechen",
+  "btn_clear": "Leeren",
   "btn_close": "Schließen",
   "btn_continue": "Weiter",
   "btn_delete": "Löschen",
@@ -135,9 +136,13 @@
   "btn_logout": "Abmelden",
   "btn_next": "Weiter",
   "btn_no": "Nein",
+  "btn_previous": "Zurück",
+  "btn_publish": "Veröffentlichen",
   "btn_register": "Registrieren",
+  "btn_remove": "Entfernen",
   "btn_remove_all": "Alle entfernen",
   "btn_save": "Speichern",
+  "btn_share": "Teilen",
   "btn_show_more": "Mehr anzeigen",
   "btn_web": "Web",
   "btn_yes": "Ja",
@@ -188,6 +193,7 @@
   "color__event__summer_2026": "Sommer 2026",
   "color__event__winter_2025": "Winter 2025",
   "common__save_on_error": "Deine Änderungen konnten nicht gespeichert werden. Prüfe deine Verbindung und versuche es noch einmal.",
+  "common__show_picture": "Bild anzeigen",
   "course__appetizer": "Vorspeise",
   "course__bakery": "Backwaren",
   "course__dessert": "Nachspeise",
@@ -230,6 +236,8 @@
   "f_recipe_guided_dialog__options__font_title": "Fonteinstellungen",
   "f_recipe_guided_dialog__options__increase_font__title": "Font vergrößern",
   "f_recipe_guided_dialog__options__title": "Optionen",
+  "f_recipe_ingredient_group_list__less": "Weniger",
+  "f_recipe_ingredient_group_list__more": "Mehr",
   "f_recipe_ingredient_group_list__title": "Zutatengruppen",
   "f_recipe_ingredient_list__amount": "Menge",
   "f_recipe_ingredient_list__ingredient": "Zutat",
@@ -258,6 +266,14 @@
       "value": {
         "example": "1",
         "type": "num"
+      }
+    }
+  },
+  "f_recipe_ratings__stars": "{value, plural, =1{1 Stern} other{{value} Sterne}}",
+  "@f_recipe_ratings__stars": {
+    "placeholders": {
+      "value": {
+        "type": "int"
       }
     }
   },
@@ -731,6 +747,7 @@
   "settings_account_sessions_info_dialog__revoked": "Widerrufen",
   "settings_account_sessions_info_dialog__title": "Informationen",
   "settings_account_sessions_info_dialog__version": "App-Version",
+  "settings_account_sessions_page__delete_all": "Alle anderen Sitzungen beenden",
   "settings_account_sessions_page__delete_all_failure": "Sitzungen konnten nicht beendet werden.",
   "settings_account_sessions_page__delete_all_hint": "Alle anderen Geräte werden abgemeldet.",
   "settings_account_sessions_page__delete_all_success": "Sitzungen erfolgreich beendet.",
@@ -807,6 +824,7 @@
   "suggestion_page__hint__bakery": "Lust auf etwas Süßes? Hier sind zufällige Backrezepte für dich.",
   "suggestion_page__hint__main_dish": "Was kochen wir heute? Entdecke zufällige Hauptgerichte.",
   "suggestion_page__on_empty": "Vorschläge konnten nicht geladen werden.",
+  "suggestion_page__refresh": "Andere Vorschläge",
   "suggestion_page__title": "Vorschläge",
   "suggestion_page__title_bakery": "Backrezepte",
   "suggestion_page__title_cooking": "Kochrezepte",

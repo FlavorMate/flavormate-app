@@ -40,34 +40,41 @@ class FCircleAvatar extends ConsumerWidget {
     CacheImageProvider? image,
     String initials,
   ) {
-    return SizedBox(
-      height: radius * 2,
-      width: radius * 2,
-      child: M3EButton(
-        onPressed: onTap,
-        decoration: .styleFrom(
-          backgroundBuilder: (_, _, _) => Material(
-            color: context.colorScheme.primary,
-            child: Stack(
-              fit: .expand,
-              children: [
-                Center(
-                  child: Text(
-                    initials,
-                    style: context.textTheme.bodyMedium!.copyWith(
-                      fontSize: radius,
-                      color: context.colorScheme.onPrimary,
+    return MergeSemantics(
+      child: Semantics(
+        label: account.displayName,
+        child: SizedBox(
+          height: radius * 2,
+          width: radius * 2,
+          child: M3EButton(
+            onPressed: onTap,
+            decoration: .styleFrom(
+              backgroundBuilder: (_, _, _) => Material(
+                color: context.colorScheme.primary,
+                child: Stack(
+                  fit: .expand,
+                  children: [
+                    Center(
+                      child: Text(
+                        initials,
+                        // The whole name is read instead
+                        semanticsLabel: '',
+                        style: context.textTheme.bodyMedium!.copyWith(
+                          fontSize: radius,
+                          color: context.colorScheme.onPrimary,
+                        ),
+                      ),
                     ),
-                  ),
+                    ?image?.let(
+                      (it) => Image(
+                        image: it,
+                        fit: .cover,
+                      ),
+                    ),
+                    ?child,
+                  ],
                 ),
-                ?image?.let(
-                  (it) => Image(
-                    image: it,
-                    fit: .cover,
-                  ),
-                ),
-                ?child,
-              ],
+              ),
             ),
           ),
         ),

@@ -140,7 +140,10 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
                             cursor: SystemMouseCursors.click,
                             child: GestureDetector(
                               onTap: () => removeUrl(index),
-                              child: const Icon(Symbols.close_rounded),
+                              child: Icon(
+                                Symbols.close_rounded,
+                                semanticLabel: context.l10n.btn_remove,
+                              ),
                             ),
                           ),
                         ),
@@ -162,7 +165,10 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
                             cursor: SystemMouseCursors.click,
                             child: GestureDetector(
                               onTap: () => removeFile(index),
-                              child: const Icon(Symbols.close_rounded),
+                              child: Icon(
+                                Symbols.close_rounded,
+                                semanticLabel: context.l10n.btn_remove,
+                              ),
                             ),
                           ),
                         ),

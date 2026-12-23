@@ -6,6 +6,7 @@ import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
 import 'package:flavormate/presentation/common/widgets/f_image_card.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -132,9 +133,9 @@ class _FCarouselState<T> extends ConsumerState<FCarousel<T>> {
                           ),
                         ),
                       ),
-                      M3EIconButton(
-                        variant: .standard,
+                      FSymbolButton(
                         onPressed: widget.onShowAll,
+                        label: context.l10n.btn_show_more,
                         icon: const Icon(Symbols.arrow_forward_rounded),
                       ),
                     ],
@@ -160,13 +161,20 @@ class _FCarouselState<T> extends ConsumerState<FCarousel<T>> {
                             for (final item in widget.data)
                               MouseRegion(
                                 cursor: SystemMouseCursors.click,
-                                child: FImageCard(
-                                  label: widget.labelSelector?.call(item),
-                                  subLabel: widget.subLabelSelector?.call(item),
-                                  coverSelector: (_) => widget.coverSelector
-                                      .call(item, resolution),
-                                  contentWidth: biggestCell,
-                                  imageType: widget.imageType,
+                                child: Semantics(
+                                  label: widget.labelSelector == null
+                                      ? context.l10n.common__show_picture
+                                      : null,
+                                  child: FImageCard(
+                                    label: widget.labelSelector?.call(item),
+                                    subLabel: widget.subLabelSelector?.call(
+                                      item,
+                                    ),
+                                    coverSelector: (_) => widget.coverSelector
+                                        .call(item, resolution),
+                                    contentWidth: biggestCell,
+                                    imageType: widget.imageType,
+                                  ),
                                 ),
                               ),
                           ],

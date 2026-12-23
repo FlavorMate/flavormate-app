@@ -20,6 +20,7 @@ import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/features/settings/settings_account/settings_account_sessions/dialogs/settings_account_sessions_info_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,9 +79,9 @@ class _SettingsAccountSessionsPageState
         scrollController: _scrollController,
         title: context.l10n.settings_account_sessions_page__title,
         actions: [
-          M3EIconButton(
-            variant: .standard,
+          FSymbolButton(
             onPressed: handleFilterDialog,
+            label: context.l10n.btn_filter,
             icon: const Icon(Symbols.filter_alt_rounded),
           ),
         ],
@@ -88,6 +89,7 @@ class _SettingsAccountSessionsPageState
       floatingActionButton: M3EFab(
         size: .regular,
         onPressed: () => deleteAllSessionsButCurrent(),
+        tooltip: context.l10n.settings_account_sessions_page__delete_all,
         icon: const Icon(Symbols.logout_rounded),
       ),
       body: SafeArea(
@@ -139,16 +141,14 @@ class _SettingsAccountSessionsPageState
                             subLabel: link.createdAt.formatter.dateTime
                                 .yyMMddHHmm(context),
                             onTap: () => openInfoDialog(context, link),
-                            trailing: M3EIconButton(
-                              variant: .standard,
-                              onPressed: currentSession
-                                  ? null
-                                  : () => deleteSession(link),
-                              icon: Icon(
-                                Symbols.delete_rounded,
-                                color: context.blendedColors.error,
-                              ),
-                            ),
+                            trailing: FSymbolButton(
+                                    onPressed: currentSession ? null : () => deleteSession(link),
+                                    label: context.l10n.btn_delete,
+                                    icon: Icon(
+                                      Symbols.delete_rounded,
+                                      color: context.blendedColors.error,
+                                    ),
+                                  ),
                           ),
                         );
                       },

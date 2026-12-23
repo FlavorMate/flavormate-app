@@ -62,11 +62,13 @@ class FRecipeIngredientGroupList extends StatelessWidget {
             children: [
               FIconButton(
                 onPressed: decreaseServing,
+                tooltip: context.l10n.f_recipe_ingredient_group_list__less,
                 icon: Symbols.remove_rounded,
               ),
               Text('${newAmount.beautify} $servingLabel'),
               FIconButton(
                 onPressed: increaseServing,
+                tooltip: context.l10n.f_recipe_ingredient_group_list__more,
                 icon: Symbols.add_rounded,
               ),
             ],

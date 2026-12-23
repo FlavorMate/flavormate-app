@@ -61,6 +61,7 @@ class _RecipeEditorPreviewPageState
       floatingActionButtonBuilder: (_, _) => M3EFab(
         size: .regular,
         onPressed: uploadRecipe,
+        tooltip: context.l10n.btn_publish,
         icon: const Icon(Symbols.upload_rounded),
       ),
       builder: (context, data) => FRecipe(

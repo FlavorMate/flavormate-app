@@ -1,7 +1,7 @@
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -70,9 +70,9 @@ class FAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   Widget? _maybeBackButton(BuildContext context, {bool showHome = false}) {
     if (kIsTest) {
-      return M3EIconButton(
-        variant: .standard,
+      return FSymbolButton(
         onPressed: () {},
+        label: MaterialLocalizations.of(context).backButtonTooltip,
         icon: const Icon(Symbols.arrow_back_rounded),
       );
     }
@@ -80,19 +80,18 @@ class FAppBar extends StatelessWidget implements PreferredSizeWidget {
     final canPop = Navigator.maybeOf(context)?.canPop() ?? false;
     if (!canPop) {
       return showHome
-          ? M3EIconButton(
-              variant: .standard,
+          ? FSymbolButton(
               onPressed: () => context.routes.home(replace: true),
+              label: context.l10n.main_layout__home,
               icon: const Icon(Symbols.home_rounded),
             )
           : null;
     }
 
-    return M3EIconButton(
-      variant: .standard,
+    return FSymbolButton(
       icon: const BackButtonIcon(),
       onPressed: () => Navigator.maybeOf(context)?.maybePop(),
-      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      label: MaterialLocalizations.of(context).backButtonTooltip,
     );
   }
 }

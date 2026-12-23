@@ -7,8 +7,8 @@ import 'package:flavormate/presentation/common/widgets/f_guide_card/f_guide_card
 import 'package:flavormate/presentation/common/widgets/f_recipe/dialogs/f_recipe_guided_dialog_action_row.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_durations_table.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_ingredient_group_list.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,9 +76,9 @@ class FRecipeGuidedDesktopDialog extends StatelessWidget {
                               context.l10n.f_recipe_durations,
                               style: .titleLarge,
                             ),
-                            M3EIconButton(
-                              variant: .standard,
+                            FSymbolButton(
                               onPressed: onDurationCard,
+                              label: context.l10n.btn_close,
                               icon: const Icon(Symbols.close_rounded),
                             ),
                           ],
@@ -104,9 +104,9 @@ class FRecipeGuidedDesktopDialog extends StatelessWidget {
                                 context.l10n.f_recipe_ingredients,
                                 style: .titleLarge,
                               ),
-                              M3EIconButton(
-                                variant: .standard,
+                              FSymbolButton(
                                 onPressed: onIngredientCard,
+                                label: context.l10n.btn_close,
                                 icon: const Icon(Symbols.close_rounded),
                               ),
                             ],

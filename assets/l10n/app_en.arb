@@ -122,6 +122,7 @@
   "btn_apply": "Apply",
   "btn_back": "Back",
   "btn_cancel": "Cancel",
+  "btn_clear": "Clear",
   "btn_close": "Close",
   "btn_continue": "Continue",
   "btn_delete": "Delete",
@@ -135,9 +136,13 @@
   "btn_logout": "Log out",
   "btn_next": "Next",
   "btn_no": "No",
+  "btn_previous": "Previous",
+  "btn_publish": "Publish",
   "btn_register": "Register",
+  "btn_remove": "Remove",
   "btn_remove_all": "Remove all",
   "btn_save": "Save",
+  "btn_share": "Share",
   "btn_show_more": "Show more",
   "btn_web": "Web",
   "btn_yes": "Yes",
@@ -188,6 +193,7 @@
   "color__event__summer_2026": "Summer 2026",
   "color__event__winter_2025": "Winter 2025",
   "common__save_on_error": "Couldn't save your changes. Check your connection and try again.",
+  "common__show_picture": "Show picture",
   "course__appetizer": "Appetizer",
   "course__bakery": "Bakery",
   "course__dessert": "Dessert",
@@ -230,6 +236,8 @@
   "f_recipe_guided_dialog__options__font_title": "Font settings",
   "f_recipe_guided_dialog__options__increase_font__title": "Increase font",
   "f_recipe_guided_dialog__options__title": "Options",
+  "f_recipe_ingredient_group_list__less": "Less",
+  "f_recipe_ingredient_group_list__more": "More",
   "f_recipe_ingredient_group_list__title": "Ingredient groups",
   "f_recipe_ingredient_list__amount": "Amount",
   "f_recipe_ingredient_list__ingredient": "Ingredient",
@@ -258,6 +266,14 @@
       "value": {
         "example": "1",
         "type": "num"
+      }
+    }
+  },
+  "f_recipe_ratings__stars": "{value, plural, =1{1 star} other{{value} stars}}",
+  "@f_recipe_ratings__stars": {
+    "placeholders": {
+      "value": {
+        "type": "int"
       }
     }
   },
@@ -731,6 +747,7 @@
   "settings_account_sessions_info_dialog__revoked": "Revoked",
   "settings_account_sessions_info_dialog__title": "Information",
   "settings_account_sessions_info_dialog__version": "App version",
+  "settings_account_sessions_page__delete_all": "End all other sessions",
   "settings_account_sessions_page__delete_all_failure": "The sessions couldn't be closed",
   "settings_account_sessions_page__delete_all_hint": "All other sessions will be closed.\n\nEach device must login again.",
   "settings_account_sessions_page__delete_all_success": "Sessions closed successfully",
@@ -807,6 +824,7 @@
   "suggestion_page__hint__bakery": "In the mood for something sweet? Here are some random baking recipes for you.",
   "suggestion_page__hint__main_dish": "What are we cooking today? Discover random main dishes.",
   "suggestion_page__on_empty": "Suggestions couldn't be loaded.",
+  "suggestion_page__refresh": "Other suggestions",
   "suggestion_page__title": "Suggestions",
   "suggestion_page__title_bakery": "Baking recipes",
   "suggestion_page__title_cooking": "Cooking recipes",

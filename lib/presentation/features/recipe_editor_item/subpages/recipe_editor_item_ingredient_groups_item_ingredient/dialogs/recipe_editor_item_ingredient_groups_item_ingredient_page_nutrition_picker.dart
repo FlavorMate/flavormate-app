@@ -119,6 +119,7 @@ class _DNutritionState
         ),
         floatingActionButton: M3EFab(
           size: .regular,
+          tooltip: context.l10n.btn_save,
           icon: const Icon(Symbols.save_rounded),
           onPressed: submit,
         ),

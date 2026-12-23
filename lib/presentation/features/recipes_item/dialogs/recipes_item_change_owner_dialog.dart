@@ -18,10 +18,10 @@ import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_circle_avatar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -70,8 +70,8 @@ class _RecipesItemChangeOwnerDialogState
           title: context.l10n.recipes_item_change_owner_dialog__title,
           scrollController: _scrollController,
           actions: [
-            M3EIconButton(
-              variant: .standard,
+            FSymbolButton(
+              label: context.l10n.btn_filter,
               icon: const Icon(Symbols.filter_alt_rounded),
               onPressed: handleFilterDialog,
             ),

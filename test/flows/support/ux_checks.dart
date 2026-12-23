@@ -84,6 +84,9 @@ List<Finding> _checkSemantics(WidgetTester tester) {
       }
     }
 
+    // For screen readers, merged nodes are a single one
+    if (node.mergeAllDescendantsIntoThisNode) return;
+
     node.visitChildren((child) {
       visit(child, transform);
       return true;
