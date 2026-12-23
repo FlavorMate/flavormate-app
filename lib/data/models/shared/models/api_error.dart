@@ -27,6 +27,7 @@ class ApiError with ApiErrorMappable {
 /// The codes from the server that the app treats differently.
 abstract class ApiErrorCode {
   static const credentialsInvalid = 'CREDENTIALS_INVALID';
+  static const accountExists = 'ACCOUNT_EXISTS';
   static const accountNotEnabled = 'ACCOUNT_NOT_ENABLED';
   static const accountNotVerified = 'ACCOUNT_NOT_VERIFIED';
 }

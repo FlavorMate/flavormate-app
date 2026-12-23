@@ -52,6 +52,7 @@
   "administration_account_management_actions_dialog__actions_open": "Open account page",
   "administration_account_management_actions_dialog__actions_set_password": "Set password",
   "administration_account_management_actions_dialog__actions_title": "Actions",
+  "administration_account_management_new_account_dialog__account_exists": "This username or email address is already taken.",
   "administration_account_management_new_account_dialog__display_name": "Display name",
   "administration_account_management_new_account_dialog__email": "Email",
   "administration_account_management_new_account_dialog__password": "Password",

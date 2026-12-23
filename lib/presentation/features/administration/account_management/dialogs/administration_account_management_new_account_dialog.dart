@@ -2,18 +2,32 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/utils/u_validator.dart';
 import 'package:flavormate/data/models/shared/models/account_create_form.dart';
+import 'package:flavormate/data/models/shared/models/api_error.dart';
+import 'package:flavormate/data/models/shared/models/api_response.dart';
 import 'package:flavormate/presentation/common/dialogs/f_alert_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AdministrationAccountManagementNewAccountDialog extends StatefulWidget {
-  const AdministrationAccountManagementNewAccountDialog({super.key});
+  final Future<ApiResponse<void>> Function(AccountCreateForm) onSubmit;
 
-  static Future<AccountCreateForm?> openDialog(BuildContext context) async {
+  const AdministrationAccountManagementNewAccountDialog({
+    super.key,
+    required this.onSubmit,
+  });
+
+  /// Stays open until [onSubmit] succeeds, so that the input isn't lost. Returns
+  /// true if the account was created.
+  static Future<bool?> openDialog(
+    BuildContext context, {
+    required Future<ApiResponse<void>> Function(AccountCreateForm) onSubmit,
+  }) async {
     return await openAlertDialog(
       context,
-      dialog: const AdministrationAccountManagementNewAccountDialog(),
+      dialog: AdministrationAccountManagementNewAccountDialog(
+        onSubmit: onSubmit,
+      ),
     );
   }
 
@@ -30,6 +44,8 @@ class _AdministrationAccountManagementNewAccountDialogState
   final _emailController = TextEditingController();
 
   final _formKey = GlobalKey<FormState>();
+
+  String? _error;
 
   @override
   void dispose() {
@@ -53,6 +69,11 @@ class _AdministrationAccountManagementNewAccountDialogState
         child: Column(
           spacing: PADDING,
           children: [
+            if (_error != null)
+              Text(
+                _error!,
+                style: TextStyle(color: context.colorScheme.error),
+              ),
             FTextFormField(
               controller: _displayNameController,
               label: context
@@ -115,16 +136,34 @@ class _AdministrationAccountManagementNewAccountDialogState
     );
   }
 
-  void apply() {
+  Future<void> apply() async {
     if (!_formKey.currentState!.validate()) return;
 
-    context.pop(
+    context.showLoadingDialog();
+    final response = await widget.onSubmit(
       AccountCreateForm(
         displayName: _displayNameController.text,
         username: _usernameController.text,
         password: _passwordController.text,
-        email: _emailController.text,
+        email: _emailController.text.trim(),
       ),
     );
+
+    if (!mounted) return;
+    context.pop();
+
+    if (response.hasError) {
+      setState(() => _error = _getErrorMessage(response.error!));
+    } else {
+      context.pop(true);
+    }
   }
+
+  String _getErrorMessage(ApiError error) => switch (error.code) {
+    ApiErrorCode.accountExists =>
+      context
+          .l10n
+          .administration_account_management_new_account_dialog__account_exists,
+    _ => context.l10n.recipes_item_page__create_failure,
+  };
 }
