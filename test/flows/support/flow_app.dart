@@ -17,7 +17,6 @@ import 'package:flavormate/data/repositories/features/websockets/common/p_socket
 import 'package:flavormate/generated/l10n/l10n.dart';
 import 'package:flavormate/main.dart';
 import 'package:flavormate/presentation/common/dialogs/f_loading_dialog.dart';
-import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -373,7 +372,7 @@ class FlowApp {
 
   Finder field(String label) => find.ancestor(
     of: find.text(label),
-    matching: find.byType(FTextFormField),
+    matching: find.byType(TextFormField),
   );
 
   Future<Finder> _show(Object target) async {

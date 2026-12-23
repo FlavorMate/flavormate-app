@@ -90,6 +90,9 @@ class SimulatedServer implements HttpClientAdapter {
   final drafts = <Json>[];
   final books = <Json>[];
 
+  /// The addresses that received a mail, and what it was for.
+  final mails = <(String address, String subject)>[];
+
   /// Everything that was requested, in this order.
   final requests = <ServerRequest>[];
 
@@ -115,6 +118,9 @@ class SimulatedServer implements HttpClientAdapter {
     'POST /v3/auth/login': _login,
     'POST /v3/auth/refresh': _renew,
     'POST /v3/auth/logout': _logout,
+
+    'POST /v3/registration': _register,
+    'PUT /v3/recovery/password/reset': _recover,
 
     // Accounts
     'GET /v3/accounts/self': (it) => Answer(200, it.account),
@@ -430,10 +436,7 @@ class SimulatedServer implements HttpClientAdapter {
   // Login
 
   Answer _login(ServerRequest request) {
-    final name = (request.json['username'] as String).toLowerCase();
-    final account = accounts
-        .where((it) => it['username'] == name || it['email'] == name)
-        .firstOrNull;
+    final account = _findLogin(request.json['username'] as String);
 
     if (account == null ||
         passwords[account['username']] != request.json['password']) {
@@ -455,6 +458,60 @@ class SimulatedServer implements HttpClientAdapter {
     _access.removeWhere((_, it) => it.$2 == session);
     return const Answer(200, true);
   }
+
+  Answer _register(ServerRequest request) {
+    final form = request.json.cast<String, String>();
+    final username = form['username']!.trim();
+    final displayName = form['displayName']!.trim();
+    final email = form['email']!.trim();
+
+    if (!_isSecure(form['password']!)) return error(400, 'PASSWORD_TOO_WEAK');
+    if (!_isEmail(email)) return error(400, 'EMAIL_INVALID');
+    if (username.isEmpty || displayName.isEmpty) {
+      return error(400, 'INVALID_REQUEST');
+    }
+    if (_findLogin(username) != null || _findLogin(email) != null) {
+      return error(409, 'ACCOUNT_EXISTS');
+    }
+
+    addAccount(username, displayName, form['password']!).addAll({
+      'email': email,
+      'enabled': false,
+      'verified': false,
+    });
+    mails.add((email, 'verify'));
+    return const Answer(200, true);
+  }
+
+  /// Always answers the same, so that nobody can find out who has an account.
+  Answer _recover(ServerRequest request) {
+    final email = request.json['email'] as String;
+    final account = accounts
+        .where((it) => _isSame(it['email'], email))
+        .firstOrNull;
+    if (account != null) mails.add((account['email'] as String, 'recovery'));
+    return const Answer(200, true);
+  }
+
+  static bool _isSame(Object? a, String b) =>
+      (a as String).toLowerCase() == b.toLowerCase();
+
+  /// The account with this username or email address.
+  Json? _findLogin(String name) => accounts
+      .where(
+        (it) => _isSame(it['username'], name) || _isSame(it['email'], name),
+      )
+      .firstOrNull;
+
+  static bool _isSecure(String password) =>
+      password.length >= 8 &&
+      const ['[a-z]', '[A-Z]', '[0-9]', '[^a-zA-Z0-9_]'].every(
+        (it) => password.contains(RegExp(it)),
+      );
+
+  static bool _isEmail(String address) => RegExp(
+    r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*$",
+  ).hasMatch(address);
 
   Json _newTokens(String account, String session) {
     String token(Duration lifetime) {
