@@ -9,6 +9,8 @@ part 'p_sp_search_history.g.dart';
 class PSPSearchHistory extends _$PSPSearchHistory {
   static final _key = SPKey.SearchHistory.name;
 
+  static const _maxEntries = 20;
+
   @override
   List<String> build() {
     final sp = ref.watch(pSPProvider).requireValue;
@@ -19,15 +21,21 @@ class PSPSearchHistory extends _$PSPSearchHistory {
   void add(String val) {
     final sp = ref.read(pSPProvider).requireValue;
 
-    final cleanedVal = val.trimToNull?.toLowerCase();
+    final term = val.trimToNull;
 
-    if (cleanedVal == null) return;
+    if (term == null) return;
 
-    if (state.any((it) => it == val)) return;
+    // The newest search is the last one, also if the term was used before
+    final history = [
+      ...state.where((it) => it.trim().toLowerCase() != term.toLowerCase()),
+      term,
+    ];
 
-    state.add(val.trim());
+    if (history.length > _maxEntries) {
+      history.removeRange(0, history.length - _maxEntries);
+    }
 
-    sp.setStringList(_key, state);
+    sp.setStringList(_key, history);
 
     ref.invalidateSelf();
   }
