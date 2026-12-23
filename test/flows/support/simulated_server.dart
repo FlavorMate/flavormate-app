@@ -90,6 +90,12 @@ class SimulatedServer implements HttpClientAdapter {
   final drafts = <Json>[];
   final books = <Json>[];
 
+  final stories = <Json>[];
+  final storyDrafts = <Json>[];
+
+  /// The recipes of the day, the newest one first.
+  final highlights = <Json>[];
+
   /// The stars for each recipe and account.
   final ratings = <String, Map<String, int>>{};
 
@@ -138,7 +144,12 @@ class SimulatedServer implements HttpClientAdapter {
           .where((r) => (r['ownedBy'] as Json)['id'] == it.parameters['id'])
           .map(_recipePreview),
     ),
-    'GET /v3/accounts/{id}/stories': (it) => _page(it, const []),
+    'GET /v3/accounts/{id}/stories': (it) => _page(
+      it,
+      stories
+          .where((s) => (s['ownedBy'] as Json)['id'] == it.parameters['id'])
+          .map(_storyPreview),
+    ),
     'GET /v3/accounts/{id}/books': (it) => _bookPage(it, (book) {
       final id = it.parameters['id'];
       return ((book['ownedBy'] as Json)['id'] == id ||
@@ -170,8 +181,62 @@ class SimulatedServer implements HttpClientAdapter {
       _recipesWith('tags', it.parameters['id']).map(_recipePreview),
     ),
     'GET /v3/search': _search,
-    'GET /v3/highlights': (it) => _page(it, const []),
-    'GET /v3/stories': (it) => _page(it, const []),
+    'GET /v3/highlights': (it) => _page(it, [
+      for (final (index, recipe) in highlights.indexed)
+        {
+          'id': '50000000-0000-4000-8000-${'$index'.padLeft(12, '0')}',
+          'date': '2026-12-${'${20 - index}'.padLeft(2, '0')}',
+          'diet': recipe['diet'],
+          'recipe': _recipePreview(recipe),
+          'cover': recipe['cover'],
+        },
+    ]),
+
+    // Stories
+    'GET /v3/stories': (it) => _page(it, stories.map(_storyPreview)),
+    'GET /v3/stories/{id}': (it) => Answer(200, _storyJson(_story(it))),
+    'POST /v3/stories/{id}': _editStory,
+    'DELETE /v3/stories/{id}': (it) {
+      final story = _story(it);
+      if (!_isOwnerOrAdmin(story, it)) throw error(403, 'FORBIDDEN');
+      stories.remove(story);
+      return Answer.nothing;
+    },
+    'GET /v3/story-drafts': (it) => _page(
+      it,
+      storyDrafts
+          .where((draft) => _isOwner(draft, it))
+          .map(
+            (draft) => _pick(
+              _storyJson(draft),
+              const ['id', 'label', 'recipe', 'cover', 'originId'],
+            ),
+          ),
+    ),
+    'POST /v3/story-drafts': (it) =>
+        Answer(200, _newStoryDraft(it.account)['id']),
+    'GET /v3/story-drafts/{id}': (it) =>
+        Answer(200, _storyJson(_storyDraft(it))),
+    'PUT /v3/story-drafts/{id}': (it) {
+      final draft = _storyDraft(it);
+      for (final MapEntry(:key, :value) in it.json.entries) {
+        if (key == 'recipe') {
+          if (value != null && recipes.every((it) => it['id'] != value)) {
+            throw error(400, 'INVALID_REQUEST');
+          }
+          draft['_recipe'] = value;
+        } else {
+          final text = (value as String?)?.trim() ?? '';
+          draft[key] = text.isEmpty ? null : text;
+        }
+      }
+      return Answer.nothing;
+    },
+    'POST /v3/story-drafts/{id}': _publishStory,
+    'DELETE /v3/story-drafts/{id}': (it) {
+      storyDrafts.remove(_storyDraft(it));
+      return Answer.nothing;
+    },
 
     // Books
     'GET /v3/books': (it) => _bookPage(
@@ -229,6 +294,16 @@ class SimulatedServer implements HttpClientAdapter {
 
     // Recipes
     'GET /v3/recipes': (it) => _page(it, recipes.map(_recipePreview)),
+    'GET /v3/recipes/search': (it) => _page(
+      it,
+      recipes
+          .where(
+            (recipe) => '${recipe['label']}'.toLowerCase().contains(
+              it.query['query']!.toLowerCase(),
+            ),
+          )
+          .map(_recipePreview),
+    ),
     'GET /v3/recipes/random': (it) {
       // Everybody also eats what comes later in this list
       const diets = ['Meat', 'Fish', 'Vegetarian', 'Vegan'];
@@ -248,6 +323,8 @@ class SimulatedServer implements HttpClientAdapter {
       final recipe = _recipe(it);
       if (!_isOwnerOrAdmin(recipe, it)) throw error(403, 'FORBIDDEN');
       recipes.remove(recipe);
+      highlights.remove(recipe);
+      stories.removeWhere((it) => it['_recipe'] == recipe['id']);
       return Answer.nothing;
     },
     'PUT /v3/recipes/{id}/transfer': (it) {
@@ -394,6 +471,24 @@ class SimulatedServer implements HttpClientAdapter {
     }
     recipes.add(recipe);
     return recipe;
+  }
+
+  /// A story of [username] about a recipe that exists already.
+  Json addStory(
+    String label,
+    Json recipe, {
+    String username = SimulatedServer.username,
+  }) {
+    final story = <String, dynamic>{
+      'id': newId(),
+      'label': label,
+      'content': 'A story about ${recipe['label']}',
+      'ownedBy': _accountPreview(_account(username)),
+      '_recipe': recipe['id'],
+      '_revision': 0,
+    };
+    stories.add(story);
+    return story;
   }
 
   /// Changes the only recipe, as if somebody else published it.
@@ -793,6 +888,7 @@ class SimulatedServer implements HttpClientAdapter {
               for (final it in _categories(request.query['language']!))
                 ('Category', it, it['label']),
               for (final it in recipes) ('Recipe', it, it['label']),
+              for (final it in stories) ('Story', _storyJson(it), it['label']),
               for (final it in _tags) ('Tag', it, it['label']),
             ]
             .where((it) => filter.contains(it.$1))
@@ -1241,6 +1337,86 @@ class SimulatedServer implements HttpClientAdapter {
 
     drafts.remove(draft);
     return Answer(200, recipe['id']);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Stories
+
+  Json _story(ServerRequest it) => _find(stories, it.parameters['id']);
+
+  Json _storyDraft(ServerRequest it) {
+    final draft = _find(storyDrafts, it.parameters['id']);
+    if (_isOwnerOrAdmin(draft, it)) return draft;
+    throw error(403, 'FORBIDDEN');
+  }
+
+  /// A story or a draft with its recipe.
+  Json _storyJson(Json story) {
+    final recipe = recipes
+        .where((it) => it['id'] == story['_recipe'])
+        .firstOrNull;
+    return {
+      ..._public(story),
+      'recipe': recipe == null ? null : _recipePreview(recipe),
+      'cover': recipe?['cover'],
+    };
+  }
+
+  Json _storyPreview(Json story) =>
+      _pick(_storyJson(story), const ['id', 'label', 'cover']);
+
+  Json _newStoryDraft(Json account, [Json? story]) {
+    final draft = <String, dynamic>{
+      'id': newId(),
+      'label': story?['label'],
+      'content': story?['content'],
+      'originId': story?['id'],
+      'ownedBy': _accountPreview(account),
+      '_recipe': story?['_recipe'],
+      '_revision': story?['_revision'],
+    };
+    storyDrafts.add(draft);
+    return draft;
+  }
+
+  Answer _editStory(ServerRequest request) {
+    final story = _story(request);
+    if (!_isOwnerOrAdmin(story, request)) throw error(403, 'FORBIDDEN');
+    final draft =
+        storyDrafts
+            .where((it) => it['originId'] == story['id'])
+            .where((it) => _isOwner(it, request))
+            .firstOrNull ??
+        _newStoryDraft(request.account, story);
+    return Answer(200, draft['id']);
+  }
+
+  Answer _publishStory(ServerRequest request) {
+    final draft = _storyDraft(request);
+    if ([
+      draft['label'],
+      draft['content'],
+      draft['_recipe'],
+    ].any((it) => it == null)) {
+      return error(400, 'DRAFT_INCOMPLETE');
+    }
+
+    Json story;
+    if (draft['originId'] == null) {
+      story = {'id': newId(), 'ownedBy': draft['ownedBy'], '_revision': 0};
+      stories.add(story);
+    } else {
+      story = _find(stories, draft['originId'] as String);
+      if (request.query['force'] != 'true' &&
+          story['_revision'] != draft['_revision']) {
+        return error(409, 'CHANGED_MEANWHILE');
+      }
+    }
+    story
+      ..addAll(_pick(draft, const ['label', 'content', '_recipe']))
+      ..['_revision'] = (story['_revision'] as int) + 1;
+    storyDrafts.remove(draft);
+    return Answer(200, story['id']);
   }
 
   // ---------------------------------------------------------------------------

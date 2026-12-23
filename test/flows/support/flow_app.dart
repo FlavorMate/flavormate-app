@@ -485,12 +485,14 @@ class _OnScreenFinder extends ChainedFinder {
         final box = element.renderObject;
         if (box is! RenderBox || !box.hasSize) return false;
 
+        final view = View.of(element);
+        final center = box.localToGlobal(box.size.center(Offset.zero));
+        final screen =
+            Offset.zero & (view.physicalSize / view.devicePixelRatio);
+        if (!screen.contains(center)) return false;
+
         final hit = HitTestResult();
-        WidgetsBinding.instance.hitTestInView(
-          hit,
-          box.localToGlobal(box.size.center(Offset.zero)),
-          View.of(element).viewId,
-        );
+        WidgetsBinding.instance.hitTestInView(hit, center, view.viewId);
         final targets = hit.path.map((it) => it.target).toSet();
         if (targets.contains(box)) return true;
 
