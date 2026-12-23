@@ -32,7 +32,7 @@ sequenceDiagram
   P->>S: Request
 ```
 
-Every refresh replaces the refresh token, so two refreshes at the same time would invalidate each other. Always go through `PAuthHeader`, which runs only one at a time. If a refresh fails, the user is logged out.
+Every refresh replaces the refresh token, so two refreshes at the same time would invalidate each other. Always go through `PAuthHeader`, which runs only one at a time. If the server rejects the refresh token, the user is logged out. After other errors, such as a lost connection, the login is kept and the next request tries again.
 
 ## Errors
 
