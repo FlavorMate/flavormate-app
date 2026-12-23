@@ -24,7 +24,7 @@ class FCircleAvatar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final initials = account.displayName[0];
+    final initials = account.displayName.characters.firstOrNull ?? '?';
 
     final resolution = UImage.getResolution(ref, context, .Plane, radius * 2);
 
