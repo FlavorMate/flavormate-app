@@ -13,6 +13,7 @@ import 'package:flavormate/core/mappers/custom_mappers.dart';
 import 'package:flavormate/core/navigation/p_go_router.dart';
 import 'package:flavormate/core/theme/providers/p_dynamic_color.dart';
 import 'package:flavormate/data/models/features/websockets/socket_common_type.dart';
+import 'package:flavormate/data/models/features/websockets/socket_common_updates.dart';
 import 'package:flavormate/data/repositories/core/user_agent/p_user_agent.dart';
 import 'package:flavormate/data/repositories/features/websockets/book/p_socket_book_id.dart';
 import 'package:flavormate/data/repositories/features/websockets/common/p_socket_common.dart';
@@ -205,7 +206,7 @@ class FlowApp {
             pUserAgentProvider.overrideWithBuild((_, _) => 'FlavorMate/Test'),
             pCachedImageManagerProvider.overrideWithBuild((_, _) => null),
             pSocketCommonProvider.overrideWithBuild(
-              (_, _) => _liveUpdates(),
+              (_, _) => SocketCommonUpdates.after(_updates.stream),
             ),
             pSocketBookIdProvider.overrideWithBuild(
               (_, _) => const Stream.empty(),
@@ -222,11 +223,6 @@ class FlowApp {
   Future<void> sendLiveUpdate(SocketCommonType update) async {
     _updates.add(update);
     await settle();
-  }
-
-  Stream<SocketCommonType> _liveUpdates() async* {
-    yield SocketCommonType.Empty;
-    yield* _updates.stream;
   }
 
   void _mockPlatform() {

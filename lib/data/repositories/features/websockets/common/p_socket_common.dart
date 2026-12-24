@@ -4,6 +4,7 @@ import 'package:flavormate/core/auth/providers/p_auth.dart';
 import 'package:flavormate/core/auth/providers/p_auth_header.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_current_server.dart';
 import 'package:flavormate/data/models/features/websockets/socket_common_type.dart';
+import 'package:flavormate/data/models/features/websockets/socket_common_updates.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -15,12 +16,9 @@ class PSocketCommon extends _$PSocketCommon {
   static const _root = 'v3/websocket/common';
 
   @override
-  Stream<SocketCommonType> build() async* {
+  Stream<SocketCommonUpdates> build() {
     // Since auth in websockets is not supported in web, disable them here
-    if (kIsWeb || kIsWasm) {
-      yield .Empty;
-      return;
-    }
+    if (kIsWeb || kIsWasm) return .value(const SocketCommonUpdates());
 
     final server = ref.watch(pSPCurrentServerProvider)!;
 
@@ -36,21 +34,12 @@ class PSocketCommon extends _$PSocketCommon {
 
     connection.connect();
 
-    await for (final message in connection.messages) {
-      final parsedMessage = _parseMessage(message);
-
-      if (parsedMessage == null) continue;
-
-      yield parsedMessage;
-    }
-  }
-
-  @override
-  bool updateShouldNotify(
-    AsyncValue<dynamic> previous,
-    AsyncValue<dynamic> next,
-  ) {
-    return true;
+    return SocketCommonUpdates.after(
+      connection.messages
+          .map(_parseMessage)
+          .where((it) => it != null)
+          .cast<SocketCommonType>(),
+    );
   }
 
   static SocketCommonType? _parseMessage(String? data) {

@@ -10,7 +10,4 @@ enum SocketCommonType {
 
   /// Not sent by the server: messages may have been missed, so reload everything
   Reconnected,
-
-  /// Not sent by the server: live updates aren't available
-  Empty,
 }

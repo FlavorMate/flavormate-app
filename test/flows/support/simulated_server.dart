@@ -1556,6 +1556,12 @@ class SimulatedServer implements HttpClientAdapter {
       for (final key in const ['label', 'course', 'diet'])
         if (draft[key] == null) key,
       if (serving['amount'] == null || serving['label'] == null) 'serving',
+      if (const [
+        'prepTime',
+        'cookTime',
+        'restTime',
+      ].every((it) => draft[it] == 'PT0S'))
+        'prepTime/cookTime/restTime',
       if (!complete('ingredientGroups', 'ingredients')) 'ingredientGroups',
       if (!complete('instructionGroups', 'instructions')) 'instructionGroups',
     ];
