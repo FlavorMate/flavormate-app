@@ -1,5 +1,7 @@
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/flow_app.dart';
 import 'support/simulated_server.dart';
@@ -60,6 +62,34 @@ void main() {
       await app.step('Password with 4 characters');
 
       expect(app.server.sent('POST /v3/registration'), isEmpty);
+    },
+  );
+
+  testFlow(
+    'Showing the password',
+    startAt: StartAt.serverChosen,
+    (app) async {
+      final l10n = app.l10n;
+      bool isHidden() => app.tester
+          .widget<EditableText>(
+            find.descendant(
+              of: app.field(l10n.auth_register_page__password),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .obscureText;
+
+      await app.tap(l10n.auth_page__register);
+      await app.enterRegistration();
+      expect(isHidden(), true);
+
+      await app.tap(Symbols.visibility_rounded);
+      expect(isHidden(), false);
+      app.sees(_password);
+      await app.step('Password shown');
+
+      await app.tap(Symbols.visibility_off_rounded);
+      expect(isHidden(), true);
     },
   );
 

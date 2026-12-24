@@ -254,12 +254,49 @@ void main() {
     app.sees(l10n.home_quick_actions__no_recipe_available);
     await app.step('No random recipe');
     await app.tap(l10n.home_quick_actions__cooking);
+    app.sees(l10n.suggestion_page__on_empty);
     await app.step('Nothing to cook');
     await app.back();
     await app.tap(l10n.home_quick_actions__all_recipes);
     app.sees(l10n.recipes_page__on_empty);
     await app.step('No recipes');
   });
+
+  testFlow(
+    'The page "More" if the account could not be loaded',
+    prepare: (server) => server.failNext('GET /v3/accounts/self'),
+    (app) async {
+      await app.tap(app.l10n.main_layout__more);
+      app.sees(app.l10n.more_page__recipe_editor);
+      await app.step('More');
+    },
+  );
+
+  testFlow(
+    'Finding ideas without a connection',
+    prepare: (server) => server
+      ..addRecipe('Pancakes')
+      ..failNext('GET /v3/accounts/self'),
+    (app) async {
+      final l10n = app.l10n;
+      app.server.online = false;
+      await app.tap(l10n.home_quick_actions__random);
+      app.sees(l10n.home_quick_actions__random_on_error);
+      await app.step('No random recipe');
+
+      await app.tap(l10n.home_quick_actions__cooking);
+      app.sees(l10n.suggestion_page__on_error);
+      await app.step('No suggestions');
+
+      app.server.online = true;
+      await app.tap(Symbols.refresh_rounded);
+      app.sees('Pancakes');
+      await app.back();
+
+      await app.tap(l10n.home_quick_actions__random);
+      expect(app.location, startsWith('/recipes/'));
+    },
+  );
 
   for (final name in const [null, 'Dough']) {
     testFlow(

@@ -2,6 +2,7 @@ import 'package:flavormate/core/apis/rest/p_dio_auth.dart';
 import 'package:flavormate/core/apis/rest/p_dio_public.dart';
 import 'package:flavormate/core/cache/provider/p_cached_image_manager.dart';
 import 'package:flavormate/core/constants/route_constants.dart';
+import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/navigation/p_go_router.dart';
 import 'package:flavormate/core/storage/secure_storage/providers/p_secure_storage.dart';
 import 'package:flavormate/core/storage/secure_storage/providers/p_ss_jwt.dart';
@@ -92,7 +93,7 @@ class PAuth extends _$PAuth {
       if (!_isRejected(e)) rethrow;
 
       /// Real failure for the current token => log out user.
-      await logout();
+      await expireSession();
       return null;
     }
   }
@@ -119,6 +120,20 @@ class PAuth extends _$PAuth {
     }
 
     await endSession();
+  }
+
+  /// Logs out because the server doesn't accept the tokens anymore, for example
+  /// after the session was ended on another device.
+  Future<void> expireSession() async {
+    await logout();
+
+    final context = navigationKey.currentContext!;
+    if (!context.mounted) return;
+    // Nobody expects this message, so leave more time to read it
+    context.showTextSnackBar(
+      context.l10n.common__session_ended,
+      duration: const .new(seconds: 10),
+    );
   }
 
   /// Logs out in the app only, for example if the account doesn't exist anymore.

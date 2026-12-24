@@ -21,6 +21,7 @@ extension EBuildContext on BuildContext {
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showTextSnackBar(
     String text, {
     Color? color,
+    Duration duration = const .new(seconds: 4),
   }) {
     final messenger = ScaffoldMessenger.of(this)..clearSnackBars();
 
@@ -28,6 +29,7 @@ extension EBuildContext on BuildContext {
       SnackBar(
         behavior: SnackBarBehavior.fixed,
         backgroundColor: color,
+        duration: duration,
         content: Text(text),
       ),
     );

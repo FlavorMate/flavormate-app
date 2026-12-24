@@ -1,4 +1,5 @@
 import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +22,8 @@ class FTextFormField extends StatefulWidget {
   final FocusNode? focusNode;
   final bool autocorrect;
   final Iterable<String>? autofillHints;
+
+  /// For passwords. They can be shown with a button.
   final bool obscureText;
   final bool expands;
 
@@ -53,6 +56,9 @@ class FTextFormField extends StatefulWidget {
 class _FTextFormFieldState extends State<FTextFormField> {
   final focusNode = FocusNode();
 
+  /// Only for passwords.
+  bool _obscured = true;
+
   FocusNode get activeFocusNode => widget.focusNode ?? focusNode;
 
   void update() => setState(() {});
@@ -78,17 +84,33 @@ class _FTextFormFieldState extends State<FTextFormField> {
     final showClear =
         activeFocusNode.hasFocus && widget.controller.text.isNotEmpty;
 
-    final suffix = widget.suffix ?? _ClearButton(clear: clearField);
+    final suffix = widget.obscureText
+        ? FSymbolButton(
+            onPressed: () => setState(() => _obscured = !_obscured),
+            label: _obscured
+                ? context.l10n.f_text_form_field__show_password
+                : context.l10n.f_text_form_field__hide_password,
+            icon: Icon(
+              _obscured
+                  ? Symbols.visibility_rounded
+                  : Symbols.visibility_off_rounded,
+            ),
+          )
+        : showClear
+        ? widget.suffix ?? _ClearButton(clear: clearField)
+        : null;
 
     return TextFormField(
       focusNode: widget.focusNode ?? focusNode,
       controller: widget.controller,
-      autocorrect: widget.autocorrect,
+      // Keyboards must not learn a password that is shown
+      autocorrect: widget.autocorrect && !widget.obscureText,
+      enableSuggestions: !widget.obscureText,
       decoration: InputDecoration(
         border: const OutlineInputBorder(),
         errorMaxLines: 5,
         label: widget.label != null ? Text(widget.label!) : null,
-        suffixIcon: showClear ? suffix : null,
+        suffixIcon: suffix,
         prefixIcon: widget.prefix,
       ),
       autofillHints: widget.autofillHints,
@@ -104,7 +126,7 @@ class _FTextFormFieldState extends State<FTextFormField> {
       onFieldSubmitted: widget.onFieldSubmitted,
       onEditingComplete: widget.onEditingComplete,
       onTapOutside: widget.onTapOutside,
-      obscureText: widget.obscureText,
+      obscureText: widget.obscureText && _obscured,
       textAlignVertical: TextAlignVertical.top,
     );
   }

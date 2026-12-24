@@ -367,6 +367,7 @@ void main() {
       await app.tap(l10n.settings_account_page__sessions);
       await app.wait(const Duration(seconds: 2));
       expect(app.location, '/server');
+      app.sees(l10n.common__session_ended);
       // No page of the account is left behind this one
       expect(navigationKey.currentState!.canPop(), false);
       await app.step('Logged out');

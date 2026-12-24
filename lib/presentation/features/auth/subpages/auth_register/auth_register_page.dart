@@ -98,19 +98,11 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
                   return null;
                 },
               ),
-              TextFormField(
+              FTextFormField(
                 controller: _passwordController,
-                decoration: InputDecoration(
-                  label: Text(
-                    context.l10n.auth_register_page__password,
-                  ),
-                  border: const OutlineInputBorder(),
-                  errorMaxLines: 5,
-                ),
-                autocorrect: false,
+                label: context.l10n.auth_register_page__password,
                 obscureText: true,
-                autovalidateMode: .onUserInteractionIfError,
-                validator: (input) {
+                validators: (input) {
                   if (UValidator.isEmpty(input)) {
                     return context.l10n.validator__is_empty;
                   }

@@ -86,7 +86,7 @@ class PDioPrivate extends _$PDioPrivate {
           }
 
           // The server keeps rejecting new tokens
-          await ref.read(pAuthProvider.notifier).logout();
+          await ref.read(pAuthProvider.notifier).expireSession();
 
           return handler.next(error);
         },

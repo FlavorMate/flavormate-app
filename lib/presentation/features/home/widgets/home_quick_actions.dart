@@ -88,11 +88,24 @@ class HomeQuickActions extends ConsumerWidget {
       );
 
       if (!context.mounted) return;
+      if (response.data.isEmpty) {
+        context.showTextSnackBar(
+          context.l10n.home_quick_actions__no_recipe_available,
+        );
+        return;
+      }
+
       await context.routes.recipesItem(response.data.first.id);
-    } catch (e) {
+    } catch (_) {
       if (!context.mounted) return;
-      context.showTextSnackBar(
-        context.l10n.home_quick_actions__no_recipe_available,
+
+      // Otherwise, the next attempt gets the same error again
+      if (ref.read(pRestAccountsSelfProvider).hasError) {
+        ref.invalidate(pRestAccountsSelfProvider);
+      }
+
+      context.showErrorSnackBar(
+        context.l10n.home_quick_actions__random_on_error,
       );
     }
   }

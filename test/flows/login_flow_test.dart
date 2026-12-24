@@ -187,6 +187,7 @@ void main() {
     await app.tap(app.l10n.main_layout__library);
     await app.wait(const Duration(seconds: 2));
     expect(app.location, '/server');
+    app.sees(app.l10n.common__session_ended);
     await app.step('Logged out');
   });
 
@@ -196,7 +197,9 @@ void main() {
     await app.tap(app.l10n.btn_logout);
     expect(app.location, '/server');
     expect(app.server.sent('POST /v3/auth/logout'), hasLength(1));
-    app.seesNot(Symbols.close_rounded);
+    app
+      ..seesNot(Symbols.close_rounded)
+      ..seesNot(app.l10n.common__session_ended);
     await app.step('Logged out');
 
     await app.open();
