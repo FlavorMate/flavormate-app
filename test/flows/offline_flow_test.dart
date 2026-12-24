@@ -106,7 +106,16 @@ void main() {
     await app.tap(find.byType(M3EFab));
     await app.tester.enterText(find.byType(EditableText).last, 'Lunch');
     await app.tap(l10n.btn_save);
-    app.sees('Dinner');
+    app
+      ..sees(l10n.common__save_on_error)
+      ..sees('Lunch');
     await app.step('Failed');
+
+    app.server.online = true;
+    await app.tap(l10n.btn_save);
+    app
+      ..seesNot(l10n.create_book_dialog__title)
+      ..sees('Dinner')
+      ..sees('Lunch');
   });
 }

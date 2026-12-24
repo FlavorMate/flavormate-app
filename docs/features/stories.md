@@ -6,7 +6,7 @@ To write one:
 
 1. Open **More** > **Story editor** and create a draft.
 2. Under **Search for recipes**, choose the recipe the story is about. It can be anyone's recipe.
-3. Enter a title under **Label** and the text under **Content**.
+3. Enter a title under **Title** and the text under **Story**.
 4. Open the preview, check the story and upload it.
 
 All three are required. As in the recipe editor, drafts [save automatically](recipe-editor.md#drafts).

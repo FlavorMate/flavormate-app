@@ -184,14 +184,10 @@ class _LibraryPageState extends ConsumerState<LibraryPage>
   }
 
   Future<void> addBook(BuildContext context, WidgetRef ref) async {
-    final response = await CreateBookDialog.openDialog(context);
-
-    if (response?.isEmpty ?? true) return;
-
-    final result = await ref.read(provider.notifier).createBook(response!);
-
-    if (!context.mounted || !result.hasError) return;
-    context.showErrorSnackBar(context.l10n.common__save_on_error);
+    await CreateBookDialog.openDialog(
+      context,
+      onSubmit: (label) => ref.read(provider.notifier).createBook(label),
+    );
   }
 
   @override

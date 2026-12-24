@@ -261,6 +261,35 @@ void main() {
     await app.step('No recipes');
   });
 
+  for (final name in const [null, 'Dough']) {
+    testFlow(
+      name == null ? 'One group without a name' : 'One group with a name',
+      prepare: (server) {
+        final recipe = server.addRecipe('Pancakes');
+        for (final groups in const ['ingredientGroups', 'instructionGroups']) {
+          ((recipe[groups] as List).single as Json)['label'] = name;
+        }
+      },
+      (app) async {
+        final l10n = app.l10n;
+        final lists = [l10n.f_recipe_ingredients, l10n.f_recipe_instructions];
+        final groups = [
+          l10n.f_recipe_ingredient_group_list__title,
+          l10n.f_recipe_instruction_group_list__title,
+        ];
+
+        await app.tap('Pancakes');
+        for (final heading in name == null ? lists : groups) {
+          await app.finds(heading);
+          await app.step(heading);
+        }
+        for (final heading in name == null ? groups : lists) {
+          expect(find.text(heading), findsNothing);
+        }
+      },
+    );
+  }
+
   testFlow(
     'Browsing by category and tag',
     prepare: (server) {

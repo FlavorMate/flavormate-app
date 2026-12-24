@@ -106,6 +106,7 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
                 ),
                 autocorrect: false,
                 obscureText: true,
+                autovalidateMode: .onUserInteractionIfError,
                 validator: (input) {
                   if (UValidator.isEmpty(input)) {
                     return context.l10n.validator__is_empty;

@@ -183,6 +183,7 @@ void main() {
   testFlow('Exporting without any recipes', (app) async {
     await app.openExport();
     await app.tap('FlavorMate Plugin');
+    app.sees(app.l10n.recipe_export_item_page__recipes_on_empty);
     await app.step('No recipes');
   });
 

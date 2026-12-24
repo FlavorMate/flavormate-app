@@ -22,11 +22,27 @@ void main() {
       await app.step('New draft');
 
       await app.tap(Symbols.arrow_forward_rounded);
-      app.sees(l10n.story_editor_item_page__not_complete);
+      app.sees(
+        l10n.story_editor_item_page__not_complete(
+          [
+            l10n.story_editor_item_page__recipe,
+            l10n.story_editor_item_page__label,
+            l10n.story_editor_item_page__content,
+          ].join(', '),
+        ),
+      );
       await app.step('Incomplete');
       await app.wait(const Duration(seconds: 5));
 
       await app.chooseRecipe('Pancakes');
+      await app.tap(Symbols.arrow_forward_rounded);
+      app.sees(
+        l10n.story_editor_item_page__not_complete(
+          '${l10n.story_editor_item_page__label}, '
+          '${l10n.story_editor_item_page__content}',
+        ),
+      );
+      await app.wait(const Duration(seconds: 5));
       await app.type(l10n.story_editor_item_page__label, 'Sunday mornings');
       await app.type(
         l10n.story_editor_item_page__content,

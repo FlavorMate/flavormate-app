@@ -31,6 +31,13 @@ void main() {
         ..sees('berries');
       await app.step('Suggestions');
 
+      // There is only one button for clearing the text
+      await app.tap(Symbols.close_rounded);
+      app
+        ..seesNot('Berry cake')
+        ..seesNot(Symbols.close_rounded);
+      await app.enter('berr');
+
       await app.submit();
       expect(app.location, '/search');
       app.sees('berr');

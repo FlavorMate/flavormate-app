@@ -158,11 +158,24 @@ void main() {
     (app) async {
       await app.tap(app.l10n.main_layout__library);
       await app.tap(find.byType(M3EFab));
+      await app.tap(app.l10n.btn_save);
+      app.sees(app.l10n.validator__is_empty);
+      // The message disappears without saving again
       await app.type(app.l10n.create_book_dialog__name, 'Dinner');
+      app.seesNot(app.l10n.validator__is_empty);
+
       await app.tap(app.l10n.btn_save);
       app.sees(app.l10n.common__save_on_error);
-      app.sees('Breakfast');
       await app.step('Not created');
+
+      // The name is still there
+      app.sees('Dinner');
+      await app.tap(app.l10n.btn_save);
+      app.seesNot(app.l10n.create_book_dialog__title);
+      app
+        ..sees('Breakfast')
+        ..sees('Dinner');
+      expect(app.server.books, hasLength(2));
     },
   );
 

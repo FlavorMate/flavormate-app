@@ -179,10 +179,23 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
     );
   }
 
+  /// The names of everything that has to be filled in before publishing.
+  List<String> getMissing(BuildContext context, StoryDraftDto draft) => [
+    if (draft.recipe == null) context.l10n.story_editor_item_page__recipe,
+    if (UValidator.isEmpty(_labelController.text))
+      context.l10n.story_editor_item_page__label,
+    if (UValidator.isEmpty(_contentController.text))
+      context.l10n.story_editor_item_page__content,
+  ];
+
   Future<void> showPreview(BuildContext context, StoryDraftDto draft) async {
-    if (draft.recipe == null || !_formKey.currentState!.validate()) {
+    // Marks the empty fields
+    _formKey.currentState!.validate();
+
+    final missing = getMissing(context, draft);
+    if (missing.isNotEmpty) {
       context.showTextSnackBar(
-        context.l10n.story_editor_item_page__not_complete,
+        context.l10n.story_editor_item_page__not_complete(missing.join(', ')),
       );
       return;
     }

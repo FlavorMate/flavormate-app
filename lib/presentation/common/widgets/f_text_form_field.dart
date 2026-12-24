@@ -95,6 +95,8 @@ class _FTextFormFieldState extends State<FTextFormField> {
       maxLines: widget.maxLines,
       expands: widget.expands,
       validator: widget.validators,
+      // Removes an error as soon as it is corrected
+      autovalidateMode: .onUserInteractionIfError,
       keyboardType: widget.keyboardType,
       readOnly: widget.readOnly,
       enabled: !widget.readOnly,

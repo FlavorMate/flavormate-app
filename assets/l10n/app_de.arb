@@ -279,6 +279,7 @@
   "f_recipe_ingredient_list__ingredient": "Zutat",
   "f_recipe_ingredients": "Zutaten",
   "f_recipe_instruction_group_list__title": "Schrittgruppen",
+  "f_recipe_instructions": "Schritte",
   "f_recipe_layout__guided_cooking": "Begleitetes Kochen",
   "f_recipe_layout__save_recipe": "Rezept speichern",
   "f_recipe_nutrition_layout__title": "Nährwerte",
@@ -644,6 +645,7 @@
   "recipe_export_item_page__export_failure": "Die Rezepte konnten nicht exportiert werden.",
   "recipe_export_item_page__export_success": "Rezepte erfolgreich exportiert.",
   "recipe_export_item_page__on_error": "Fehler beim Laden des Exporters.",
+  "recipe_export_item_page__recipes_on_empty": "Es gibt noch keine Rezepte, die du exportieren könntest.",
   "recipe_export_item_page__recipes_on_error": "Die Rezepte konnten nicht geladen werden.",
   "recipe_export_page__description": "Wähle das gewünschte Exportziel aus, um Rezepte schnell und unkompliziert aus der App zu exportieren.",
   "recipe_export_page__on_empty": "Es sind noch keine Exportquellen verfügbar.",
@@ -870,10 +872,19 @@
   "stories_item_page__delete_success": "Story erfolgreich gelöscht.",
   "stories_item_page__edit_on_error": "Die Story kann nicht bearbeitet werden.",
   "stories_item_page__on_error": "Fehler beim Laden der Story.",
-  "story_editor_item_page__content": "Inhalt",
-  "story_editor_item_page__label": "Label",
-  "story_editor_item_page__not_complete": "Der Entwurf benötigt noch weitere Angaben.",
+  "story_editor_item_page__content": "Story",
+  "story_editor_item_page__label": "Titel",
+  "story_editor_item_page__not_complete": "Der Entwurf benötigt noch weitere Angaben: {fields}",
+  "@story_editor_item_page__not_complete": {
+    "placeholders": {
+      "fields": {
+        "example": "Titel, Story",
+        "type": "String"
+      }
+    }
+  },
   "story_editor_item_page__on_error": "Fehler beim Laden des Entwurfs.",
+  "story_editor_item_page__recipe": "Rezept",
   "story_editor_item_page__recipe_on_error": "Fehler beim Laden des Rezepts.",
   "story_editor_item_page__title": "Storyeditor",
   "story_editor_item_preview_page__on_error": "Fehler beim Laden des Entwurfs.",

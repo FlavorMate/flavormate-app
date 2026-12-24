@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_instruction_group.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/core/extensions/e_string.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_instruction_list.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,11 @@ class FRecipeInstructionGroupList extends StatelessWidget {
 
   List<CommonInstructionGroup> get sortedInstructionGroups =>
       instructionGroups.sorted((a, b) => a.index.compareTo(b.index));
+
+  /// Without names, a single group is just a list.
+  bool get _isGrouped =>
+      instructionGroups.length > 1 ||
+      instructionGroups.any((it) => EString.isNotEmpty(it.label));
 
   const FRecipeInstructionGroupList({
     super.key,
@@ -25,7 +31,9 @@ class FRecipeInstructionGroupList extends StatelessWidget {
       spacing: PADDING,
       children: [
         FText(
-          context.l10n.f_recipe_instruction_group_list__title,
+          _isGrouped
+              ? context.l10n.f_recipe_instruction_group_list__title
+              : context.l10n.f_recipe_instructions,
           style: FTextStyle.headlineMedium,
           fontWeight: FontWeight.w500,
         ),

@@ -127,6 +127,12 @@ class _RecipeExportItemPageState extends ConsumerState<RecipeExportItemPage>
                     ),
                     pageProvider: widget.recipePageProvider,
                     scrollController: _scrollController,
+                    onEmpty: FEmptyMessage(
+                      title: context
+                          .l10n
+                          .recipe_export_item_page__recipes_on_empty,
+                      icon: IconConstants.emptyIcon,
+                    ),
                     itemBuilder: (data, index, first, last) {
                       final selected = _selected.contains(data.id);
                       return FTile.manual(

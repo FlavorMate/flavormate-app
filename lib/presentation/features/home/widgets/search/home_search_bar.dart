@@ -65,11 +65,18 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
         label: MaterialLocalizations.of(context).backButtonTooltip,
         icon: const Icon(Symbols.arrow_back_rounded),
       ),
+      // Its label can't be translated, and it doesn't clear the results
+      showViewClearButton: false,
       viewTrailing: [
-        FSymbolButton(
-          onPressed: _reset,
-          label: context.l10n.btn_close,
-          icon: const Icon(Symbols.close_rounded),
+        ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) => _controller.text.isEmpty
+              ? const SizedBox.shrink()
+              : FSymbolButton(
+                  onPressed: _reset,
+                  label: context.l10n.btn_clear,
+                  icon: const Icon(Symbols.close_rounded),
+                ),
         ),
       ],
       viewBuilder: (_) => Consumer(

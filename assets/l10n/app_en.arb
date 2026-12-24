@@ -279,6 +279,7 @@
   "f_recipe_ingredient_list__ingredient": "Ingredient",
   "f_recipe_ingredients": "Ingredients",
   "f_recipe_instruction_group_list__title": "Instruction groups",
+  "f_recipe_instructions": "Instructions",
   "f_recipe_layout__guided_cooking": "Guided cooking",
   "f_recipe_layout__save_recipe": "Save recipe",
   "f_recipe_nutrition_layout__title": "Nutrition",
@@ -644,6 +645,7 @@
   "recipe_export_item_page__export_failure": "The recipes couldn't be exported.",
   "recipe_export_item_page__export_success": "Recipes exported successfully.",
   "recipe_export_item_page__on_error": "Error while loading the exporter.",
+  "recipe_export_item_page__recipes_on_empty": "There aren't any recipes you could export yet.",
   "recipe_export_item_page__recipes_on_error": "Recipes couldn't be loaded.",
   "recipe_export_page__description": "Choose the export target you want and export recipes out the app quickly and easily.",
   "recipe_export_page__on_empty": "There aren't any exporters yet.",
@@ -870,10 +872,19 @@
   "stories_item_page__delete_success": "Story deleted successfully.",
   "stories_item_page__edit_on_error": "The story couldn't be edited.",
   "stories_item_page__on_error": "Error while loading the story.",
-  "story_editor_item_page__content": "Content",
-  "story_editor_item_page__label": "Label",
-  "story_editor_item_page__not_complete": "The draft needs more information.",
+  "story_editor_item_page__content": "Story",
+  "story_editor_item_page__label": "Title",
+  "story_editor_item_page__not_complete": "The draft needs more information: {fields}",
+  "@story_editor_item_page__not_complete": {
+    "placeholders": {
+      "fields": {
+        "example": "Title, Story",
+        "type": "String"
+      }
+    }
+  },
   "story_editor_item_page__on_error": "Error while loading the draft.",
+  "story_editor_item_page__recipe": "Recipe",
   "story_editor_item_page__recipe_on_error": "Error while loading the recipe.",
   "story_editor_item_page__title": "Story editor",
   "story_editor_item_preview_page__on_error": "Error while loading the draft.",
