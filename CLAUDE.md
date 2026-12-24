@@ -21,7 +21,7 @@ Generated code (`*.g.dart`, `*.mapper.dart`, `lib/generated/`) is gitignored. Re
 
 ### Tests
 
-There are flow tests, which use the whole app with a simulated server, and golden screenshot tests, which produce the store/README screenshots. There are no unit tests, and CI only builds; it runs neither tests nor the analyzer.
+There are flow tests, which use the whole app with a simulated server, and golden screenshot tests, which produce the store/README screenshots. There are no unit tests. CI runs the flow tests on every push except to `main`, but neither the screenshot tests nor the analyzer.
 
 ```sh
 flutter test test/flows                                       # about a minute

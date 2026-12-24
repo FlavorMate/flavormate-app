@@ -12,6 +12,28 @@ env:
   IMAGE_NAME: ${{ github.repository_owner }}/flavormate-webapp
 
 jobs:
+  flow-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set Up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: "stable"
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate sources
+        run: dart run build_runner build -d
+
+      # The screenshot tests need images that aren't in the repository
+      - name: Run flow tests
+        run: flutter test test/flows
+
   build-android:
     runs-on: ubuntu-latest
 
