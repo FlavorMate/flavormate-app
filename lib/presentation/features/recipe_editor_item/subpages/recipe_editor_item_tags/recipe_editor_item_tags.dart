@@ -100,6 +100,8 @@ class _RecipeEditorItemTagsPageState
                           ),
                         ),
                         onFieldSubmitted: (_) => addTag(),
+                        // Keeps the focus to add the next tag
+                        onEditingComplete: _tagController.clearComposing,
                         validators: (input) =>
                             UValidatorPresets.isNotEmpty(context, input),
                       ),

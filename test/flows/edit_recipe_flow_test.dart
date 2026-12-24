@@ -1,5 +1,6 @@
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
+import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -256,6 +257,31 @@ void main() {
         app.sees('#quick');
       }
       await app.wait();
+      expect(app.draft['tags'], ['sweet', 'quick']);
+    },
+  );
+
+  testFlow(
+    'Adding several tags without tapping the field again',
+    (app) async {
+      await app.createDraft();
+      await app.tap(app.l10n.recipe_editor_item_page__tags);
+      await app.tap(app.field(app.l10n.recipe_editor_item_tags__add_tag));
+      for (final tag in ['sweet', 'quick']) {
+        // Only works while the field has the focus
+        app.tester.testTextInput.enterText(tag);
+        await app.tester.testTextInput.receiveAction(TextInputAction.done);
+        await app.wait();
+        app.sees('#$tag');
+        expect(app.tester.testTextInput.isVisible, isTrue);
+        expect(
+          app.tester
+              .widget<EditableText>(find.byType(EditableText))
+              .focusNode
+              .hasFocus,
+          isTrue,
+        );
+      }
       expect(app.draft['tags'], ['sweet', 'quick']);
     },
   );

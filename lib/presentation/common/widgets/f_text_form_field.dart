@@ -14,6 +14,9 @@ class FTextFormField extends StatefulWidget {
   final Function(String)? onChanged;
   final Function(PointerDownEvent)? onTapOutside;
   final Function(String)? onFieldSubmitted;
+
+  /// Replaces the default, which removes the focus when the text is submitted.
+  final VoidCallback? onEditingComplete;
   final VoidCallback? clear;
   final FocusNode? focusNode;
   final bool autocorrect;
@@ -27,6 +30,7 @@ class FTextFormField extends StatefulWidget {
     this.onChanged,
     this.onTapOutside,
     this.onFieldSubmitted,
+    this.onEditingComplete,
     this.label,
     this.suffix,
     this.prefix,
@@ -96,6 +100,7 @@ class _FTextFormFieldState extends State<FTextFormField> {
       enabled: !widget.readOnly,
       onChanged: widget.onChanged,
       onFieldSubmitted: widget.onFieldSubmitted,
+      onEditingComplete: widget.onEditingComplete,
       onTapOutside: widget.onTapOutside,
       obscureText: widget.obscureText,
       textAlignVertical: TextAlignVertical.top,
