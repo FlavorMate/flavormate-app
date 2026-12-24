@@ -57,6 +57,7 @@ enum AuthState {
       RouteConstants.SettingsAccount,
       RouteConstants.SettingsAccountDelete,
       RouteConstants.SettingsAccountDiet,
+      RouteConstants.SettingsAccountDisplayName,
       RouteConstants.SettingsAccountEmail,
       RouteConstants.SettingsAccountPassword,
       RouteConstants.SettingsAccountSessions,

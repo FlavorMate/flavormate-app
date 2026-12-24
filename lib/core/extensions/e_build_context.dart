@@ -401,6 +401,10 @@ class Routes {
     return context.pushNamed(RouteConstants.SettingsAccountDiet.name);
   }
 
+  Future settingsAccountDisplayName() {
+    return context.pushNamed(RouteConstants.SettingsAccountDisplayName.name);
+  }
+
   Future settingsAccountEmail() {
     return context.pushNamed(RouteConstants.SettingsAccountEmail.name);
   }

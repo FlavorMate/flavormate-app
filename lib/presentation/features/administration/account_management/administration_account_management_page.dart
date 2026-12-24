@@ -23,6 +23,7 @@ import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_actions_dialog.dart';
 import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_new_account_dialog.dart';
 import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_password_dialog.dart';
+import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_roles_dialog.dart';
 import 'package:flavormate/presentation/features/administration/account_management/enums/administration_account_management_actions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -245,6 +246,9 @@ class _AccountManagementPageState
       case AdministrationAccountManagementActions.ResetPassword:
         await setPassword(account);
         break;
+      case AdministrationAccountManagementActions.Roles:
+        await setRoles(account, isCurrent: isCurrent);
+        break;
       case AdministrationAccountManagementActions.Delete:
         await deleteAccount(account);
         break;
@@ -341,6 +345,38 @@ class _AccountManagementPageState
                   .administration_account_management_page__disable_success(
                     account.displayName,
                   ),
+      );
+    }
+  }
+
+  Future<void> setRoles(
+    AccountFullDto account, {
+    required bool isCurrent,
+  }) async {
+    final changes = await AdministrationAccountManagementRolesDialog.openDialog(
+      context,
+      account: account,
+      isCurrent: isCurrent,
+    );
+
+    if (changes == null || changes.isEmpty || !mounted) return;
+
+    context.showLoadingDialog();
+
+    final response = await ref
+        .read(provider.notifier)
+        .setRoles(account.id, changes);
+
+    if (!mounted) return;
+    context.pop();
+
+    if (response.hasError) {
+      context.showErrorSnackBar(context.l10n.common__save_on_error);
+    } else {
+      context.showTextSnackBar(
+        context.l10n.administration_account_management_page__roles_success(
+          account.displayName,
+        ),
       );
     }
   }

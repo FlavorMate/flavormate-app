@@ -15,6 +15,10 @@ A password needs at least 8 characters, with an uppercase letter, a lowercase le
 
 Changing your password logs out all your other devices. They can keep access for a few minutes (5 by default).
 
+## Change your display name
+
+The display name is what others see, for example next to your recipes. You still log in with your username or email address.
+
 ## Change your email address
 
 Enter the new address twice, and your current password. The address applies right away, without a confirmation email, so check it for typos. If registration or password recovery is enabled on your server, your old address gets an email about the change. The link to [reset your password](../getting-started/connect.md#reset-your-password) is sent to this address. Each address can only be used for one account.

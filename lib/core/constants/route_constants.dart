@@ -88,6 +88,10 @@ abstract class RouteConstants {
     '/settings/account/diet',
     'settings_account_diet',
   );
+  static const RouteConstant SettingsAccountDisplayName = RouteConstant(
+    '/settings/account/display-name',
+    'settings_account_display_name',
+  );
   static const RouteConstant SettingsAccountEmail = RouteConstant(
     '/settings/account/email',
     'settings_account_email',

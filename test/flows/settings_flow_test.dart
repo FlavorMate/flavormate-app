@@ -107,6 +107,39 @@ void main() {
   );
 
   testFlow(
+    'Changing the display name',
+    looks: Look.values,
+    (app) async {
+      final l10n = app.l10n;
+      final account = app.server.accounts.single;
+      final label = l10n.settings_account_display_name_page__display_name;
+      await app.openAccountSettings();
+      await app.tap(l10n.settings_account_page__change_display_name);
+      app.sees('Anna Example');
+      await app.step('Display name');
+
+      await app.type(label, ' ');
+      await app.tap(Symbols.save_rounded);
+      app.sees(l10n.validator__is_empty);
+      expect(account['displayName'], 'Anna Example');
+
+      app.server.failNext('PUT /v3/accounts/{id}');
+      await app.type(label, ' Anna Baker ');
+      await app.tap(Symbols.save_rounded);
+      app.sees(l10n.common__save_on_error);
+      expect(account['displayName'], 'Anna Example');
+      await app.wait(const Duration(seconds: 5));
+
+      await app.tap(Symbols.save_rounded);
+      app.sees(l10n.settings_account_display_name_page__success);
+      expect(account['displayName'], 'Anna Baker');
+      await app.step('Changed');
+      await app.back();
+      app.sees('Anna Baker');
+    },
+  );
+
+  testFlow(
     'Changing the diet',
     prepare: (server) => server
       ..addRecipe('Steak', photo: true)['diet'] = 'Meat'

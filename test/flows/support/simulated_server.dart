@@ -130,6 +130,7 @@ class SimulatedServer implements HttpClientAdapter {
   int pending = 0;
 
   final _access = <String, (String account, String session)>{};
+  final _tokenRoles = <String, List<Object?>>{};
   final _refresh = <String, (String account, String session)>{};
   final _images = <String, Uint8List>{};
   final _failures = <_Failure>[];
@@ -195,6 +196,19 @@ class SimulatedServer implements HttpClientAdapter {
       final account = _find(accounts, it.parameters['id']);
       if (it.json['enabled'] == false) _requireOtherAdmin(account);
       account['enabled'] = it.json['enabled'];
+      return Answer.nothing;
+    },
+    'PUT /v3/admin/account/{id}/roles/{role}': (it) {
+      final roles = _find(accounts, it.parameters['id'])['roles'] as List;
+      final role = _requireAssignable(it.parameters['role']);
+      if (!roles.contains(role)) roles.add(role);
+      return Answer.nothing;
+    },
+    'DELETE /v3/admin/account/{id}/roles/{role}': (it) {
+      final account = _find(accounts, it.parameters['id']);
+      final role = _requireAssignable(it.parameters['role']);
+      if (role == 'Admin') _requireOtherAdmin(account);
+      (account['roles'] as List).remove(role);
       return Answer.nothing;
     },
     'DELETE /v3/admin/account/{id}': (it) {
@@ -748,8 +762,8 @@ class SimulatedServer implements HttpClientAdapter {
       final owner = tokens[request.token];
       if (owner == null) return error(401, 'TOKEN_INVALID');
       request.account = accounts.firstWhere((it) => it['id'] == owner.$1);
-      if (role != 'Refresh' &&
-          !(request.account['roles'] as List).contains(role)) {
+      // New roles only apply after the token was renewed
+      if (role != 'Refresh' && !_tokenRoles[request.token]!.contains(role)) {
         return error(403, 'FORBIDDEN');
       }
     }
@@ -966,6 +980,11 @@ class SimulatedServer implements HttpClientAdapter {
     }
   }
 
+  static String _requireAssignable(String? role) {
+    if (const ['Admin', 'Import', 'Export'].contains(role)) return role!;
+    throw error(400, 'INVALID_REQUEST');
+  }
+
   /// The server always needs an admin who can log in.
   void _requireOtherAdmin(Json account) {
     bool isAdmin(Json it) => (it['roles'] as List).contains('Admin');
@@ -1031,6 +1050,9 @@ class SimulatedServer implements HttpClientAdapter {
     final access = token(tokenLifetime);
     final refresh = token(const Duration(days: 7));
     _access[access] = (account, session);
+    _tokenRoles[access] = [
+      ..._find(accounts, account)['roles'] as List,
+    ];
     _refresh[refresh] = (account, session);
 
     return {

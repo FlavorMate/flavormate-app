@@ -149,6 +149,89 @@ void main() {
   });
 
   testFlow(
+    'Changing the roles of an account',
+    looks: Look.values,
+    prepare: _addAccounts,
+    (app) async {
+      final l10n = app.l10n;
+      final ben = app.server.accounts[1];
+      await app.openAccounts();
+      await app.openRoles('@ben');
+      await app.step('Roles');
+      await app.tap(l10n.administration_account_management_roles_dialog__admin);
+      await app.tap(
+        l10n.administration_account_management_roles_dialog__import_hint,
+      );
+      await app.step('Selected');
+      await app.tap(l10n.btn_cancel);
+      expect(ben['roles'], ['User', 'Import', 'Export']);
+
+      // The canceled changes are gone
+      await app.openRoles('@ben');
+      await app.tap(l10n.administration_account_management_roles_dialog__admin);
+      await app.tap(
+        l10n.administration_account_management_roles_dialog__import_hint,
+      );
+      await app.tap(l10n.btn_save);
+      app.sees(
+        l10n.administration_account_management_page__roles_success(
+          'Ben Example',
+        ),
+      );
+      expect(ben['roles'], ['User', 'Export', 'Admin']);
+      await app.step('Changed');
+
+      // Nothing changed
+      final sent = app.server.sent('PUT /v3/admin/account').length;
+      await app.openRoles('@ben');
+      await app.tap(l10n.btn_save);
+      expect(app.server.sent('PUT /v3/admin/account'), hasLength(sent));
+    },
+  );
+
+  testFlow(
+    'Changing the own roles',
+    prepare: (server) {
+      _addAccounts(server);
+      (server.accounts.first['roles'] as List).remove('Export');
+    },
+    (app) async {
+      final l10n = app.l10n;
+      final anna = app.server.accounts.first;
+      await app.openMore();
+      app.seesNot(l10n.more_page__import_export__export_description);
+      await app.tap(l10n.more_page__admin_account_management);
+      await app.openRoles('@anna');
+      await app.step('Own roles');
+      await app.tap(l10n.administration_account_management_roles_dialog__admin);
+      await app.tap(
+        l10n.administration_account_management_roles_dialog__export_hint,
+      );
+      await app.tap(l10n.btn_save);
+      expect(anna['roles'], containsAll(['Admin', 'Export']));
+
+      // Can be used at once
+      await app.back();
+      await app.tap(l10n.more_page__import_export__export_description);
+      expect(app.location, '/recipe-export');
+      app.sees('FlavorMate Plugin');
+    },
+  );
+
+  testFlow('Changing the roles fails', prepare: _addAccounts, (app) async {
+    final l10n = app.l10n;
+    await app.openAccounts();
+    app.server.failNext('DELETE /v3/admin/account/{id}/roles/{role}');
+    await app.openRoles('@ben');
+    await app.tap(
+      l10n.administration_account_management_roles_dialog__import_hint,
+    );
+    await app.tap(l10n.btn_save);
+    app.sees(l10n.common__save_on_error);
+    expect(app.server.accounts[1]['roles'], contains('Import'));
+  });
+
+  testFlow(
     'Deleting an account',
     looks: const [Look.phone, Look.phoneGermanDark],
     prepare: (server) {
@@ -296,6 +379,13 @@ extension on FlowApp {
   Future<void> openAccounts() async {
     await openMore();
     await tap(l10n.more_page__admin_account_management);
+  }
+
+  Future<void> openRoles(String username) async {
+    await tap(username);
+    await tap(
+      l10n.administration_account_management_actions_dialog__actions_roles,
+    );
   }
 
   Future<void> logIn(String username, String password) async {

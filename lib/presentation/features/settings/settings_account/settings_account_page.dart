@@ -79,6 +79,17 @@ class SettingsAccountPage extends ConsumerWidget {
                 FTileGroup(
                   items: [
                     FTile(
+                      label: context
+                          .l10n
+                          .settings_account_page__change_display_name,
+                      subLabel: context
+                          .l10n
+                          .settings_account_page__change_display_name_hint,
+
+                      leading: const FTileIcon(icon: Symbols.badge_rounded),
+                      onTap: () => manageDisplayName(context),
+                    ),
+                    FTile(
                       label: context.l10n.settings_account_page__change_email,
                       subLabel:
                           context.l10n.settings_account_page__change_email_hint,
@@ -151,6 +162,10 @@ class SettingsAccountPage extends ConsumerWidget {
 
   void manageDiet(BuildContext context) {
     context.routes.settingsAccountDiet();
+  }
+
+  void manageDisplayName(BuildContext context) {
+    context.routes.settingsAccountDisplayName();
   }
 
   void manageEmail(BuildContext context) {
