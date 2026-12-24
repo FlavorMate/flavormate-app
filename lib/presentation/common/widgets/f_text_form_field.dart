@@ -11,6 +11,9 @@ class FTextFormField extends StatefulWidget {
   final String? Function(String?)? validators;
   final TextInputType? keyboardType;
   final int? maxLines;
+
+  /// For longer texts. Set [maxLines] to null to let the field grow.
+  final int? minLines;
   final bool readOnly;
   final Function(String)? onChanged;
   final Function(PointerDownEvent)? onTapOutside;
@@ -40,6 +43,7 @@ class FTextFormField extends StatefulWidget {
     this.validators,
     this.keyboardType,
     this.maxLines = 1,
+    this.minLines,
     this.readOnly = false,
     this.focusNode,
     this.clear,
@@ -110,11 +114,13 @@ class _FTextFormFieldState extends State<FTextFormField> {
         border: const OutlineInputBorder(),
         errorMaxLines: 5,
         label: widget.label != null ? Text(widget.label!) : null,
+        alignLabelWithHint: widget.minLines != null,
         suffixIcon: suffix,
         prefixIcon: widget.prefix,
       ),
       autofillHints: widget.autofillHints,
       maxLines: widget.maxLines,
+      minLines: widget.minLines,
       expands: widget.expands,
       validator: widget.validators,
       // Removes an error as soon as it is corrected
@@ -144,15 +150,13 @@ class _ClearButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: clear,
-        child: Icon(
-          Symbols.delete_rounded,
-          color: context.blendedColors.error,
-          semanticLabel: context.l10n.btn_clear,
-        ),
+    // The button is only there while the text field has the focus, so it must not
+    // take it
+    return ExcludeFocus(
+      child: FSymbolButton(
+        onPressed: clear,
+        label: context.l10n.btn_clear,
+        icon: const Icon(Symbols.close_rounded),
       ),
     );
   }

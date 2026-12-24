@@ -64,6 +64,44 @@ void main() {
     },
   );
 
+  testFlow(
+    'Clearing a field and writing a description with several lines',
+    looks: Look.values,
+    (app) async {
+      final l10n = app.l10n;
+      const description = 'First line\nSecond line\nThird line\nFourth line';
+      await app.createDraft();
+      await app.inPage(l10n.recipe_editor_item_page__common, () async {
+        await app.step('Empty fields');
+        final name = l10n.recipe_editor_item_common_page__name;
+        await app.type(name, 'Soup');
+        await app.wait();
+        await app.step('Button for clearing');
+        await app.tap(Symbols.close_rounded);
+        await app.wait();
+        expect(app.draft['label'], anyOf(isNull, isEmpty));
+        // Something else can be typed right away
+        final input = find.descendant(
+          of: app.field(name),
+          matching: find.byType(EditableText),
+        );
+        expect(
+          app.tester.widget<EditableText>(input).focusNode.hasFocus,
+          isTrue,
+        );
+        await app.type(name, 'Stew');
+        await app.type(
+          l10n.recipe_editor_item_common_page__hint__description,
+          description,
+        );
+        await app.wait();
+        await app.step('Several lines');
+      });
+      expect(app.draft['label'], 'Stew');
+      expect(app.draft['description'], description);
+    },
+  );
+
   testFlow('Leaving right after typing', (app) async {
     await app.createDraft();
     await app.inPage(

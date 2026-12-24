@@ -11,13 +11,13 @@ import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/mixins/f_order_mixin.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_lazy_sliver_grid.dart';
+import 'package:flavormate/presentation/common/slivers/f_provider_state_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_content_side_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_menu_anchor.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
-import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/features/library_item/dialogs/edit_book_dialog.dart';
 import 'package:flavormate/presentation/features/library_item/providers/p_library_item.dart';
@@ -118,31 +118,37 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
               ),
               onPressed: () => setSubscribed(context, ref, !data.isSubscribed),
             ),
-      builder: (context, data) => FProviderState(
-        onEmpty: FEmptyMessage(
-          title: context.l10n.library_item_page__recipes_on_empty,
-          icon: IconConstants.emptyIcon,
-        ),
-        onError: FEmptyMessage(
-          title: context.l10n.library_item_page__recipes_on_error,
-          icon: IconConstants.errorIcon,
-        ),
-        provider: recipeProvider,
-        child: CustomScrollView(
-          controller: _scrollController,
-          slivers: [
-            FConstrainedBoxSliver(
-              maxWidth: FBreakpoint.mdValue,
-              padding: const .all(PADDING),
-              sliver: SliverMainAxisGroup(
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: LibraryItemInfoHeader(book: data.book),
+      builder: (context, data) => CustomScrollView(
+        controller: _scrollController,
+        slivers: [
+          FConstrainedBoxSliver(
+            maxWidth: FBreakpoint.mdValue,
+            padding: const .all(PADDING),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: LibraryItemInfoHeader(book: data.book),
+                ),
+
+                const FSizedBoxSliver(height: PADDING),
+
+                FProviderStateSliver(
+                  provider: recipeProvider,
+                  onEmpty: FEmptyMessage(
+                    title: context.l10n.library_item_page__recipes_on_empty,
+                    // Only the owner can add recipes
+                    subtitle: data.isOwner
+                        ? context.l10n.library_item_page__recipes_on_empty_hint(
+                            context.l10n.f_recipe_layout__save_recipe,
+                          )
+                        : null,
+                    icon: IconConstants.emptyIcon,
                   ),
-
-                  const FSizedBoxSliver(height: PADDING),
-
-                  FLazySliverGrid(
+                  onError: FEmptyMessage(
+                    title: context.l10n.library_item_page__recipes_on_error,
+                    icon: IconConstants.errorIcon,
+                  ),
+                  child: FLazySliverGrid(
                     key: orderKey,
                     provider: recipeProvider,
                     pageProvider: widget.pageRecipeProvider,
@@ -166,15 +172,15 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
                           bottomRight: bottomRight,
                         ),
                   ),
+                ),
 
-                  // Padding to prevent fab hiding items
-                  if (!data.isOwner)
-                    const FSizedBoxSliver(height: kFabHeight + PADDING),
-                ],
-              ),
+                // Padding to prevent fab hiding items
+                if (!data.isOwner)
+                  const FSizedBoxSliver(height: kFabHeight + PADDING),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

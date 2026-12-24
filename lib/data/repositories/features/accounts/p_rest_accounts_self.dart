@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flavormate/core/apis/rest/p_dio_private.dart';
@@ -12,6 +13,8 @@ part 'p_rest_accounts_self.g.dart';
 
 @riverpod
 class PRestAccountsSelf extends _$PRestAccountsSelf {
+  static const _retryDelay = Duration(seconds: 10);
+
   String get _id => state.requireValue.id;
 
   PRestAccountsIdProvider get _restProvider => pRestAccountsIdProvider(_id);
@@ -22,11 +25,31 @@ class PRestAccountsSelf extends _$PRestAccountsSelf {
 
     final client = AccountControllerApi(dio);
 
-    final response = await client.getAccountsSelf();
+    String? id;
 
-    await ref.watch(pRestAccountsIdProvider(response.id).future);
+    try {
+      final response = await client.getAccountsSelf();
+      id = response.id;
 
-    return response;
+      await ref.watch(pRestAccountsIdProvider(response.id).future);
+
+      return response;
+    } catch (_) {
+      if (ref.mounted) _retryLater(id);
+      rethrow;
+    }
+  }
+
+  /// The account is needed on most pages and there is no button for loading it
+  /// again.
+  void _retryLater(String? id) {
+    final timer = Timer(_retryDelay, () {
+      // Otherwise, it would return the same error again
+      if (id != null) ref.invalidate(pRestAccountsIdProvider(id));
+      ref.invalidateSelf();
+    });
+
+    ref.onDispose(timer.cancel);
   }
 
   Future<ApiResponse<void>> deleteAvatar() async {

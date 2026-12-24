@@ -1,3 +1,4 @@
+import 'package:flavormate/presentation/common/widgets/f_circle_avatar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -271,6 +272,28 @@ void main() {
       await app.step('More');
     },
   );
+
+  for (final request in const [
+    'GET /v3/accounts/self',
+    'GET /v3/accounts/{id}',
+  ]) {
+    testFlow(
+      'The account is loaded again after an error of $request',
+      prepare: (server) => server.failNext(request, times: 2),
+      (app) async {
+        expect(find.byType(FCircleAvatar), findsNothing);
+        await app.wait(const Duration(seconds: 11));
+        expect(find.byType(FCircleAvatar), findsNothing);
+        await app.wait(const Duration(seconds: 11));
+        await app.tap(find.byType(FCircleAvatar));
+        app.sees(
+          app.l10n.home_account_dialog_account_section__headline(
+            'Anna Example',
+          ),
+        );
+      },
+    );
+  }
 
   testFlow(
     'Finding ideas without a connection',

@@ -395,6 +395,15 @@
   "library_item_page__edit_book_success": "Buch erfolgreich aktualisiert.",
   "library_item_page__on_error": "Fehler beim Laden des Buchs.",
   "library_item_page__recipes_on_empty": "Dieses Buch enthält noch keine Rezepte.",
+  "library_item_page__recipes_on_empty_hint": "Öffne ein Rezept und wähle \"{button}\", um es zu diesem Buch hinzuzufügen.",
+  "@library_item_page__recipes_on_empty_hint": {
+    "placeholders": {
+      "button": {
+        "example": "Save recipe",
+        "type": "String"
+      }
+    }
+  },
   "library_item_page__recipes_on_error": "Fehler beim Laden der Rezepte.",
   "library_item_page__share": "Veröffentlichen",
   "library_item_page__subscribe": "Abonieren",

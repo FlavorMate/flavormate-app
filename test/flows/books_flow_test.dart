@@ -27,7 +27,14 @@ void main() {
       await app.step('Created');
 
       await app.tap('Breakfast');
-      app.sees(l10n.library_item_page__recipes_on_empty);
+      app
+        ..sees(l10n.library_item_page__recipes_on_empty)
+        ..sees(
+          l10n.library_item_page__recipes_on_empty_hint(
+            l10n.f_recipe_layout__save_recipe,
+          ),
+        )
+        ..sees(l10n.library_item_info_header__private);
       await app.step('Empty book');
       await app.back();
 
@@ -247,6 +254,49 @@ void main() {
       app.sees(l10n.library_item_page__subscribe);
       await app.back();
       app.seesNot('Barbecue');
+    },
+  );
+
+  testFlow(
+    'An empty book of somebody else',
+    prepare: (server) {
+      server
+        ..addAccount('ben', 'Ben Example', 'Correct-Horse-2')
+        ..addRecipe('Steak', username: 'ben')
+        ..addBook('Barbecue', username: 'ben', visible: true);
+    },
+    (app) async {
+      final l10n = app.l10n;
+      await app.tap('Steak');
+      await app.tap('Ben Example');
+      await app.tap('Barbecue');
+      app
+        ..sees(l10n.library_item_page__recipes_on_empty)
+        ..sees(l10n.library_item_info_header__public)
+        ..sees('Ben Example');
+      // Only the owner can add recipes
+      app.seesNot(
+        l10n.library_item_page__recipes_on_empty_hint(
+          l10n.f_recipe_layout__save_recipe,
+        ),
+      );
+      await app.tap(l10n.library_item_page__subscribe);
+      app.sees(l10n.library_item_info_header__subscribers(1));
+      await app.step('Subscribed');
+    },
+  );
+
+  testFlow(
+    'The recipes of a book could not be loaded',
+    prepare: (server) => server
+      ..addBook('Breakfast', recipes: [server.addRecipe('Pancakes')])
+      ..failNext('GET /v3/books/{id}/recipes'),
+    (app) async {
+      await app.openBook('Breakfast');
+      app
+        ..sees(app.l10n.library_item_page__recipes_on_error)
+        ..sees(app.l10n.library_item_info_header__private);
+      await app.step('Error');
     },
   );
 

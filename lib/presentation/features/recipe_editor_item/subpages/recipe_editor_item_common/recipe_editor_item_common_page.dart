@@ -124,6 +124,8 @@ class _RecipeEditorItemCommonPageState
                             label: context
                                 .l10n
                                 .recipe_editor_item_common_page__hint__description,
+                            minLines: 3,
+                            maxLines: null,
                             onChanged: setDescription,
                             clear: () => setDescription(''),
                           ),
