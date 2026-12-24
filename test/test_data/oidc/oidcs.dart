@@ -21,7 +21,7 @@ class OIDCs {
   );
 
   static const google = OIDCProvider(
-    'Goolge',
+    'Google',
     '',
     '',
     '',

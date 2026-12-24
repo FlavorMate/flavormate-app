@@ -42,7 +42,10 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final searchHint = _randomSearchHint(context);
+    // Screenshots have to look the same every time
+    final searchHint = kIsTest
+        ? context.l10n.home_search_bar__search_recipes
+        : _randomSearchHint(context);
 
     return M3ESearchAnchor(
       keyboardType: TextInputType.visiblePassword,

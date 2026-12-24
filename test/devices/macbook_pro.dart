@@ -55,9 +55,12 @@ class _MacBookFrame extends StatelessWidget {
               ),
             ),
           ),
-          Image.asset(
-            'device_frames/insert/macBook_pro_M5_16.png',
-            bundle: assets,
+          // Covers the whole app, so it must not catch taps
+          IgnorePointer(
+            child: Image.asset(
+              'device_frames/insert/macBook_pro_M5_16.png',
+              bundle: assets,
+            ),
           ),
         ],
       ),
