@@ -18,4 +18,12 @@ class PRecipeEditorItemTags extends _$PRecipeEditorItemTags {
       'tags': tags,
     }, retry: false);
   }
+
+  /// Completes when the tags are up to date again after saving them.
+  Future<void> waitForReload() async {
+    // This provider only notices that the draft is outdated after it was reloaded, until
+    // then its own future contains the old tags
+    await ref.read(_parentProvider.future);
+    if (ref.mounted) await future;
+  }
 }

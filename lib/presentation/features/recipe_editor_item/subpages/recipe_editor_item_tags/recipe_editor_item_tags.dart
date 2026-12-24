@@ -166,7 +166,10 @@ class _RecipeEditorItemTagsPageState
 
     // Wait for the reloaded draft, otherwise the old tags would appear for a moment
     if (mounted) {
-      await ref.read(widget.provider.future).then((_) {}, onError: (_) {});
+      await ref
+          .read(widget.provider.notifier)
+          .waitForReload()
+          .onError((_, _) {});
     }
     _saving--;
 

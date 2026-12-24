@@ -236,6 +236,31 @@ void main() {
   );
 
   testFlow(
+    'The tags stay visible while another one is saved',
+    (app) async {
+      await app.createDraft();
+      await app.tap(app.l10n.recipe_editor_item_page__tags);
+      await app.type(app.l10n.recipe_editor_item_tags__add_tag, 'sweet');
+      await app.tester.testTextInput.receiveAction(TextInputAction.done);
+      await app.wait();
+      app.sees('#sweet');
+
+      await app.type(app.l10n.recipe_editor_item_tags__add_tag, 'quick');
+      await app.tester.testTextInput.receiveAction(TextInputAction.done);
+      for (var frame = 0; frame < 60; frame++) {
+        await app.tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 2)),
+        );
+        await app.tester.pump(const Duration(milliseconds: 16));
+        app.sees('#sweet');
+        app.sees('#quick');
+      }
+      await app.wait();
+      expect(app.draft['tags'], ['sweet', 'quick']);
+    },
+  );
+
+  testFlow(
     'Typing a unit without choosing the suggestion',
     (app) async {
       await app.createDraft();
