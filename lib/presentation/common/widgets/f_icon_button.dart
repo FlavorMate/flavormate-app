@@ -1,5 +1,6 @@
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_object.dart';
+import 'package:flavormate/presentation/common/widgets/f_tap_target.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,19 +29,16 @@ class FIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (label == null) {
-      return SizedBox(
-        height: height,
-        width: height,
-        child: MergeSemantics(
-          child: M3EIconButton(
-            variant: .filled,
-            tooltip: tooltip,
-            icon: Icon(
-              icon,
-              color: FTextColor.filledButton.getThemeColor(context),
-            ),
-            onPressed: onPressed,
+      return FTapTarget(
+        onTap: onPressed,
+        child: M3EIconButton(
+          variant: .filled,
+          tooltip: tooltip,
+          icon: Icon(
+            icon,
+            color: FTextColor.filledButton.getThemeColor(context),
           ),
+          onPressed: onPressed,
         ),
       );
     } else {

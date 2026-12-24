@@ -109,34 +109,26 @@ class FRecipeRatings extends StatelessWidget {
                           mainAxisAlignment: .center,
                           children: [
                             for (double i = 1; i <= 5; i++)
-                              SizedBox(
-                                height: 40,
-                                width: 40,
-                                child: FSymbolButton(
-                                  showTooltip: false,
-                                  label: context.l10n.f_recipe_ratings__stars(
-                                    i.toInt(),
-                                  ),
-                                  icon: Icon(
-                                    Symbols.star_rounded,
-                                    fill: (data?.ownRating ?? 0) >= i ? 1 : 0,
-                                  ),
-                                  onPressed: () => onRatingTap(i),
+                              FSymbolButton(
+                                showTooltip: false,
+                                label: context.l10n.f_recipe_ratings__stars(
+                                  i.toInt(),
                                 ),
+                                icon: Icon(
+                                  Symbols.star_rounded,
+                                  fill: (data?.ownRating ?? 0) >= i ? 1 : 0,
+                                ),
+                                onPressed: () => onRatingTap(i),
                               ),
                             if (data?.ownRating != null) ...[
-                              const SizedBox(width: PADDING),
-                              SizedBox(
-                                height: 40,
-                                width: 40,
-                                child: FSymbolButton(
-                                  label: context.l10n.btn_delete,
-                                  icon: Icon(
-                                    Symbols.delete_rounded,
-                                    color: context.blendedColors.error,
-                                  ),
-                                  onPressed: () => onRatingTap(null),
+                              const SizedBox(width: PADDING / 2),
+                              FSymbolButton(
+                                label: context.l10n.btn_delete,
+                                icon: Icon(
+                                  Symbols.delete_rounded,
+                                  color: context.blendedColors.error,
                                 ),
+                                onPressed: () => onRatingTap(null),
                               ),
                             ],
                           ],

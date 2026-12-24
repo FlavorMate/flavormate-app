@@ -1,3 +1,4 @@
+import 'package:flavormate/presentation/common/widgets/f_circle_avatar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -306,6 +307,72 @@ void main() {
         );
         await app.back();
       }
+    },
+  );
+
+  testFlow(
+    'The home page of a new server',
+    looks: Look.values,
+    (app) async {
+      final l10n = app.l10n;
+      app
+        ..seesNot(l10n.home_stories_carousel__title)
+        ..seesNot(l10n.home_highlights_carousel__title);
+      await app.finds(l10n.home_latest_page__on_empty);
+      await app.step('Nothing yet');
+    },
+  );
+
+  testFlow(
+    'The home page without stories',
+    prepare: (server) =>
+        server.highlights.add(server.addRecipe('Pancakes', photo: true)),
+    (app) async {
+      final l10n = app.l10n;
+      app
+        ..seesNot(l10n.home_stories_carousel__title)
+        ..sees(l10n.home_highlights_carousel__title);
+      await app.step('No stories');
+    },
+  );
+
+  testFlow(
+    'Tapping right next to small buttons',
+    prepare: (server) => server.addBook(
+      'Breakfast',
+      recipes: [server.addRecipe('Pancakes', photo: true)],
+    ),
+    (app) async {
+      final l10n = app.l10n;
+      // The buttons are 40 × 40, but should react like 48 × 48
+      Future<void> tapCorner(Object target) async {
+        final center = app.tester.getCenter(
+          target is IconData ? find.byIcon(target) : target as Finder,
+        );
+        await app.tester.tapAt(center + const Offset(-22, 22));
+        await app.wait();
+      }
+
+      await tapCorner(find.byType(FCircleAvatar));
+      app.sees(l10n.home_account_dialog_account_section__manage_account);
+      await tapCorner(Symbols.close_rounded);
+      app.seesNot(l10n.home_account_dialog_account_section__manage_account);
+
+      await app.tap(l10n.main_layout__library);
+      await app.tap('Breakfast');
+      await tapCorner(Symbols.more_vert_rounded);
+      app.sees(l10n.library_item_page__share);
+      await app.tap(l10n.library_item_page__share);
+      app.sees(l10n.library_item_info_header__public);
+
+      // The button itself must not react twice
+      await app.tap(Symbols.filter_alt_rounded);
+      app.sees(l10n.order_direction__descending);
+      await app.tap(l10n.btn_apply);
+      app.seesNot(l10n.order_direction__descending);
+
+      await tapCorner(find.byType(BackButtonIcon));
+      expect(app.location, '/library');
     },
   );
 

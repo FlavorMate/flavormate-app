@@ -66,6 +66,48 @@ void main() {
   );
 
   testFlow(
+    'Opening suggestions directly',
+    prepare: (server) {
+      server.addAccount('berry', 'Berry Baker', 'Correct-Horse-2');
+      final recipe = server.addRecipe('Berry cake', tags: ['berries']);
+      server
+        ..addBook('Berry book', recipes: [recipe])
+        ..addStory('Berry season', recipe);
+    },
+    (app) async {
+      final l10n = app.l10n;
+      for (final (name, type, page) in [
+        ('berries', l10n.search__tag, '/tags/'),
+        ('Berry book', l10n.search__book, '/library/'),
+        ('Berry cake', l10n.search__recipe, '/recipes/'),
+        ('Berry season', l10n.search__story, '/stories/'),
+        ('Berry Baker', l10n.search__account, '/accounts/'),
+      ]) {
+        await app.openSearch();
+        await app.enter('berr');
+        final suggestion = find.widgetWithText(ListTile, name);
+        expect(
+          find.descendant(of: suggestion, matching: find.text(type)),
+          findsOneWidget,
+        );
+        await app.tap(suggestion);
+        expect(app.location, startsWith(page));
+        await app.step(type);
+        await app.back();
+        expect(app.location, '/home');
+      }
+
+      // Opened suggestions are also recent searches
+      await app.openSearch();
+      app.seesNot(l10n.search__recipe);
+      await app.tap('Berry cake');
+      await app.wait();
+      expect(app.location, '/search');
+      app.sees('Berry cake');
+    },
+  );
+
+  testFlow(
     'Filtering the results',
     prepare: (server) => server.addBook(
       'Berry book',

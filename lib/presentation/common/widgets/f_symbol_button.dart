@@ -1,3 +1,4 @@
+import 'package:flavormate/presentation/common/widgets/f_tap_target.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,7 +30,8 @@ class FSymbolButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MergeSemantics(
+    return FTapTarget(
+      onTap: onPressed,
       child: M3EIconButton(
         variant: .standard,
         icon: icon,

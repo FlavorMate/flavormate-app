@@ -10,6 +10,10 @@ import 'package:flavormate/data/models/shared/enums/order_direction.dart';
 import 'package:flavormate/data/models/shared/models/account_create_form.dart';
 import 'package:flavormate/data/models/shared/models/api_response.dart';
 import 'package:flavormate/data/repositories/features/accounts/p_rest_accounts_self.dart';
+import 'package:flavormate/data/repositories/features/books/p_rest_books.dart';
+import 'package:flavormate/data/repositories/features/highlights/p_rest_highlights.dart';
+import 'package:flavormate/data/repositories/features/recipes/p_rest_recipes.dart';
+import 'package:flavormate/data/repositories/features/stories/p_rest_stories.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'p_rest_admin_accounts.g.dart';
@@ -133,7 +137,15 @@ class PRestAdminAccounts extends _$PRestAdminAccounts {
 
     final response = await client.deleteAccount(id: accountId);
 
-    if (!response.isUnreachable) ref.invalidateSelf();
+    if (!response.isUnreachable) {
+      ref.invalidateSelf();
+
+      // Everything that belongs to the account is deleted, too
+      ref.invalidate(pRestBooksProvider);
+      ref.invalidate(pRestHighlightsProvider);
+      ref.invalidate(pRestRecipesProvider);
+      ref.invalidate(pRestStoriesProvider);
+    }
 
     return response;
   }

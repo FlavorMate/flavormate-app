@@ -76,10 +76,10 @@ class _FCarouselState<T> extends ConsumerState<FCarousel<T>> {
     final hasLabels = widget.labelSelector != null;
 
     // Large text needs higher rows and wider cells
-    final titleHeight = UFont.scaleHeight(context, height: 40, textHeight: 32);
+    final titleHeight = UFont.scaleHeight(context, height: 48, textHeight: 32);
     final contentHeight = UFont.scaleHeight(
       context,
-      height: widget.height - (hasTitle ? 40 : 48),
+      height: widget.height - 48,
       textHeight: hasLabels ? 100 : 0,
     );
     final height = contentHeight + (hasTitle ? titleHeight : 48);

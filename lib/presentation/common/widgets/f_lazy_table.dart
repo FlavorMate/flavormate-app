@@ -37,7 +37,7 @@ class FLazyTable<T> extends ConsumerStatefulWidget {
     this.pinnedHeader = true,
     this.pinnedColumn = false,
     this.tablePadding = const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    this.cellPadding = const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    this.cellPadding = const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
   });
 
   @override

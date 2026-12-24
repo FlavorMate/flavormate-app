@@ -58,7 +58,7 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
         hintText: searchHint,
         onTap: controller.openView,
       ),
-      viewOnSubmitted: _openSuggestion,
+      viewOnSubmitted: _search,
       viewHintText: context.l10n.home_search_bar__search_hint,
       viewLeading: FSymbolButton(
         onPressed: _close,
@@ -99,9 +99,10 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
                   itemBuilder: (_, index) {
                     final suggestion = data.data[index];
                     return ListTile(
-                      leading: const Icon(Symbols.search_rounded),
+                      leading: Icon(suggestion.source.icon),
                       title: Text(suggestion.label),
-                      onTap: () => _openSuggestion(suggestion.label),
+                      subtitle: Text(suggestion.source.getName(context)),
+                      onTap: () => _openSuggestion(suggestion),
                     );
                   },
                 );
@@ -146,20 +147,26 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
             ),
           ),
           onTap: () {
-            _openSuggestion(historyItem);
+            _search(historyItem);
           },
         );
       },
     );
   }
 
-  void _openSuggestion(String value) {
+  void _search(String value) {
     _controller.clear();
     ref.read(pSPSearchHistoryProvider.notifier).add(value);
     ref.read(pSearchBarValueProvider.notifier).set(value);
     context.pop();
     context.routes.search();
-    return;
+  }
+
+  void _openSuggestion(SearchDto suggestion) {
+    ref.read(pSPSearchHistoryProvider.notifier).add(suggestion.label);
+    _reset();
+    context.pop();
+    context.routes.searchResult(suggestion);
   }
 
   String _randomSearchHint(BuildContext context) => [

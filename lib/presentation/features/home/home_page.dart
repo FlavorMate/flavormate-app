@@ -34,13 +34,8 @@ class HomePage extends ConsumerWidget {
             sliver: SliverList.list(
               children: [
                 const HomeQuickActions(),
-                if (storyEnabled) ...[
-                  const SizedBox(height: PADDING),
-                  const HomeStoriesCarousel(),
-                ],
-                const SizedBox(height: PADDING),
+                if (storyEnabled) const HomeStoriesCarousel(),
                 const HomeHighlightsCarousel(),
-                const SizedBox(height: PADDING),
                 const HomeLatestRecipesCarousel(),
               ],
             ),

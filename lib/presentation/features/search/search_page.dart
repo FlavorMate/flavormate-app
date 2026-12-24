@@ -142,28 +142,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                             first: first,
                             last: last,
                             searchDto: item,
-                            onTap: () {
-                              switch (item.source) {
-                                case .Account:
-                                  context.routes.accountsItem(item.id);
-                                  return;
-                                case .Book:
-                                  context.routes.libraryItem(item.id);
-                                  return;
-                                case .Category:
-                                  context.routes.categoriesItem(item.id);
-                                  return;
-                                case .Recipe:
-                                  context.routes.recipesItem(item.id);
-                                  return;
-                                case .Story:
-                                  context.routes.storiesItem(item.id);
-                                  return;
-                                case .Tag:
-                                  context.routes.tagsItem(item.id);
-                                  return;
-                              }
-                            },
+                            onTap: () => context.routes.searchResult(item),
                           );
                         },
                       ),

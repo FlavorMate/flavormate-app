@@ -1,3 +1,4 @@
+import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_date_time.dart';
 import 'package:flavormate/core/riverpod/pageable_state/pageable_state.dart';
@@ -25,21 +26,28 @@ class HomeHighlightsCarousel extends ConsumerWidget {
 
     final data = listenable.value;
 
-    return FCarousel<HighlightDto>(
-      title: context.l10n.home_highlights_carousel__title,
-      data: data?.data ?? [],
-      loading: listenable.isLoading,
-      error: listenable.hasError
-          ? context.l10n.home_highlights_carousel__on_error
-          : null,
-      onTap: (highlights, index) =>
-          context.routes.recipesItem(highlights[index].recipe.id),
-      coverSelector: (highlight, resolution) =>
-          highlight.cover?.url(resolution),
-      labelSelector: (highlight) => highlight.recipe.label,
-      subLabelSelector: (highlight) =>
-          highlight.date.formatter.date.yyyyMMMMdd(context),
-      onShowAll: () => context.routes.homeHighlights(),
+    // Without a title, there is no gap
+    final isEmpty = data?.data.isEmpty ?? false;
+    if (isEmpty && !listenable.hasError) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const .only(top: PADDING),
+      child: FCarousel<HighlightDto>(
+        title: context.l10n.home_highlights_carousel__title,
+        data: data?.data ?? [],
+        loading: listenable.isLoading,
+        error: listenable.hasError
+            ? context.l10n.home_highlights_carousel__on_error
+            : null,
+        onTap: (highlights, index) =>
+            context.routes.recipesItem(highlights[index].recipe.id),
+        coverSelector: (highlight, resolution) =>
+            highlight.cover?.url(resolution),
+        labelSelector: (highlight) => highlight.recipe.label,
+        subLabelSelector: (highlight) =>
+            highlight.date.formatter.date.yyyyMMMMdd(context),
+        onShowAll: () => context.routes.homeHighlights(),
+      ),
     );
   }
 }

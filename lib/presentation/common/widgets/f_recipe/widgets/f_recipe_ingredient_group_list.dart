@@ -65,7 +65,7 @@ class FRecipeIngredientGroupList extends StatelessWidget {
 
         if (!compact)
           Row(
-            spacing: PADDING,
+            spacing: PADDING / 2,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               FIconButton(

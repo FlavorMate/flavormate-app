@@ -1,5 +1,6 @@
 import 'package:flavormate/core/constants/route_constants.dart';
 import 'package:flavormate/core/theme/models/blended_colors.dart';
+import 'package:flavormate/data/models/features/search/search_dto.dart';
 import 'package:flavormate/data/models/shared/enums/course.dart';
 import 'package:flavormate/generated/l10n/l10n.dart';
 import 'package:flavormate/presentation/common/dialogs/f_loading_dialog.dart';
@@ -442,6 +443,15 @@ class Routes {
   Future search() {
     return context.pushNamed(RouteConstants.Search.name);
   }
+
+  Future searchResult(SearchDto item) => switch (item.source) {
+    .Account => accountsItem(item.id),
+    .Book => libraryItem(item.id),
+    .Category => categoriesItem(item.id),
+    .Recipe => recipesItem(item.id),
+    .Story => storiesItem(item.id),
+    .Tag => tagsItem(item.id),
+  };
 
   Future storyEditorItemPreview(String id) async {
     return context.pushNamed(
