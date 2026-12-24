@@ -105,7 +105,7 @@ class _TagsItemPageState extends ConsumerState<TagsItemPage>
                       provider: recipeProvider,
                       pageProvider: widget.pageProvider,
                       scrollController: _scrollController,
-                      rowHeight: FContentSideCard.HEIGHT,
+                      rowHeight: FContentSideCard.getHeight(context),
                       itemBuilder:
                           (
                             item, {

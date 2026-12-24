@@ -38,9 +38,6 @@ void main() {
       app.sees('anna');
       await app.step('Wrong password');
 
-      // With large text, the message covers the button on small phones
-      await app.wait(const Duration(seconds: 5));
-
       await app.type(
         l10n.login_password_text_field__label,
         SimulatedServer.password,

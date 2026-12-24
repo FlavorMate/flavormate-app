@@ -86,18 +86,21 @@ class _LoginPageState extends ConsumerState<AuthPage> {
         spacing: PADDING / 4,
         mainAxisSize: .min,
         children: [
-          Row(
-            spacing: PADDING / 2,
-            mainAxisAlignment: .center,
-            children: [
-              Icon(
-                Symbols.cloud_rounded,
-                size: 16,
-                fill: 1,
-                color: context.colorScheme.primary,
-              ),
-              Text(data.server),
-            ],
+          Padding(
+            padding: const .symmetric(horizontal: PADDING),
+            child: Row(
+              spacing: PADDING / 2,
+              mainAxisAlignment: .center,
+              children: [
+                Icon(
+                  Symbols.cloud_rounded,
+                  size: 16,
+                  fill: 1,
+                  color: context.colorScheme.primary,
+                ),
+                Flexible(child: Text(data.server)),
+              ],
+            ),
           ),
           if (!data.isStatic)
             FTextButton(
@@ -121,8 +124,10 @@ class _LoginPageState extends ConsumerState<AuthPage> {
             ),
           ),
         ),
-        Row(
-          mainAxisAlignment: .spaceBetween,
+        OverflowBar(
+          alignment: .spaceBetween,
+          overflowAlignment: .end,
+          overflowDirection: .up,
           children: [
             if (data.enableRegistration)
               M3EButton(

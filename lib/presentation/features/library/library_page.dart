@@ -135,7 +135,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage>
                     else
                       FSliverGrid(
                         provider: provider,
-                        rowHeight: FContentFullCard.HEIGHT,
+                        rowHeight: FContentFullCard.getHeight(context),
                         itemBuilder:
                             (
                               item, {

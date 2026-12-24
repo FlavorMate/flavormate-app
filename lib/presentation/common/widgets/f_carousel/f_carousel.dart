@@ -2,6 +2,7 @@ import 'package:flavormate/core/constants/breakpoint_constants.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/settings/p_settings_image_mode.dart';
+import 'package:flavormate/core/utils/u_font.dart';
 import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
@@ -71,9 +72,21 @@ class _FCarouselState<T> extends ConsumerState<FCarousel<T>> {
   Widget build(BuildContext context) {
     final imageMode = ref.read(pSettingsImageModeProvider);
 
+    final hasTitle = widget.title?.isNotEmpty ?? false;
+    final hasLabels = widget.labelSelector != null;
+
+    // Large text needs higher rows and wider cells
+    final titleHeight = UFont.scaleHeight(context, height: 40, textHeight: 32);
+    final contentHeight = UFont.scaleHeight(
+      context,
+      height: widget.height - (hasTitle ? 40 : 48),
+      textHeight: hasLabels ? 100 : 0,
+    );
+    final height = contentHeight + (hasTitle ? titleHeight : 48);
+
     if (widget.error != null) {
       return SizedBox(
-        height: widget.height,
+        height: height,
         child: M3ECard(
           elevation: 0,
           variant: .outlined,
@@ -85,11 +98,13 @@ class _FCarouselState<T> extends ConsumerState<FCarousel<T>> {
     }
 
     return SizedBox(
-      height: widget.height,
+      height: height,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final currentBreakpoint = FBreakpoint.getCurrent(
-            constraints.maxWidth,
+            hasLabels
+                ? constraints.maxWidth / UFont.getScale(context)
+                : constraints.maxWidth,
           );
           final layout = widget.getCurrentLayout(
             currentBreakpoint,
@@ -103,10 +118,6 @@ class _FCarouselState<T> extends ConsumerState<FCarousel<T>> {
             constraints.maxWidth,
           );
 
-          final hasTitle = widget.title?.isNotEmpty ?? false;
-
-          final contentHeight = widget.height - (hasTitle ? 40 : 48);
-
           // Subtract padding between cells
           final width = constraints.maxWidth - (layout.length * 8);
 
@@ -118,7 +129,7 @@ class _FCarouselState<T> extends ConsumerState<FCarousel<T>> {
             children: [
               if (hasTitle)
                 SizedBox(
-                  height: 40,
+                  height: titleHeight,
                   child: Row(
                     spacing: PADDING / 4,
                     children: [

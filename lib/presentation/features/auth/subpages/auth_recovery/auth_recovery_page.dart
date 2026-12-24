@@ -4,6 +4,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_dio.dart';
 import 'package:flavormate/core/utils/u_validator.dart';
 import 'package:flavormate/presentation/common/layouts/auth_page_template.dart';
+import 'package:flavormate/presentation/common/widgets/f_error_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +22,8 @@ class AuthRecoveryPage extends ConsumerStatefulWidget {
 class _AuthRecoveryPageState extends ConsumerState<AuthRecoveryPage> {
   final _form = GlobalKey<FormState>();
   final _emailController = TextEditingController();
+
+  bool _failed = false;
 
   @override
   void dispose() {
@@ -62,6 +65,8 @@ class _AuthRecoveryPageState extends ConsumerState<AuthRecoveryPage> {
             ),
           ),
         ),
+        if (_failed)
+          FErrorText(context.l10n.auth_recovery_page__recovery_failure),
         Align(
           alignment: .centerRight,
           child: M3EButton(
@@ -76,6 +81,7 @@ class _AuthRecoveryPageState extends ConsumerState<AuthRecoveryPage> {
   void resetPassword() async {
     if (!_form.currentState!.validate()) return;
 
+    setState(() => _failed = false);
     context.showLoadingDialog();
 
     bool isOk = false;
@@ -96,9 +102,7 @@ class _AuthRecoveryPageState extends ConsumerState<AuthRecoveryPage> {
     context.pop();
 
     if (!isOk) {
-      context.showTextSnackBar(
-        context.l10n.auth_recovery_page__recovery_failure,
-      );
+      setState(() => _failed = true);
     } else {
       _emailController.clear();
       context.pop();

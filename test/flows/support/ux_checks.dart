@@ -125,9 +125,6 @@ class FlowReport {
   final Directory _directory;
   final _known = <Finding>{};
 
-  /// Found since the last step.
-  final pending = <Finding>[];
-
   int _steps = 0;
 
   FlowReport(String flow, String look)
@@ -148,11 +145,7 @@ class FlowReport {
     if (!enabled) return;
 
     final number = '${++_steps}'.padLeft(2, '0');
-    final findings = [
-      ...pending,
-      ...findUxIssues(tester),
-    ].where(_known.add).toList();
-    pending.clear();
+    final findings = findUxIssues(tester).where(_known.add).toList();
     if (findings.isNotEmpty) {
       File('${_directory.path}/findings.txt').writeAsStringSync(
         ['$number $step', ...findings.map((it) => '   $it'), ''].join('\n'),

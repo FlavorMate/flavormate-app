@@ -131,8 +131,16 @@ void main() {
       await app.type(l10n.edit_book_dialog__name, 'Brunch');
       await app.tap(l10n.btn_save);
       app.sees(l10n.library_item_page__edit_book_failure);
-      app.sees('Breakfast');
       await app.step('Not renamed');
+
+      // The new name is still there
+      app.sees('Brunch');
+      app.server.online = true;
+      await app.tap(l10n.btn_save);
+      app
+        ..sees(l10n.library_item_page__edit_book_success)
+        ..sees('Brunch');
+      app.server.online = false;
       await app.wait(const Duration(seconds: 5));
 
       await app.openMenu();

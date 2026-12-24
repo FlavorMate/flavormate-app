@@ -3,6 +3,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/utils/u_validator.dart';
 import 'package:flavormate/data/models/shared/models/api_response.dart';
 import 'package:flavormate/presentation/common/dialogs/f_alert_dialog.dart';
+import 'package:flavormate/presentation/common/widgets/f_error_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,11 +51,7 @@ class _CreateBookDialogState extends State<CreateBookDialog> {
         child: Column(
           spacing: PADDING,
           children: [
-            if (_failed)
-              Text(
-                context.l10n.common__save_on_error,
-                style: TextStyle(color: context.colorScheme.error),
-              ),
+            if (_failed) FErrorText(context.l10n.common__save_on_error),
             FTextFormField(
               controller: _controller,
               label: context.l10n.create_book_dialog__name,

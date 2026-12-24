@@ -95,7 +95,7 @@ class _TagsPageState extends ConsumerState<TagsPage>
                       provider: provider,
                       pageProvider: widget.pageProvider,
                       scrollController: _scrollController,
-                      rowHeight: FContentFullCard.HEIGHT,
+                      rowHeight: FContentFullCard.getHeight(context),
                       itemBuilder:
                           (
                             item, {

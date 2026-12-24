@@ -107,7 +107,7 @@ class _AccountsItemBooksPageState extends ConsumerState<AccountsItemBooksPage>
                       provider: provider,
                       pageProvider: widget.pageProvider,
                       scrollController: _scrollController,
-                      rowHeight: 96,
+                      rowHeight: FContentSideCard.getHeight(context),
                       itemBuilder:
                           (
                             item, {

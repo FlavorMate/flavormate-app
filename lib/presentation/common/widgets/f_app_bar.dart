@@ -1,5 +1,6 @@
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/core/utils/u_font.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -46,11 +47,22 @@ class FAppBar extends StatelessWidget implements PreferredSizeWidget {
         cursor: _cursor,
         child: GestureDetector(
           onTap: () => scrollToTop(),
-          child: FText(
-            title,
-            style: .titleLarge,
-            fontWeight: .w600,
-            fontRoundness: 100,
+          // Large titles shrink down to the normal size before they are cut off
+          child: LayoutBuilder(
+            builder: (context, constraints) => FittedBox(
+              fit: .scaleDown,
+              child: ConstrainedBox(
+                constraints: .new(
+                  maxWidth: constraints.maxWidth * UFont.getScale(context),
+                ),
+                child: FText(
+                  title,
+                  style: .titleLarge,
+                  fontWeight: .w600,
+                  fontRoundness: 100,
+                ),
+              ),
+            ),
           ),
         ),
       ),

@@ -46,10 +46,6 @@ enum Look {
   final Brightness brightness;
   final double textScale;
 
-  /// Whether everything has to fit on the screen. Otherwise, content that is too
-  /// large is only a finding.
-  bool get hasToFit => textScale == 1;
-
   const Look(
     this.size, {
     this.language = 'en',
@@ -179,7 +175,6 @@ class FlowApp {
 
     debugDisableShadows = false;
 
-    _collectOverflows();
     _mockPlatform();
     SharedPreferences.setMockInitialValues({
       if (startAt != StartAt.firstStart) 'CurrentServer': SimulatedServer.url,
@@ -232,20 +227,6 @@ class FlowApp {
   Stream<SocketCommonType> _liveUpdates() async* {
     yield SocketCommonType.Empty;
     yield* _updates.stream;
-  }
-
-  void _collectOverflows() {
-    if (look.hasToFit) return;
-
-    final onError = FlutterError.onError;
-    FlutterError.onError = (details) {
-      final message = details.exceptionAsString();
-      if (!message.contains('overflowed by')) return onError?.call(details);
-      _report.pending.add(
-        Finding('Content too large', '${message.split('\n').first} $location'),
-      );
-    };
-    addTearDown(() => FlutterError.onError = onError);
   }
 
   void _mockPlatform() {

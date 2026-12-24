@@ -3,6 +3,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/shared/models/api_error.dart';
 import 'package:flavormate/core/extensions/e_ref.dart';
 import 'package:flavormate/presentation/common/layouts/auth_page_template.dart';
+import 'package:flavormate/presentation/common/widgets/f_error_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_button.dart';
 import 'package:flavormate/presentation/features/auth/providers/p_auth_username.dart';
 import 'package:flavormate/presentation/features/auth/providers/p_login_page.dart';
@@ -27,6 +28,8 @@ class _AuthLoginPageState extends ConsumerState<AuthLoginPage> {
 
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
+
+  String? _error;
 
   @override
   void initState() {
@@ -75,8 +78,12 @@ class _AuthLoginPageState extends ConsumerState<AuthLoginPage> {
             ),
           ),
         ),
-        Row(
-          mainAxisAlignment: .spaceBetween,
+        if (_error != null) FErrorText(_error!),
+        // Large text needs a row for each button
+        OverflowBar(
+          alignment: .spaceBetween,
+          overflowAlignment: .end,
+          overflowDirection: .up,
           children: [
             if (data.enableRecovery)
               FTextButton(
@@ -97,8 +104,7 @@ class _AuthLoginPageState extends ConsumerState<AuthLoginPage> {
   void login() async {
     if (!_formKey.currentState!.validate()) return;
 
-    // The error of the last attempt
-    ScaffoldMessenger.of(context).clearSnackBars();
+    setState(() => _error = null);
     context.showLoadingDialog();
 
     final response = await ref
@@ -112,7 +118,7 @@ class _AuthLoginPageState extends ConsumerState<AuthLoginPage> {
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(getErrorMessage(response.error!));
+      setState(() => _error = getErrorMessage(response.error!));
     }
   }
 

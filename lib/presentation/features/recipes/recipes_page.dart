@@ -95,7 +95,7 @@ class _RecipesPageState extends ConsumerState<RecipesPage>
                       provider: provider,
                       pageProvider: widget.pageProvider,
                       scrollController: _scrollController,
-                      rowHeight: FContentSideCard.HEIGHT,
+                      rowHeight: FContentSideCard.getHeight(context),
                       itemBuilder:
                           (
                             item, {

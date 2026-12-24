@@ -147,7 +147,7 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
                     provider: recipeProvider,
                     pageProvider: widget.pageRecipeProvider,
                     scrollController: _scrollController,
-                    rowHeight: 96,
+                    rowHeight: FContentSideCard.getHeight(context),
                     itemBuilder:
                         (
                           item, {
@@ -222,26 +222,14 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
     WidgetRef ref,
     String current,
   ) async {
-    final response = await EditBookDialog.openDialog(context, label: current);
+    final renamed = await EditBookDialog.openDialog(
+      context,
+      label: current,
+      onSubmit: (label) => ref.read(widget.provider.notifier).setLabel(label),
+    );
 
-    if (!context.mounted || response == null || response == current) return;
-
-    context.showLoadingDialog();
-
-    final result = await ref.read(widget.provider.notifier).setLabel(response);
-
-    if (!context.mounted) return;
-    context.pop();
-
-    if (!result.hasError) {
-      context.showTextSnackBar(
-        context.l10n.library_item_page__edit_book_success,
-      );
-    } else {
-      context.showTextSnackBar(
-        context.l10n.library_item_page__edit_book_failure,
-      );
-    }
+    if (!context.mounted || renamed != true) return;
+    context.showTextSnackBar(context.l10n.library_item_page__edit_book_success);
   }
 
   Future<void> deleteBook(BuildContext context, WidgetRef ref) async {

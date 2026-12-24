@@ -107,7 +107,7 @@ class _SuggestionPageState extends ConsumerState<SuggestionPage> {
 
                     FSliverGrid(
                       provider: provider,
-                      rowHeight: FContentSideCard.HEIGHT,
+                      rowHeight: FContentSideCard.getHeight(context),
                       itemBuilder:
                           (
                             item, {

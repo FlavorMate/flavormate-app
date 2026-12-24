@@ -45,12 +45,10 @@ class SettingsAccountPage extends ConsumerWidget {
                       account: data,
                       radius: 35,
                     ),
-                    SizedBox(
-                      height: 70,
+                    Expanded(
                       child: Column(
-                        mainAxisSize: .max,
                         crossAxisAlignment: .start,
-                        mainAxisAlignment: .spaceEvenly,
+                        spacing: PADDING / 4,
                         children: [
                           FText(
                             data.displayName,

@@ -8,6 +8,7 @@ import 'package:flavormate/core/utils/u_validator.dart';
 import 'package:flavormate/data/datasources/controller_api.dart';
 import 'package:flavormate/data/models/shared/models/api_error.dart';
 import 'package:flavormate/presentation/common/layouts/auth_page_template.dart';
+import 'package:flavormate/presentation/common/widgets/f_error_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,6 +30,8 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
   final _passwordController = TextEditingController();
 
   final _form = GlobalKey<FormState>();
+
+  String? _error;
 
   @override
   void dispose() {
@@ -122,6 +125,7 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
             ],
           ),
         ),
+        if (_error != null) FErrorText(_error!),
         Align(
           alignment: .centerRight,
           child: M3EButton(
@@ -136,6 +140,7 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
   void createUser() async {
     if (!_form.currentState!.validate()) return;
 
+    setState(() => _error = null);
     context.showLoadingDialog();
 
     bool isOK = false;
@@ -165,7 +170,7 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
       context.pop();
       context.showTextSnackBar(context.l10n.auth_register_page__success);
     } else {
-      context.showTextSnackBar(getErrorMessage(error));
+      setState(() => _error = getErrorMessage(error));
     }
   }
 

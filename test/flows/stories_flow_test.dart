@@ -288,7 +288,6 @@ void main() {
     (app) async {
       final l10n = app.l10n;
       await app.step('Home');
-      if (!app.look.hasToFit) return;
 
       for (final title in [
         l10n.home_stories_carousel__title,
@@ -298,6 +297,13 @@ void main() {
         await app.tapArrow(title);
         await app.step(title);
         app.sees(title);
+        // Also with large text, the names have enough space
+        final name = find.textContaining('Bread');
+        await app.finds(name);
+        expect(
+          app.tester.getSize(name).height,
+          greaterThanOrEqualTo((24 * app.look.textScale).floor()),
+        );
         await app.back();
       }
     },
