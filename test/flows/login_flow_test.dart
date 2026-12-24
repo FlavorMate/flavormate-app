@@ -32,7 +32,10 @@ void main() {
       await app.tap(l10n.btn_continue);
       await app.step('Password');
 
-      await app.type(l10n.login_password_text_field__label, 'wrong');
+      // The password can be typed right away
+      expect(app.tester.testTextInput.isVisible, isTrue);
+      app.tester.testTextInput.enterText('wrong');
+      await app.tester.pump();
       await app.tap(app.button(l10n.btn_login));
       app.sees(l10n.auth_login_page__credentials_invalid);
       app.sees('anna');

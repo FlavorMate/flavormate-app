@@ -23,6 +23,7 @@ class FTextFormField extends StatefulWidget {
   final VoidCallback? onEditingComplete;
   final VoidCallback? clear;
   final FocusNode? focusNode;
+  final bool autofocus;
   final bool autocorrect;
   final Iterable<String>? autofillHints;
 
@@ -46,6 +47,7 @@ class FTextFormField extends StatefulWidget {
     this.minLines,
     this.readOnly = false,
     this.focusNode,
+    this.autofocus = false,
     this.clear,
     this.autocorrect = true,
     this.autofillHints,
@@ -106,6 +108,7 @@ class _FTextFormFieldState extends State<FTextFormField> {
 
     return TextFormField(
       focusNode: widget.focusNode ?? focusNode,
+      autofocus: widget.autofocus,
       controller: widget.controller,
       // Keyboards must not learn a password that is shown
       autocorrect: widget.autocorrect && !widget.obscureText,

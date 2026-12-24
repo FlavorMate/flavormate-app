@@ -73,6 +73,8 @@ class _AuthLoginPageState extends ConsumerState<AuthLoginPage> {
                 LoginPasswordTextField(
                   passwordController: _passwordController,
                   onFieldSubmitted: login,
+                  // The username was entered on the page before
+                  autofocus: true,
                 ),
               ],
             ),
