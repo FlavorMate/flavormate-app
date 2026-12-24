@@ -347,9 +347,15 @@ class FlowApp {
   // Actions
 
   /// Waits until all requests are answered and nothing moves anymore.
+  ///
+  /// Some pages have a shape that never stops moving. There, this only waits a bit
+  /// longer than the app does before it renews a rejected login (one second), so
+  /// that messages are still visible afterwards.
   Future<void> settle() async {
-    for (var i = 0; i < 80; i++) {
+    var idle = 0;
+    for (var i = 0; i < 80 && idle < 25; i++) {
       await tester.pump(const Duration(milliseconds: 50));
+      idle = server.pending == 0 ? idle + 1 : 0;
       if (server.pending == 0 && !tester.binding.hasScheduledFrame) {
         // Answers can start the next request
         await tester.pump(const Duration(milliseconds: 50));
@@ -421,6 +427,12 @@ class FlowApp {
       // In the middle, bars at the top and bottom don't cover it
       await Scrollable.ensureVisible(finder.evaluate().first, alignment: 0.5);
       await settle();
+
+      // At the end of a page, a message can cover it for a few seconds
+      if (finder.onScreen().evaluate().isEmpty &&
+          find.byType(SnackBar).evaluate().isNotEmpty) {
+        await wait(const Duration(seconds: 5));
+      }
     }
 
     finder = finder.onScreen();

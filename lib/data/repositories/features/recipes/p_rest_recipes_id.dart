@@ -4,6 +4,7 @@ import 'package:flavormate/data/datasources/extensions/share_controller_api.dart
 import 'package:flavormate/data/datasources/features/recipe_controller_api.dart';
 import 'package:flavormate/data/models/features/recipes/recipe_dto.dart';
 import 'package:flavormate/data/models/shared/models/api_response.dart';
+import 'package:flavormate/data/repositories/features/books/p_rest_books.dart';
 import 'package:flavormate/data/repositories/features/highlights/p_rest_highlights.dart';
 import 'package:flavormate/data/repositories/features/recipes/p_rest_recipes.dart';
 import 'package:flavormate/data/repositories/features/stories/p_rest_stories.dart';
@@ -58,6 +59,7 @@ class PRestRecipesId extends _$PRestRecipesId {
     final response = await client.deleteRecipesId(id: recipeId);
 
     if (!response.hasError) {
+      ref.invalidate(pRestBooksProvider);
       ref.invalidate(pRestRecipesProvider);
       ref.invalidate(pRestStoriesProvider);
       ref.invalidate(pRestHighlightsProvider);

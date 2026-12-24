@@ -41,6 +41,52 @@ void main() {
   );
 
   testFlow(
+    'Edited recipes are up to date everywhere',
+    prepare: (server) {
+      final recipe = server.addRecipe('Pancakes');
+      server
+        ..highlights.add(recipe)
+        ..addBook('Breakfast', recipes: [recipe]);
+    },
+    (app) async {
+      // Loads the books, which stay open in their tab
+      await app.tap(app.l10n.main_layout__library);
+      app.sees('Breakfast');
+      final booksLoaded = app.server.sent('GET /v3/books').length;
+
+      await app.tap(app.l10n.main_layout__home);
+      await app.tap('Pancakes');
+      await app.tap(Symbols.more_vert_rounded);
+      await app.tap(app.l10n.recipes_item_action_button__edit);
+      await app.enterCommon('Waffles', 'Crispy');
+      await app.inPage(
+        app.l10n.recipe_editor_item_page__media,
+        () => app.addPhoto(),
+      );
+      await app.openPreview();
+      await app.publish();
+
+      // The recipe of the day and the latest recipes
+      expect(app.location, '/home');
+      app.sees('Waffles');
+      app.seesNot('Pancakes');
+      await app.step('Home page');
+
+      // The new photo is the cover of the book
+      await app.tap(app.l10n.main_layout__library);
+      expect(
+        app.server.sent('GET /v3/books').length,
+        greaterThan(booksLoaded),
+      );
+      await app.step('Library');
+
+      await app.tap(app.l10n.main_layout__home);
+      await app.tap('Waffles');
+      app.sees('Crispy');
+    },
+  );
+
+  testFlow(
     'Only one part of a recipe is missing',
     prepare: (server) => server.addRecipe('Pancakes'),
     (app) async {
@@ -477,10 +523,18 @@ void main() {
 
   testFlow(
     'Deleting a recipe',
-    prepare: (server) => server
-      ..addRecipe('Pancakes')
-      ..addRecipe('Waffles'),
+    prepare: (server) {
+      final recipe = server.addRecipe('Pancakes');
+      server
+        ..addRecipe('Waffles')
+        ..addBook('Breakfast', recipes: [recipe]);
+    },
     (app) async {
+      final l10n = app.l10n;
+      await app.tap(l10n.main_layout__library);
+      app.sees(_bookSubtitle(app, 1));
+      await app.tap(l10n.main_layout__home);
+
       await _openRecipe(app, 'Pancakes');
       await app.tap(Symbols.more_vert_rounded);
       await app.step('Menu');
@@ -490,6 +544,10 @@ void main() {
       expect(app.server.recipes.single['label'], 'Waffles');
       app.seesNot('Pancakes');
       await app.step('Deleted');
+
+      if (app.location != '/home') await app.back();
+      await app.tap(l10n.main_layout__library);
+      app.sees(_bookSubtitle(app, 0));
     },
   );
 }
@@ -499,6 +557,10 @@ final _deleteInAppBar = find.descendant(
   of: find.byType(FAppBar),
   matching: find.byIcon(Symbols.delete_rounded),
 );
+
+String _bookSubtitle(FlowApp app, int recipes) =>
+    '${app.l10n.library_page__book_private}   -   '
+    '${app.l10n.tags_page__recipe_counter(recipes)}';
 
 Future<void> _openRecipe(FlowApp app, String label) async {
   await app.tap(app.l10n.home_quick_actions__all_recipes);

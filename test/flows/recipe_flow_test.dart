@@ -141,7 +141,7 @@ void main() {
   );
 
   testFlow(
-    'Deleting a recipe',
+    'Deleting a recipe fails the first time',
     prepare: (server) => server
       ..addRecipe('Pancakes')
       ..failNext('DELETE /v3/recipes/{id}'),
