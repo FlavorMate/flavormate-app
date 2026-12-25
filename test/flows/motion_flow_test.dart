@@ -1,4 +1,5 @@
 import 'package:flavormate/core/theme/models/f_spring.dart';
+import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_loading_fade.dart';
 import 'package:flavormate/presentation/common/widgets/f_photo_hero.dart';
 import 'package:flavormate/presentation/features/recipes_item/recipes_item_page.dart';
@@ -152,7 +153,7 @@ void main() {
     (app) async {
       await app.tap('Pancakes');
       final title = find.descendant(
-        of: find.byType(AppBar),
+        of: find.byType(FAppBar),
         matching: find.text('Pancakes'),
       );
       double offset() => app.tester

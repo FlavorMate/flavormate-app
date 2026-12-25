@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flavormate/data/models/core/auth/oidc/oidc_provider.dart';
 import 'package:flavormate/presentation/common/dialogs/f_full_screen_dialog.dart';
+import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/features/auth/auth_page.dart';
 import 'package:flavormate/presentation/features/auth/dialogs/login_oidc_link_dialog.dart';
 import 'package:flutter/services.dart';
@@ -150,7 +151,7 @@ void main() {
       final question = l10n.common__discard_changes;
       // Filled fields have the same icon for clearing them
       final close = find.descendant(
-        of: find.byType(AppBar),
+        of: find.byType(FAppBar),
         matching: find.byIcon(Symbols.close_rounded),
       );
 

@@ -53,6 +53,8 @@ class MainTestLayoutState extends State<MainTestLayout> {
     final destinations = buildDestinations(context);
     return Scaffold(
       body: SafeArea(
+        top: false,
+        bottom: false,
         child: Row(
           children: [
             if (wideScreen)

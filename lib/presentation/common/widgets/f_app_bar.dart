@@ -4,15 +4,18 @@ import 'package:flavormate/core/theme/models/f_spring.dart';
 import 'package:flavormate/core/utils/u_font.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The bar at the top of a page. Changes its color while the page is scrolled.
 class FAppBar extends StatelessWidget implements PreferredSizeWidget {
+  static final _height = M3EAppBarTheme.defaults.smallHeight;
+
   final String title;
   final List<Widget>? actions;
   final bool showHome;
   final bool automaticallyImplyLeading;
-  final bool enableScrollColor;
 
   /// Shows a button for closing instead of the one for going back.
   final bool isDialog;
@@ -28,7 +31,6 @@ class FAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions,
     this.showHome = true,
     this.automaticallyImplyLeading = true,
-    this.enableScrollColor = true,
     this.isDialog = false,
     required this.scrollController,
   });
@@ -45,43 +47,78 @@ class FAppBar extends StatelessWidget implements PreferredSizeWidget {
         ? _maybeBackButton(context, showHome: showHome)
         : null;
 
+    final theme = M3ETheme.of(context);
+
+    // The values of M3EAppBar. It lacks what this needs: space for a camera at the
+    // side, titles in the middle of the page, buttons of any width, and readable
+    // symbols in the status bar.
     return AppBar(
-      automaticallyImplyLeading: automaticallyImplyLeading,
+      toolbarHeight: _height,
+      backgroundColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.scrolledUnder)
+            ? theme.appBarTheme.scrolledBackgroundColor(theme.colorScheme)
+            : theme.appBarTheme.backgroundColor(theme.colorScheme),
+      ),
+      automaticallyImplyLeading: false,
       leading: resolvedLeading,
       centerTitle: !isDialog,
-      notificationPredicate: enableScrollColor
-          ? defaultScrollNotificationPredicate
-          : (_) => false,
-      actionsPadding: const .symmetric(horizontal: PADDING / 2),
+      titleSpacing: resolvedLeading == null ? PADDING : 0,
+      actionsPadding: const .only(right: PADDING / 4),
       actions: actions,
-      title: MouseRegion(
-        cursor: _cursor,
-        child: GestureDetector(
-          onTap: () => scrollController?.springTo(context, 0),
-          // Large titles shrink down to the normal size before they are cut off
-          child: LayoutBuilder(
-            builder: (context, constraints) => FittedBox(
+      title: _buildTitle(context),
+    );
+  }
+
+  Widget _buildTitle(BuildContext context) {
+    final label = FText(
+      title,
+      style: .titleLarge,
+      fontWeight: .w600,
+      fontRoundness: 100,
+      maxLines: 1,
+      textOverflow: .ellipsis,
+    );
+
+    return MouseRegion(
+      cursor: _cursor,
+      child: GestureDetector(
+        onTap: () => scrollController?.springTo(context, 0),
+        // Large titles shrink down to the normal size before they are cut off
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final maxWidth = constraints.maxWidth * UFont.getScale(context);
+
+            return FittedBox(
               fit: .scaleDown,
               child: ConstrainedBox(
-                constraints: .new(
-                  maxWidth: constraints.maxWidth * UFont.getScale(context),
-                ),
-                child: FText(
-                  title,
-                  style: .titleLarge,
-                  fontWeight: .w600,
-                  fontRoundness: 100,
-                ),
+                constraints: .new(maxWidth: maxWidth),
+                child: _fits(context, label, maxWidth)
+                    ? label
+                    : FText(
+                        title,
+                        style: .titleMedium,
+                        fontWeight: .w600,
+                        fontRoundness: 100,
+                        textAlign: isDialog ? .start : .center,
+                        maxLines: 2,
+                        textOverflow: .ellipsis,
+                      ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
+  bool _fits(BuildContext context, FText text, double maxWidth) {
+    final style = text.getStyle(context)!;
+    return UFont.calcHeight(context, text.label, style, maxWidth: maxWidth) <=
+        UFont.calcHeight(context, text.label, style);
+  }
+
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => Size.fromHeight(_height);
 
   Widget? _maybeBackButton(BuildContext context, {bool showHome = false}) {
     if (kIsTest) {
