@@ -24,7 +24,7 @@ Use them with the server's Docker image `dev`. They replace an installed release
 
 ## Publish a release
 
-1. Check that `version` in `pubspec.yaml` on `dev` is higher than the last release.
+1. Check that `version` in `pubspec.yaml` on `dev` is higher than the last release. Otherwise, or if the tag has a different version, the release stops before the build.
 2. Open a pull request from `dev` to `main` and merge it.
 3. Tag the merge commit and push the tag:
 

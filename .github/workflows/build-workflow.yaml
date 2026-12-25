@@ -11,7 +11,34 @@ env:
   IMAGE_NAME: ${{ github.repository_owner }}/flavormate-webapp
 
 jobs:
+  # Stops the release before anything is built or published
+  check-version:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compare version with the previous release
+        run: |
+          version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' pubspec.yaml)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the version in pubspec.yaml is $version"
+            exit 1
+          fi
+
+          tags=$(git ls-remote --tags --refs origin 'v*')
+          previous=$(echo "$tags" | sed 's|.*refs/tags/v||' | grep -vxF "$version" | sort -V | tail -n 1)
+          highest=$(printf '%s\n' "$previous" "$version" | sort -V | tail -n 1)
+          if [ "$highest" != "$version" ]; then
+            echo "::error::Version $version is not higher than the previous release $previous"
+            exit 1
+          fi
+
+          echo "Version $version is higher than the previous release $previous"
+
   build-android:
+    needs:
+      - check-version
     runs-on: ubuntu-latest
 
     steps:
@@ -88,6 +115,8 @@ jobs:
           rm -f android/key.properties
 
   build-ios:
+    needs:
+      - check-version
     runs-on: macos-26
 
     steps:
@@ -129,6 +158,8 @@ jobs:
           APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
 
   build-macos:
+    needs:
+      - check-version
     runs-on: macos-26
 
     steps:
@@ -189,6 +220,8 @@ jobs:
           APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
 
   build-webapp:
+    needs:
+      - check-version
     runs-on: ubuntu-latest
 
     permissions:
@@ -290,6 +323,8 @@ jobs:
           package: flavormate-webapp
 
   build-windows:
+    needs:
+      - check-version
     runs-on: windows-latest
 
     steps:
