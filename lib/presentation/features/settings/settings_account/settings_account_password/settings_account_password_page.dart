@@ -5,14 +5,15 @@ import 'package:flavormate/core/utils/u_validator.dart';
 import 'package:flavormate/data/models/features/accounts/account_update_dto.dart';
 import 'package:flavormate/data/models/shared/models/api_error.dart';
 import 'package:flavormate/data/repositories/features/accounts/p_rest_accounts_self.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_page_introduction.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_status_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,7 +29,8 @@ class SettingsAccountPasswordPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsAccountPasswordPageState
-    extends ConsumerState<SettingsAccountPasswordPage> {
+    extends ConsumerState<SettingsAccountPasswordPage>
+    with FProgressMixin {
   final _scrollController = ScrollController();
 
   final _oldPasswordController = TextEditingController();
@@ -67,7 +69,10 @@ class _SettingsAccountPasswordPageState
         size: .regular,
         onPressed: updateValue,
         tooltip: context.l10n.btn_save,
-        icon: const Icon(Symbols.save_rounded),
+        icon: FProgressIcon(
+          isRunning: isRunning('save'),
+          icon: const Icon(Symbols.save_rounded),
+        ),
       ),
       body: SafeArea(
         child: FResponsive(
@@ -226,19 +231,19 @@ class _SettingsAccountPasswordPageState
   void updateValue() async {
     if (!_formKey.currentState!.validate()) return;
 
-    context.showLoadingDialog();
-
-    final result = await ref
-        .read(widget.provider.notifier)
-        .putAccountsId(
-          AccountUpdateDto(
-            oldPassword: _oldPasswordController.text,
-            newPassword: _newPassword1Controller.text,
+    final result = await runWithProgress(
+      'save',
+      () => ref
+          .read(widget.provider.notifier)
+          .putAccountsId(
+            AccountUpdateDto(
+              oldPassword: _oldPasswordController.text,
+              newPassword: _newPassword1Controller.text,
+            ),
           ),
-        );
+    );
 
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || result == null) return;
 
     if (!result.hasError) {
       _oldPasswordController.clear();

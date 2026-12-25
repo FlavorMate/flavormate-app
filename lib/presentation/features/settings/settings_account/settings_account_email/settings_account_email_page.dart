@@ -5,12 +5,13 @@ import 'package:flavormate/core/utils/u_validator.dart';
 import 'package:flavormate/data/models/features/accounts/account_update_dto.dart';
 import 'package:flavormate/data/models/shared/models/api_error.dart';
 import 'package:flavormate/data/repositories/features/accounts/p_rest_accounts_self.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_page_introduction.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,7 +27,8 @@ class SettingsAccountEmailPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsAccountEmailPageState
-    extends ConsumerState<SettingsAccountEmailPage> {
+    extends ConsumerState<SettingsAccountEmailPage>
+    with FProgressMixin {
   final _scrollController = ScrollController();
 
   final _newMail1Controller = TextEditingController();
@@ -61,7 +63,10 @@ class _SettingsAccountEmailPageState
         size: .regular,
         onPressed: updateValue,
         tooltip: context.l10n.btn_save,
-        icon: const Icon(Symbols.save_rounded),
+        icon: FProgressIcon(
+          isRunning: isRunning('save'),
+          icon: const Icon(Symbols.save_rounded),
+        ),
       ),
       body: SafeArea(
         child: FResponsive(
@@ -157,19 +162,19 @@ class _SettingsAccountEmailPageState
   void updateValue() async {
     if (!_formKey.currentState!.validate()) return;
 
-    context.showLoadingDialog();
-
-    final result = await ref
-        .read(widget.provider.notifier)
-        .putAccountsId(
-          AccountUpdateDto(
-            email: _newMail1Controller.text.trim(),
-            oldPassword: _passwordController.text,
+    final result = await runWithProgress(
+      'save',
+      () => ref
+          .read(widget.provider.notifier)
+          .putAccountsId(
+            AccountUpdateDto(
+              email: _newMail1Controller.text.trim(),
+              oldPassword: _passwordController.text,
+            ),
           ),
-        );
+    );
 
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || result == null) return;
 
     if (!result.hasError) {
       _newMail1Controller.clear();

@@ -22,9 +22,10 @@ class FRecipe extends ConsumerStatefulWidget {
 
   final VoidCallback showAllFiles;
 
+  final bool isAddingToBring;
   final VoidCallback? addToBring;
   final VoidCallback? addBookmark;
-  final Function(double?)? setRating;
+  final Future<bool> Function(double?)? setRating;
 
   final ScrollController controller;
 
@@ -36,6 +37,7 @@ class FRecipe extends ConsumerStatefulWidget {
     required this.enableReview,
     required this.readOnly,
     required this.showAllFiles,
+    this.isAddingToBring = false,
     this.addToBring,
     this.addBookmark,
     this.setRating,
@@ -87,6 +89,7 @@ class _FRecipeState extends ConsumerState<FRecipe> {
             readOnly: widget.readOnly,
             hasFab: widget.hasFab,
             showAllFiles: widget.showAllFiles,
+            isAddingToBring: widget.isAddingToBring,
             addToBring: widget.addToBring,
             addBookmark: widget.addBookmark,
             setRating: widget.setRating,
@@ -107,6 +110,7 @@ class _FRecipeState extends ConsumerState<FRecipe> {
             readOnly: widget.readOnly,
             hasFab: widget.hasFab,
             showAllFiles: widget.showAllFiles,
+            isAddingToBring: widget.isAddingToBring,
             addToBring: widget.addToBring,
             addBookmark: widget.addBookmark,
             setRating: widget.setRating,

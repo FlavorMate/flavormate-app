@@ -5,11 +5,13 @@ import 'package:flavormate/core/utils/u_debouncer.dart';
 import 'package:flavormate/core/utils/u_riverpod.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_ingredient_group_dto.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_color.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_sortable_list/f_sortable_sliver_list.dart';
 import 'package:flavormate/presentation/common/widgets/f_sortable_list/f_sortable_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
@@ -41,7 +43,8 @@ class RecipeEditorItemIngredientGroupsItemPage extends ConsumerStatefulWidget {
 }
 
 class _RecipeEditorItemIngredientGroupsItemPageState
-    extends ConsumerState<RecipeEditorItemIngredientGroupsItemPage> {
+    extends ConsumerState<RecipeEditorItemIngredientGroupsItemPage>
+    with FProgressMixin {
   final _scrollController = ScrollController();
 
   bool _ready = false;
@@ -101,15 +104,21 @@ class _RecipeEditorItemIngredientGroupsItemPageState
             FSymbolButton(
               onPressed: deleteIngredient,
               label: context.l10n.btn_delete,
-              icon: Icon(
-                Symbols.delete_rounded,
-                color: context.colorScheme.error,
+              icon: FProgressIcon(
+                isRunning: isRunning('delete'),
+                icon: Icon(
+                  Symbols.delete_rounded,
+                  color: context.colorScheme.error,
+                ),
               ),
             ),
           ],
         ),
         floatingActionButton: M3EExtendedFab(
-          icon: const Icon(Symbols.add_rounded),
+          icon: FProgressIcon(
+            isRunning: isRunning('create'),
+            icon: const Icon(Symbols.add_rounded),
+          ),
           label: context
               .l10n
               .recipe_editor_item_ingredient_groups_item_page__add_ingredient,
@@ -182,14 +191,14 @@ class _RecipeEditorItemIngredientGroupsItemPageState
   }
 
   void createIngredient() async {
-    context.showLoadingDialog();
+    final id = await runWithProgress(
+      'create',
+      () => ref.read(widget.provider.notifier).createIngredient(),
+    );
 
-    final id = await ref.read(widget.provider.notifier).createIngredient();
+    if (!mounted || id == null) return;
 
-    if (!mounted) return;
-    context.pop();
-
-    if (id != null) openIngredient(id);
+    openIngredient(id);
   }
 
   void deleteIngredient() async {
@@ -200,15 +209,15 @@ class _RecipeEditorItemIngredientGroupsItemPageState
     );
 
     if (response != true || !mounted) return;
-    context.showLoadingDialog();
-
     // Saving a pending change would create the deleted item again
     _labelDebounce.cancel();
 
-    final deleted = await ref.read(widget.provider.notifier).delete();
+    final deleted = await runWithProgress(
+      'delete',
+      () => ref.read(widget.provider.notifier).delete(),
+    );
 
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || deleted == null) return;
     if (deleted) context.pop();
   }
 }

@@ -5,6 +5,7 @@ import 'package:flavormate/data/models/shared/models/account_create_form.dart';
 import 'package:flavormate/data/models/shared/models/api_error.dart';
 import 'package:flavormate/data/models/shared/models/api_response.dart';
 import 'package:flavormate/presentation/common/dialogs/f_alert_dialog.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,7 +38,8 @@ class AdministrationAccountManagementNewAccountDialog extends StatefulWidget {
 }
 
 class _AdministrationAccountManagementNewAccountDialogState
-    extends State<AdministrationAccountManagementNewAccountDialog> {
+    extends State<AdministrationAccountManagementNewAccountDialog>
+    with FProgressMixin {
   final _displayNameController = TextEditingController();
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -64,6 +66,7 @@ class _AdministrationAccountManagementNewAccountDialogState
           .administration_account_management_new_account_dialog__title,
       scrollable: true,
       submit: apply,
+      isRunning: isRunning('save'),
       child: Form(
         key: _formKey,
         child: Column(
@@ -139,18 +142,19 @@ class _AdministrationAccountManagementNewAccountDialogState
   Future<void> apply() async {
     if (!_formKey.currentState!.validate()) return;
 
-    context.showLoadingDialog();
-    final response = await widget.onSubmit(
-      AccountCreateForm(
-        displayName: _displayNameController.text,
-        username: _usernameController.text,
-        password: _passwordController.text,
-        email: _emailController.text.trim(),
+    final response = await runWithProgress(
+      'save',
+      () => widget.onSubmit(
+        AccountCreateForm(
+          displayName: _displayNameController.text,
+          username: _usernameController.text,
+          password: _passwordController.text,
+          email: _emailController.text.trim(),
+        ),
       ),
     );
 
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || response == null) return;
 
     if (response.hasError) {
       setState(() => _error = _getErrorMessage(response.error!));

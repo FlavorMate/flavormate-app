@@ -315,12 +315,15 @@ class FlowApp {
     await settle();
     expectNoLoadingDialog();
     checkErrors();
-    await _report.add(
-      tester,
-      name,
-      _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary,
-    );
+    await picture(name);
   }
+
+  /// Adds a picture to the report without waiting for the server.
+  Future<void> picture(String name) => _report.add(
+    tester,
+    name,
+    _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary,
+  );
 
   /// The route on the screen, for example `/recipe-editor`.
   String get location {

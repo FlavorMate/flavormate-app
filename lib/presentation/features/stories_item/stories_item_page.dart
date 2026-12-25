@@ -3,6 +3,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/local/common_story/common_story.dart';
 import 'package:flavormate/data/repositories/features/stories/p_rest_stories.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
@@ -10,7 +11,6 @@ import 'package:flavormate/presentation/common/widgets/f_story/f_story.dart';
 import 'package:flavormate/presentation/features/stories_item/providers/p_stories_item_page.dart';
 import 'package:flavormate/presentation/features/stories_item/widgets/stories_item_action_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StoriesItemPage extends ConsumerStatefulWidget {
@@ -26,7 +26,8 @@ class StoriesItemPage extends ConsumerStatefulWidget {
       _StoriesItemPageState();
 }
 
-class _StoriesItemPageState extends ConsumerState<StoriesItemPage> {
+class _StoriesItemPageState extends ConsumerState<StoriesItemPage>
+    with FProgressMixin {
   final _scrollController = ScrollController();
 
   @override
@@ -48,6 +49,7 @@ class _StoriesItemPageState extends ConsumerState<StoriesItemPage> {
             child: StoriesItemActionButton(
               isAdmin: data.isAdmin,
               isOwner: data.isOwner,
+              isRunning: isRunning('menu'),
               edit: () => edit(),
               delete: () => delete(),
             ),
@@ -66,12 +68,12 @@ class _StoriesItemPageState extends ConsumerState<StoriesItemPage> {
   }
 
   void edit() async {
-    context.showLoadingDialog();
+    final response = await runWithProgress(
+      'menu',
+      () => ref.read(widget.provider.notifier).editStory(),
+    );
 
-    final response = await ref.read(widget.provider.notifier).editStory();
-
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || response == null) return;
 
     if (response.hasError || !response.hasData) {
       context.showErrorSnackBar(
@@ -89,12 +91,12 @@ class _StoriesItemPageState extends ConsumerState<StoriesItemPage> {
     );
     if (result != true || !mounted) return;
 
-    context.showLoadingDialog();
+    final response = await runWithProgress(
+      'menu',
+      () => ref.read(widget.provider.notifier).deleteStory(),
+    );
 
-    final response = await ref.read(widget.provider.notifier).deleteStory();
-
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || response == null) return;
 
     if (response.hasError) {
       context.showErrorSnackBar(

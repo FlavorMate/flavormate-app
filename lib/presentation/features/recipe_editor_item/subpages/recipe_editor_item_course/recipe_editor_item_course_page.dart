@@ -2,6 +2,7 @@ import 'package:flavormate/core/constants/breakpoint_constants.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/shape_constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/core/utils/u_optimistic_value.dart';
 import 'package:flavormate/data/models/shared/enums/course.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_page_introduction_sliver.dart';
@@ -12,7 +13,6 @@ import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart'
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_group.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_course/providers/p_recipe_editor_item_course.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,6 +33,10 @@ class _RecipeEditorItemCoursePageState
     extends ConsumerState<RecipeEditorItemCoursePage> {
   final _scrollController = ScrollController();
 
+  late final _course = UOptimisticValue<Course?>(() {
+    if (mounted) setState(() {});
+  });
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -41,7 +45,7 @@ class _RecipeEditorItemCoursePageState
 
   @override
   Widget build(BuildContext context) {
-    final selectedCourse = ref.watch(widget.provider).value;
+    final selectedCourse = _course.resolve(ref.watch(widget.provider).value);
 
     return Scaffold(
       appBar: FAppBar(
@@ -95,12 +99,9 @@ class _RecipeEditorItemCoursePageState
     );
   }
 
-  void set(Course input) async {
-    context.showLoadingDialog();
-
-    await ref.read(widget.provider.notifier).set(input);
-
-    if (!mounted) return;
-    context.pop();
+  /// If saving fails, `PSaveState` shows a message.
+  void set(Course input) {
+    final notifier = ref.read(widget.provider.notifier);
+    _course.choose(input, () => notifier.set(input));
   }
 }

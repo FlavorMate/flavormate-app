@@ -3,6 +3,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/utils/u_validator.dart';
 import 'package:flavormate/data/models/shared/models/api_response.dart';
 import 'package:flavormate/presentation/common/dialogs/f_alert_dialog.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_error_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:go_router/go_router.dart';
@@ -35,7 +36,7 @@ class EditBookDialog extends StatefulWidget {
   }
 }
 
-class _EditBookDialogState extends State<EditBookDialog> {
+class _EditBookDialogState extends State<EditBookDialog> with FProgressMixin {
   final _controller = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
@@ -58,6 +59,7 @@ class _EditBookDialogState extends State<EditBookDialog> {
     return FAlertDialog(
       title: context.l10n.edit_book_dialog__title(widget.label),
       submit: submit,
+      isRunning: isRunning('save'),
       child: Form(
         key: _formKey,
         child: Column(
@@ -81,11 +83,12 @@ class _EditBookDialogState extends State<EditBookDialog> {
     if (!_formKey.currentState!.validate()) return;
     if (_controller.text == widget.label) return context.pop();
 
-    context.showLoadingDialog();
-    final response = await widget.onSubmit(_controller.text);
+    final response = await runWithProgress(
+      'save',
+      () => widget.onSubmit(_controller.text),
+    );
 
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || response == null) return;
 
     if (response.hasError) {
       setState(() => _failed = true);

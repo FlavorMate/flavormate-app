@@ -2,6 +2,7 @@ import 'package:flavormate/core/constants/breakpoint_constants.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/shape_constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/core/utils/u_optimistic_value.dart';
 import 'package:flavormate/data/models/shared/enums/diet.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_page_introduction_sliver.dart';
@@ -12,7 +13,6 @@ import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart'
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_group.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_diet/providers/p_recipe_editor_item_diet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,6 +33,10 @@ class _RecipeEditorItemDietPageState
     extends ConsumerState<RecipeEditorItemDietPage> {
   final _scrollController = ScrollController();
 
+  late final _diet = UOptimisticValue<Diet?>(() {
+    if (mounted) setState(() {});
+  });
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -41,7 +45,7 @@ class _RecipeEditorItemDietPageState
 
   @override
   Widget build(BuildContext context) {
-    final selectedDiet = ref.watch(widget.provider).value;
+    final selectedDiet = _diet.resolve(ref.watch(widget.provider).value);
 
     return Scaffold(
       appBar: FAppBar(
@@ -94,12 +98,9 @@ class _RecipeEditorItemDietPageState
     );
   }
 
-  void set(Diet input) async {
-    context.showLoadingDialog();
-
-    await ref.read(widget.provider.notifier).set(input);
-
-    if (!mounted) return;
-    context.pop();
+  /// If saving fails, `PSaveState` shows a message.
+  void set(Diet input) {
+    final notifier = ref.read(widget.provider.notifier);
+    _diet.choose(input, () => notifier.set(input));
   }
 }

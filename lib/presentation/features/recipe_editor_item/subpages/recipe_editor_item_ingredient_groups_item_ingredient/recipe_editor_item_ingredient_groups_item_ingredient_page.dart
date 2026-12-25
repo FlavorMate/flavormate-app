@@ -8,8 +8,10 @@ import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_ingred
 import 'package:flavormate/data/models/features/unit/unit_dto.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/dialogs/f_full_screen_dialog.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_status_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
@@ -50,7 +52,8 @@ class RecipeEditorItemIngredientGroupsItemIngredientPage
 }
 
 class _RecipeEditorIngredientPageState
-    extends ConsumerState<RecipeEditorItemIngredientGroupsItemIngredientPage> {
+    extends ConsumerState<RecipeEditorItemIngredientGroupsItemIngredientPage>
+    with FProgressMixin {
   final _scrollController = ScrollController();
 
   bool _ready = false;
@@ -120,10 +123,13 @@ class _RecipeEditorIngredientPageState
             FSymbolButton(
               onPressed: deleteInstruction,
               label: context.l10n.btn_delete,
-              icon: Icon(
-                Symbols.delete_rounded,
+              icon: FProgressIcon(
+                isRunning: isRunning('delete'),
+                icon: Icon(
+                  Symbols.delete_rounded,
 
-                color: context.colorScheme.error,
+                  color: context.colorScheme.error,
+                ),
               ),
             ),
           ],
@@ -230,16 +236,16 @@ class _RecipeEditorIngredientPageState
     );
 
     if (response != true || !mounted) return;
-    context.showLoadingDialog();
-
     // Saving a pending change would create the deleted item again
     _amountDebouncer.cancel();
     _labelDebouncer.cancel();
 
-    final deleted = await ref.read(widget.provider.notifier).delete();
+    final deleted = await runWithProgress(
+      'delete',
+      () => ref.read(widget.provider.notifier).delete(),
+    );
 
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || deleted == null) return;
     if (deleted) context.pop();
   }
 }

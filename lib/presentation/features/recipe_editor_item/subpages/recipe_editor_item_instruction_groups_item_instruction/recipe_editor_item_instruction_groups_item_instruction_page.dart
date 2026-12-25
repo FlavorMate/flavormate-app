@@ -3,8 +3,10 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/utils/u_debouncer.dart';
 import 'package:flavormate/core/utils/u_riverpod.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
@@ -41,8 +43,8 @@ class RecipeEditorItemInstructionGroupsItemInstructionPage
 }
 
 class _RecipeEditorItemInstructionGroupsItemInstructionPageState
-    extends
-        ConsumerState<RecipeEditorItemInstructionGroupsItemInstructionPage> {
+    extends ConsumerState<RecipeEditorItemInstructionGroupsItemInstructionPage>
+    with FProgressMixin {
   bool _ready = false;
 
   final _labelController = TextEditingController();
@@ -96,9 +98,12 @@ class _RecipeEditorItemInstructionGroupsItemInstructionPageState
             FSymbolButton(
               onPressed: deleteInstruction,
               label: context.l10n.btn_delete,
-              icon: Icon(
-                Symbols.delete_rounded,
-                color: context.colorScheme.error,
+              icon: FProgressIcon(
+                isRunning: isRunning('delete'),
+                icon: Icon(
+                  Symbols.delete_rounded,
+                  color: context.colorScheme.error,
+                ),
               ),
             ),
           ],
@@ -143,15 +148,15 @@ class _RecipeEditorItemInstructionGroupsItemInstructionPageState
     );
 
     if (response != true || !mounted) return;
-    context.showLoadingDialog();
-
     // Saving a pending change would create the deleted item again
     _labelDebouncer.cancel();
 
-    final deleted = await ref.read(widget.provider.notifier).delete();
+    final deleted = await runWithProgress(
+      'delete',
+      () => ref.read(widget.provider.notifier).delete(),
+    );
 
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || deleted == null) return;
     if (deleted) context.pop();
   }
 }

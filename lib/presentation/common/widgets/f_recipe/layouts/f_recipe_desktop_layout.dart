@@ -35,9 +35,10 @@ class FRecipeDesktopLayout extends StatelessWidget {
 
   final VoidCallback showAllFiles;
 
+  final bool isAddingToBring;
   final VoidCallback? addToBring;
   final VoidCallback? addBookmark;
-  final Function(double?)? setRating;
+  final Future<bool> Function(double?)? setRating;
 
   final CommonNutrition? nutrition;
 
@@ -58,6 +59,7 @@ class FRecipeDesktopLayout extends StatelessWidget {
     required this.readOnly,
     required this.hasFab,
     required this.showAllFiles,
+    required this.isAddingToBring,
     required this.addToBring,
     required this.addBookmark,
     required this.setRating,
@@ -126,6 +128,7 @@ class FRecipeDesktopLayout extends StatelessWidget {
                           children: [
                             if (enableBring)
                               FRecipeBringButton(
+                                isRunning: isAddingToBring,
                                 width: BUTTON_WIDTH,
                                 onPressed: addToBring!,
                               ),

@@ -6,10 +6,12 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/riverpod/pageable_state/pageable_state.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/settings/p_settings_image_mode.dart';
 import 'package:flavormate/core/utils/u_image.dart';
+import 'package:flavormate/core/utils/u_optimistic_value.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_file_dto.dart';
 import 'package:flavormate/data/repositories/features/recipe_drafts/p_rest_recipe_drafts_id.dart';
 import 'package:flavormate/data/repositories/features/recipe_drafts/p_rest_recipe_drafts_id_files.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_page_introduction_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
@@ -18,6 +20,7 @@ import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
 import 'package:flavormate/presentation/common/widgets/f_photo_hero.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_sortable_list/f_sortable_sliver_list.dart';
 import 'package:flavormate/presentation/common/widgets/f_sortable_list/f_sortable_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_builder.dart';
@@ -52,8 +55,13 @@ class RecipeEditorItemFilesPage extends ConsumerStatefulWidget {
 }
 
 class _RecipeEditorItemFilesPageState
-    extends ConsumerState<RecipeEditorItemFilesPage> {
+    extends ConsumerState<RecipeEditorItemFilesPage>
+    with FProgressMixin {
   final _scrollController = ScrollController();
+
+  late final _cover = UOptimisticValue<String?>(() {
+    if (mounted) setState(() {});
+  });
 
   @override
   void dispose() {
@@ -63,8 +71,8 @@ class _RecipeEditorItemFilesPageState
 
   @override
   Widget build(BuildContext context) {
-    final coverId = ref.watch(
-      widget.draftProvider.select((it) => it.value?.cover?.id),
+    final coverId = _cover.resolve(
+      ref.watch(widget.draftProvider.select((it) => it.value?.cover?.id)),
     );
 
     return Scaffold(
@@ -128,6 +136,7 @@ class _RecipeEditorItemFilesPageState
                             key: ValueKey(file.id),
                             file: file,
                             isCover: file.id == coverId,
+                            isRunning: isRunning(file.id),
                             index: index,
                             length: allFiles.data.length,
                             onTap: () => context.showFullscreenImage(
@@ -199,12 +208,12 @@ class _RecipeEditorItemFilesPageState
     );
 
     if (!mounted || result != true) return;
-    context.showLoadingDialog();
+    final response = await runWithProgress(
+      id,
+      () => ref.read(widget.provider.notifier).deleteImage(id),
+    );
 
-    final response = await ref.read(widget.provider.notifier).deleteImage(id);
-
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || response == null) return;
 
     if (response.hasError) {
       context.showErrorSnackBar(
@@ -219,12 +228,15 @@ class _RecipeEditorItemFilesPageState
 
   /// If saving fails, `PSaveState` shows a message.
   Future<void> setCover(String? id) async {
-    context.showLoadingDialog();
+    final notifier = ref.read(widget.draftProvider.notifier);
 
-    await ref.read(widget.draftProvider.notifier).setCover(id);
+    // The server chooses the next cover
+    if (id == null) {
+      await notifier.setCover(null);
+      return;
+    }
 
-    if (!mounted) return;
-    context.pop();
+    await _cover.choose(id, () => notifier.setCover(id));
   }
 
   /// If saving fails, `PSaveState` shows a message.
@@ -238,6 +250,9 @@ class _FileTile extends ConsumerWidget {
   final RecipeDraftFileDto file;
   final bool isCover;
 
+  /// Whether the photo is being deleted.
+  final bool isRunning;
+
   final int index;
   final int length;
 
@@ -250,6 +265,7 @@ class _FileTile extends ConsumerWidget {
     super.key,
     required this.file,
     required this.isCover,
+    required this.isRunning,
     required this.index,
     required this.length,
     required this.onTap,
@@ -283,6 +299,7 @@ class _FileTile extends ConsumerWidget {
       details: isCover ? const _CoverBadge() : null,
       trailing: _FileMenu(
         isCover: isCover,
+        isRunning: isRunning,
         index: index,
         length: length,
         setCover: setCover,
@@ -321,6 +338,9 @@ class _CoverBadge extends StatelessWidget {
 class _FileMenu extends StatelessWidget {
   final bool isCover;
 
+  /// Whether the photo is being deleted.
+  final bool isRunning;
+
   final int index;
   final int length;
 
@@ -330,6 +350,7 @@ class _FileMenu extends StatelessWidget {
 
   const _FileMenu({
     required this.isCover,
+    required this.isRunning,
     required this.index,
     required this.length,
     required this.setCover,
@@ -346,7 +367,10 @@ class _FileMenu extends StatelessWidget {
           showTooltip: false,
           label: MaterialLocalizations.of(context).showMenuTooltip,
           onPressed: open,
-          icon: const Icon(Symbols.more_vert_rounded),
+          icon: FProgressIcon(
+            isRunning: isRunning,
+            icon: const Icon(Symbols.more_vert_rounded),
+          ),
         ),
       ),
       entries: [

@@ -1,5 +1,6 @@
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
+import 'package:flavormate/presentation/common/dialogs/f_loading_dialog.dart';
 import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -499,6 +500,33 @@ void main() {
 
       await app.publish();
       expect(app.location, '/home');
+    },
+  );
+
+  testFlow(
+    'Going back while a recipe is published',
+    prepare: (server) => server.addRecipe('Pancakes'),
+    (app) async {
+      await _editRecipe(app);
+      await app.openPreview();
+      final location = app.location;
+
+      app.server
+        ..saveLatency = const Duration(seconds: 1)
+        ..failNext('POST /v3/recipe-drafts/{id}');
+      await app.tap(Symbols.upload_rounded, wait: false);
+      await app.tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(FLoadingDialog), findsOneWidget);
+      await app.picture('Publishing');
+
+      // Only the dialog was closed, and later the page underneath
+      await app.tester.binding.handlePopRoute();
+      await app.tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(FLoadingDialog), findsOneWidget);
+
+      await app.wait();
+      app.sees(app.l10n.recipe_editor_item_preview_page__upload_failure);
+      expect(app.location, location);
     },
   );
 
