@@ -7,6 +7,7 @@ import 'package:flavormate/core/utils/u_riverpod.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_ingredient_group_dto.dart';
 import 'package:flavormate/data/models/features/unit/unit_dto.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
+import 'package:flavormate/presentation/common/dialogs/f_full_screen_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
@@ -200,9 +201,8 @@ class _RecipeEditorIngredientPageState
 
   void openNutrition() async {
     final response =
-        await showDialog<RecipeDraftIngredientGroupItemNutritionDto>(
-          context: context,
-          useSafeArea: false,
+        await openFullScreenDialog<RecipeDraftIngredientGroupItemNutritionDto>(
+          context,
           builder: (_) =>
               RecipeEditorItemIngredientGroupsItemIngredientPageNutritionPicker(
                 amount: UDouble.tryParsePositive(_amountController.text),

@@ -519,6 +519,12 @@ class FlowApp {
   /// The back button in the app bar.
   Future<void> back({bool wait = true}) =>
       tap(find.byType(BackButtonIcon), wait: wait);
+
+  /// Goes back with the gesture or button of the device.
+  Future<void> systemBack() async {
+    await tester.binding.handlePopRoute();
+    await settle();
+  }
 }
 
 extension on Finder {

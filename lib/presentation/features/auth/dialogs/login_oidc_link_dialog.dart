@@ -5,7 +5,7 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_duration.dart';
 import 'package:flavormate/data/models/core/auth/oidc/oidc_provider.dart';
-import 'package:flavormate/presentation/common/layouts/f_bottom_navigation_back_bar.dart';
+import 'package:flavormate/presentation/common/dialogs/f_full_screen_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_chip.dart';
 import 'package:flavormate/presentation/common/widgets/f_oidc/f_oidc_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive_card.dart';
@@ -88,21 +88,18 @@ class _LoginOIDCLinkDialogState extends ConsumerState<LoginOIDCLinkDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog.fullscreen(
-      child: Scaffold(
-        bottomNavigationBar: const FBottomNavigationBackBar(),
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          actionsPadding: const .only(right: PADDING),
-          actions: [FChip(label: _expiresIn.beautify(context))],
-        ),
-        body: SafeArea(
-          child: Center(
-            child: FResponsiveCard(
-              child: Column(
-                spacing: PADDING,
+    return FFullScreenDialog(
+      title: context.l10n.btn_link_account,
+      body: Center(
+        child: FResponsiveCard(
+          child: Column(
+            spacing: PADDING,
+            crossAxisAlignment: .start,
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Row(
                 crossAxisAlignment: .start,
-                mainAxisAlignment: MainAxisAlignment.start,
+                spacing: PADDING,
                 children: [
                   FOidcIcon(
                     data: widget.provider.icon,
@@ -110,55 +107,61 @@ class _LoginOIDCLinkDialogState extends ConsumerState<LoginOIDCLinkDialog> {
                     width: 76,
                     height: 76,
                   ),
-                  Column(
-                    spacing: PADDING / 4,
-                    crossAxisAlignment: .start,
-                    children: [
-                      FText(
-                        context.l10n.login_oidc_link_dialog__hint_1(
-                          widget.displayName ?? '',
-                        ),
-                        style: FTextStyle.headlineMedium,
-                        textAlign: TextAlign.start,
-                        fontRoundness: 100,
-                      ),
-                      FText(
-                        context.l10n.login_oidc_link_dialog__hint_2(
-                          widget.provider.label,
-                        ),
-                        style: FTextStyle.bodyMedium,
-                        textAlign: TextAlign.start,
-                      ),
-                    ],
-                  ),
-
-                  AutofillGroup(
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        spacing: PADDING,
-                        children: [
-                          LoginUsernameTextField(
-                            usernameController: _usernameController,
-                          ),
-                          LoginPasswordTextField(
-                            passwordController: _passwordController,
-                            onFieldSubmitted: linkAccount,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Align(
-                    alignment: .centerRight,
-                    child: M3EButton(
-                      onPressed: linkAccount,
-                      child: Text(context.l10n.btn_link_account),
+                  Expanded(
+                    child: Align(
+                      alignment: .topRight,
+                      child: FChip(label: _expiresIn.beautify(context)),
                     ),
                   ),
                 ],
               ),
-            ),
+              Column(
+                spacing: PADDING / 4,
+                crossAxisAlignment: .start,
+                children: [
+                  FText(
+                    context.l10n.login_oidc_link_dialog__hint_1(
+                      widget.displayName ?? '',
+                    ),
+                    style: FTextStyle.headlineMedium,
+                    textAlign: TextAlign.start,
+                    fontRoundness: 100,
+                  ),
+                  FText(
+                    context.l10n.login_oidc_link_dialog__hint_2(
+                      widget.provider.label,
+                    ),
+                    style: FTextStyle.bodyMedium,
+                    textAlign: TextAlign.start,
+                  ),
+                ],
+              ),
+
+              AutofillGroup(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    spacing: PADDING,
+                    children: [
+                      LoginUsernameTextField(
+                        usernameController: _usernameController,
+                      ),
+                      LoginPasswordTextField(
+                        passwordController: _passwordController,
+                        onFieldSubmitted: linkAccount,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Align(
+                alignment: .centerRight,
+                child: M3EButton(
+                  onPressed: linkAccount,
+                  child: Text(context.l10n.btn_link_account),
+                ),
+              ),
+            ],
           ),
         ),
       ),

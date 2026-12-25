@@ -51,7 +51,7 @@ void main() {
       app.sees(_checked);
       app.sees(l10n.categories_page__recipe_counter(1));
       await app.step('Saved');
-      await app.back();
+      await app.systemBack();
       await app.back();
 
       await app.tap(l10n.main_layout__library);
@@ -75,7 +75,7 @@ void main() {
       await app.tap('Breakfast');
       app.seesNot(_checked);
       expect(app.server.books.single['_recipes'], hasLength(1));
-      await app.back();
+      await app.systemBack();
       await app.back();
       app.sees('Waffles');
       app.seesNot('Pancakes');

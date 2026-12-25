@@ -6,7 +6,7 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_recipe.dart';
 import 'package:flavormate/presentation/common/dialogs/f_alert_dialog.dart';
-import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
+import 'package:flavormate/presentation/common/dialogs/f_full_screen_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_guide_card/f_guide_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_guide_card/f_guide_card_complete.dart';
@@ -148,77 +148,51 @@ class _FRecipeGuidedDialog extends ConsumerState<FRecipeGuidedDialog> {
 
     final useDesktop = FBreakpoint.gt(context, FBreakpoint.md);
 
-    return Dialog.fullscreen(
-      child: Scaffold(
-        appBar: FAppBar(
-          title: widget.recipe.label,
-          scrollController: null,
-          actions: [
-            FSymbolButton(
-              onPressed: showOptions,
-              label: MaterialLocalizations.of(context).showMenuTooltip,
-              icon: const Icon(Symbols.more_vert_rounded),
-            ),
-          ],
+    return FFullScreenDialog(
+      title: widget.recipe.label,
+      actions: [
+        FSymbolButton(
+          onPressed: showOptions,
+          label: MaterialLocalizations.of(context).showMenuTooltip,
+          icon: const Icon(Symbols.more_vert_rounded),
         ),
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final fullHeight = constraints.maxHeight;
+      ],
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final fullHeight = constraints.maxHeight;
 
-              final containerHeight =
-                  fullHeight -
-                  PADDING -
-                  const SlidingPanelHandle().preferredSize.height;
+          final containerHeight =
+              fullHeight -
+              PADDING -
+              const SlidingPanelHandle().preferredSize.height;
 
-              final contentHeight =
-                  containerHeight -
-                  PADDING -
-                  FRecipeGuidedDialogActionRow.HEIGHT;
+          final contentHeight =
+              containerHeight - PADDING - FRecipeGuidedDialogActionRow.HEIGHT;
 
-              final cardHeight = clampDouble(
-                contentHeight,
-                _minCardHeight,
-                _maxCardHeight,
-              );
+          final cardHeight = clampDouble(
+            contentHeight,
+            _minCardHeight,
+            _maxCardHeight,
+          );
 
-              if (contentHeight < _minCardHeight) {
-                return Center(
-                  child: FText(
-                    context.l10n.f_recipe_guided_dialog__not_available,
-                    style: .titleLarge,
-                  ),
-                );
-              }
+          if (contentHeight < _minCardHeight) {
+            return Center(
+              child: FText(
+                context.l10n.f_recipe_guided_dialog__not_available,
+                style: .titleLarge,
+              ),
+            );
+          }
 
-              if (useDesktop) {
-                return SizedBox(
-                  height: fullHeight,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: PADDING,
-                      vertical: PADDING,
-                    ),
-                    child: FRecipeGuidedDesktopDialog(
-                      currentStep: currentStep,
-                      enablePreviousBtn: enablePreviousBtn,
-                      enableNextBtn: enableNextBtn,
-                      containerHeight: containerHeight,
-                      cardHeight: cardHeight,
-                      onTapPrevious: onTapPrevious,
-                      onTapNext: onTapNext,
-                      slideDirection: _slideDirection,
-                      recipe: widget.recipe,
-                      amountFactor: widget.amountFactor,
-                      durationCardActive: _durationCardActive,
-                      onDurationCard: toggleDurationCard,
-                      ingredientCardActive: _ingredientCardActive,
-                      onIngredientCard: toggleIngredientsCard,
-                    ),
-                  ),
-                );
-              } else {
-                return FRecipeGuidedMobileDialog(
+          if (useDesktop) {
+            return SizedBox(
+              height: fullHeight,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: PADDING,
+                  vertical: PADDING,
+                ),
+                child: FRecipeGuidedDesktopDialog(
                   currentStep: currentStep,
                   enablePreviousBtn: enablePreviousBtn,
                   enableNextBtn: enableNextBtn,
@@ -233,49 +207,66 @@ class _FRecipeGuidedDialog extends ConsumerState<FRecipeGuidedDialog> {
                   onDurationCard: toggleDurationCard,
                   ingredientCardActive: _ingredientCardActive,
                   onIngredientCard: toggleIngredientsCard,
-                );
-              }
-            },
-          ),
-        ),
-        bottomNavigationBar: _showCardShortcuts && useDesktop
-            ? SafeArea(
-                minimum: const .only(bottom: PADDING),
-                child: SizedBox(
-                  height: 48,
-                  child: Center(
-                    child: SingleChildScrollView(
-                      scrollDirection: .horizontal,
-                      child: Row(
-                        spacing: PADDING,
-                        mainAxisSize: .min,
-                        children: [
-                          if (!_durationCardActive)
-                            FButton(
-                              tonal: true,
-                              width: 150,
-                              leading: const Icon(
-                                Symbols.nest_clock_farsight_analog_rounded,
-                              ),
-                              label: context.l10n.f_recipe_durations,
-                              onPressed: toggleDurationCard,
+                ),
+              ),
+            );
+          } else {
+            return FRecipeGuidedMobileDialog(
+              currentStep: currentStep,
+              enablePreviousBtn: enablePreviousBtn,
+              enableNextBtn: enableNextBtn,
+              containerHeight: containerHeight,
+              cardHeight: cardHeight,
+              onTapPrevious: onTapPrevious,
+              onTapNext: onTapNext,
+              slideDirection: _slideDirection,
+              recipe: widget.recipe,
+              amountFactor: widget.amountFactor,
+              durationCardActive: _durationCardActive,
+              onDurationCard: toggleDurationCard,
+              ingredientCardActive: _ingredientCardActive,
+              onIngredientCard: toggleIngredientsCard,
+            );
+          }
+        },
+      ),
+      bottomNavigationBar: _showCardShortcuts && useDesktop
+          ? SafeArea(
+              minimum: const .only(bottom: PADDING),
+              child: SizedBox(
+                height: 48,
+                child: Center(
+                  child: SingleChildScrollView(
+                    scrollDirection: .horizontal,
+                    child: Row(
+                      spacing: PADDING,
+                      mainAxisSize: .min,
+                      children: [
+                        if (!_durationCardActive)
+                          FButton(
+                            tonal: true,
+                            width: 150,
+                            leading: const Icon(
+                              Symbols.nest_clock_farsight_analog_rounded,
                             ),
-                          if (!_ingredientCardActive)
-                            FButton(
-                              tonal: true,
-                              width: 150,
-                              leading: const Icon(Symbols.grocery_rounded),
-                              label: context.l10n.f_recipe_ingredients,
-                              onPressed: toggleIngredientsCard,
-                            ),
-                        ],
-                      ),
+                            label: context.l10n.f_recipe_durations,
+                            onPressed: toggleDurationCard,
+                          ),
+                        if (!_ingredientCardActive)
+                          FButton(
+                            tonal: true,
+                            width: 150,
+                            leading: const Icon(Symbols.grocery_rounded),
+                            label: context.l10n.f_recipe_ingredients,
+                            onPressed: toggleIngredientsCard,
+                          ),
+                      ],
                     ),
                   ),
                 ),
-              )
-            : null,
-      ),
+              ),
+            )
+          : null,
     );
   }
 

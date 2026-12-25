@@ -14,6 +14,9 @@ class FAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool automaticallyImplyLeading;
   final bool enableScrollColor;
 
+  /// Shows a button for closing instead of the one for going back.
+  final bool isDialog;
+
   final ScrollController? scrollController;
 
   MouseCursor get _cursor =>
@@ -26,19 +29,26 @@ class FAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showHome = true,
     this.automaticallyImplyLeading = true,
     this.enableScrollColor = true,
+    this.isDialog = false,
     required this.scrollController,
   });
 
   @override
   Widget build(BuildContext context) {
-    final resolvedLeading = automaticallyImplyLeading
+    final resolvedLeading = isDialog
+        ? FSymbolButton(
+            icon: const Icon(Symbols.close_rounded),
+            onPressed: () => Navigator.of(context).maybePop(),
+            label: context.l10n.btn_close,
+          )
+        : automaticallyImplyLeading
         ? _maybeBackButton(context, showHome: showHome)
         : null;
 
     return AppBar(
       automaticallyImplyLeading: automaticallyImplyLeading,
       leading: resolvedLeading,
-      centerTitle: true,
+      centerTitle: !isDialog,
       notificationPredicate: enableScrollColor
           ? defaultScrollNotificationPredicate
           : (_) => false,

@@ -3,6 +3,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_nutrition.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_recipe.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
+import 'package:flavormate/presentation/common/dialogs/f_full_screen_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_carousel/f_carousel.dart';
 import 'package:flavormate/presentation/common/widgets/f_icon_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/dialogs/f_recipe_guided_dialog.dart';
@@ -144,9 +145,8 @@ class FRecipeDesktopLayout extends StatelessWidget {
                               label:
                                   context.l10n.f_recipe_layout__guided_cooking,
                               onPressed: () {
-                                showDialog(
-                                  context: context,
-                                  useSafeArea: false,
+                                openFullScreenDialog(
+                                  context,
                                   builder: (_) => FRecipeGuidedDialog(
                                     recipe: recipe,
                                     amountFactor: amountFactor,

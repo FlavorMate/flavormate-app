@@ -4,6 +4,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_ref.dart';
 import 'package:flavormate/core/utils/u_validator.dart';
 import 'package:flavormate/data/models/core/auth/oidc/oidc_provider.dart';
+import 'package:flavormate/presentation/common/dialogs/f_full_screen_dialog.dart';
 import 'package:flavormate/presentation/common/layouts/auth_page_template.dart';
 import 'package:flavormate/presentation/common/widgets/f_logo.dart';
 import 'package:flavormate/presentation/common/widgets/f_oidc/f_oidc_icon.dart';
@@ -263,8 +264,8 @@ class _LoginPageState extends ConsumerState<AuthPage> {
     context.pop();
 
     if (!loginSuccessful) {
-      await showDialog(
-        context: context,
+      await openFullScreenDialog(
+        context,
         builder: (_) => LoginOIDCLinkDialog(
           accessToken: accessToken,
           provider: provider,
