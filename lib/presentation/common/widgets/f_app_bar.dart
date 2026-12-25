@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// The bar at the top of a page. Changes its color while the page is scrolled.
 class FAppBar extends StatelessWidget implements PreferredSizeWidget {
-  static final _height = M3EAppBarTheme.defaults.smallHeight;
+  static final height = M3EAppBarTheme.defaults.smallHeight;
 
   final String title;
   final List<Widget>? actions;
@@ -35,6 +35,17 @@ class FAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.scrollController,
   });
 
+  /// The color of an [AppBar] at the top of the page and while it is scrolled.
+  static Color getBackgroundColor(BuildContext context) {
+    final M3EThemeData(:appBarTheme, :colorScheme) = M3ETheme.of(context);
+
+    return WidgetStateColor.resolveWith(
+      (states) => states.contains(WidgetState.scrolledUnder)
+          ? appBarTheme.scrolledBackgroundColor(colorScheme)
+          : appBarTheme.backgroundColor(colorScheme),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final resolvedLeading = isDialog
@@ -47,18 +58,12 @@ class FAppBar extends StatelessWidget implements PreferredSizeWidget {
         ? _maybeBackButton(context, showHome: showHome)
         : null;
 
-    final theme = M3ETheme.of(context);
-
     // The values of M3EAppBar. It lacks what this needs: space for a camera at the
     // side, titles in the middle of the page, buttons of any width, and readable
     // symbols in the status bar.
     return AppBar(
-      toolbarHeight: _height,
-      backgroundColor: WidgetStateColor.resolveWith(
-        (states) => states.contains(WidgetState.scrolledUnder)
-            ? theme.appBarTheme.scrolledBackgroundColor(theme.colorScheme)
-            : theme.appBarTheme.backgroundColor(theme.colorScheme),
-      ),
+      toolbarHeight: height,
+      backgroundColor: getBackgroundColor(context),
       automaticallyImplyLeading: false,
       leading: resolvedLeading,
       centerTitle: !isDialog,
@@ -118,7 +123,7 @@ class FAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(_height);
+  Size get preferredSize => Size.fromHeight(height);
 
   Widget? _maybeBackButton(BuildContext context, {bool showHome = false}) {
     if (kIsTest) {

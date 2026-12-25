@@ -13,6 +13,7 @@ import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struc
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/features/home/widgets/search/providers/p_search_bar_value.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -20,9 +21,10 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeSearchBar extends ConsumerStatefulWidget {
-  final double elevation;
+  /// Whether the page is scrolled, so that the bar around it has another color.
+  final bool isScrolledUnder;
 
-  const HomeSearchBar({super.key, this.elevation = 6.0});
+  const HomeSearchBar({super.key, required this.isScrolledUnder});
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() => _HomeSearchBarState();
@@ -49,16 +51,44 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
         ? context.l10n.home_search_bar__search_recipes
         : _randomSearchHint(context);
 
+    final theme = M3ETheme.of(context);
+
     return M3ESearchAnchor(
       keyboardType: TextInputType.visiblePassword,
       searchController: _controller,
-      builder: (_, controller) => SearchBar(
-        elevation: .all(widget.elevation),
-        readOnly: true,
-        leading: const Icon(Symbols.search_rounded),
-        padding: .all(const .symmetric(horizontal: PADDING)),
-        hintText: searchHint,
+      // Only opens the search. Otherwise, screen readers find two text fields and read
+      // the hint three times.
+      builder: (_, controller) => Semantics(
+        container: true,
+        excludeSemantics: true,
+        button: true,
+        label: searchHint,
         onTap: controller.openView,
+        child: CallbackShortcuts(
+          bindings: {
+            for (final key in const [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.numpadEnter,
+              LogicalKeyboardKey.space,
+            ])
+              SingleActivator(key): controller.openView,
+          },
+          child: M3ESearchBar(
+            readOnly: true,
+            expandOnFocus: false,
+            // As wide as the content below, even on large screens
+            constraints: .new(minHeight: theme.searchBarTheme.minHeight),
+            backgroundColor: .all(
+              theme.appBarTheme.searchFieldColor(
+                theme.colorScheme,
+                scrolledUnder: widget.isScrolledUnder,
+              ),
+            ),
+            leading: const Icon(Symbols.search_rounded),
+            hintText: searchHint,
+            onTap: controller.openView,
+          ),
+        ),
       ),
       viewOnSubmitted: _search,
       viewHintText: context.l10n.home_search_bar__search_hint,
