@@ -7,9 +7,11 @@ import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_search
 import 'package:flavormate/data/models/features/search/search_dto.dart';
 import 'package:flavormate/data/repositories/features/search/p_search.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
+import 'package:flavormate/presentation/common/widgets/f_search/f_search_list.dart';
 import 'package:flavormate/presentation/common/widgets/f_search/f_search_no_result.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
+import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/features/home/widgets/search/providers/p_search_bar_value.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -94,14 +96,14 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
               if (data.data.isEmpty) {
                 return const FSearchNoResult();
               } else {
-                return ListView.builder(
+                return FSearchList(
                   itemCount: data.data.length,
-                  itemBuilder: (_, index) {
+                  itemBuilder: (index) {
                     final suggestion = data.data[index];
-                    return ListTile(
-                      leading: Icon(suggestion.source.icon),
-                      title: Text(suggestion.label),
-                      subtitle: Text(suggestion.source.getName(context)),
+                    return FTile(
+                      leading: Icon(suggestion.source.icon, size: 24),
+                      label: suggestion.label,
+                      subLabel: suggestion.source.getName(context),
                       onTap: () => _openSuggestion(suggestion),
                     );
                   },
@@ -124,18 +126,19 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
     );
   }
 
-  ListView _buildRecentSearches(
+  Widget _buildRecentSearches(
     BuildContext context,
     WidgetRef ref,
     List<String> searchHistory,
   ) {
-    return ListView.builder(
+    return FSearchList(
       itemCount: searchHistory.length,
-      itemBuilder: (_, index) {
+      itemBuilder: (index) {
         final historyItem = searchHistory[searchHistory.length - index - 1];
 
-        return ListTile(
-          title: Text(historyItem),
+        return FTile(
+          leading: const Icon(Symbols.history_rounded, size: 24),
+          label: historyItem,
           trailing: FSymbolButton(
             onPressed: () {
               ref.read(pSPSearchHistoryProvider.notifier).remove(historyItem);
@@ -146,9 +149,7 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
               color: context.colorScheme.error,
             ),
           ),
-          onTap: () {
-            _search(historyItem);
-          },
+          onTap: () => _search(historyItem),
         );
       },
     );

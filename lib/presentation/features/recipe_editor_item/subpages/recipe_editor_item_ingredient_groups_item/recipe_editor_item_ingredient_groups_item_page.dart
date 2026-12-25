@@ -1,15 +1,17 @@
-import 'package:collection/collection.dart';
+import 'package:flavormate/core/constants/breakpoint_constants.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/utils/u_debouncer.dart';
 import 'package:flavormate/core/utils/u_riverpod.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_ingredient_group_dto.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
+import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
+import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_color.dart';
-import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
-import 'package:flavormate/presentation/common/widgets/f_rounded_list_tile.dart';
+import 'package:flavormate/presentation/common/widgets/f_sortable_list/f_sortable_sliver_list.dart';
+import 'package:flavormate/presentation/common/widgets/f_sortable_list/f_sortable_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_ingredient_groups_item/providers/p_recipe_editor_item_ingredient_groups_item.dart';
@@ -57,7 +59,7 @@ class _RecipeEditorItemIngredientGroupsItemPageState
         _ready = true;
       }
 
-      _ingredients = data.ingredients.sortedBy((h) => h.index).toList();
+      _ingredients = data.ingredients;
     });
 
     super.initState();
@@ -114,57 +116,46 @@ class _RecipeEditorItemIngredientGroupsItemPageState
           onPressed: createIngredient,
         ),
         body: SafeArea(
-          child: FFixedResponsive(
-            child: Column(
-              spacing: PADDING,
-              children: [
-                FTextFormField(
-                  controller: _labelController,
-                  label: context
-                      .l10n
-                      .recipe_editor_item_ingredient_groups_item_page__label,
-                  onChanged: setLabel,
-                  clear: () => setLabel(''),
-                ),
-
-                Expanded(
-                  child: Card.outlined(
-                    margin: EdgeInsets.zero,
-                    child: ReorderableListView.builder(
-                      scrollController: _scrollController,
-                      buildDefaultDragHandles: false,
-                      itemBuilder: (context, index) {
-                        final ingredient = _ingredients.elementAt(index);
-                        return FRoundedListTile(
-                          key: ValueKey(ingredient.id),
-                          onTap: () => openIngredient(ingredient.id),
-                          title: Text(ingredient.beautify),
-                          trailing: Row(
-                            spacing: PADDING,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              FProgressColor(
-                                state: ingredient.validPercent,
-                                dynamicColors: true,
-                              ),
-                              ReorderableDragStartListener(
-                                index: index,
-                                child: const Icon(Symbols.reorder_rounded),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                      itemCount: _ingredients.length,
-                      onReorderItem: reorder,
+          child: CustomScrollView(
+            controller: _scrollController,
+            slivers: [
+              FConstrainedBoxSliver(
+                maxWidth: FBreakpoint.smValue,
+                padding: const .all(PADDING),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: FTextFormField(
+                        controller: _labelController,
+                        label: context
+                            .l10n
+                            .recipe_editor_item_ingredient_groups_item_page__label,
+                        onChanged: setLabel,
+                        clear: () => setLabel(''),
+                      ),
                     ),
-                  ),
+                    const FSizedBoxSliver(height: PADDING),
+                    FSortableSliverList(
+                      items: _ingredients,
+                      onReorder: reorder,
+                      itemBuilder: (ingredient, index) => FSortableTile(
+                        key: ValueKey(ingredient.id),
+                        index: index,
+                        length: _ingredients.length,
+                        onTap: () => openIngredient(ingredient.id),
+                        label: ingredient.beautify,
+                        trailing: FProgressColor(
+                          state: ingredient.validPercent,
+                          dynamicColors: true,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-
-                /// Needed to prevent list behind FAB
-                const SizedBox(height: 56),
-              ],
-            ),
+              ),
+              const FSizedBoxSliver(height: PADDING),
+              const FSizedBoxSliver(height: kFabHeight),
+            ],
           ),
         ),
       );
@@ -177,13 +168,9 @@ class _RecipeEditorItemIngredientGroupsItemPageState
     });
   }
 
-  Future<void> reorder(int oldIndex, int newIndex) async {
-    context.showLoadingDialog();
-
-    await ref.read(widget.provider.notifier).reorder(oldIndex, newIndex);
-
-    if (!mounted) return;
-    context.pop();
+  /// If saving fails, `PSaveState` shows a message.
+  void reorder(int oldIndex, int newIndex) {
+    ref.read(widget.provider.notifier).reorder(oldIndex, newIndex);
   }
 
   void openIngredient(String id) {

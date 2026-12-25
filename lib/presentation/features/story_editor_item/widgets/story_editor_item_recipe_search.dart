@@ -6,9 +6,11 @@ import 'package:flavormate/core/riverpod/search_state/search_state.dart';
 import 'package:flavormate/data/repositories/features/recipes/p_rest_recipes_search.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_icon_button.dart';
+import 'package:flavormate/presentation/common/widgets/f_search/f_search_list.dart';
 import 'package:flavormate/presentation/common/widgets/f_search/f_search_no_result.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
+import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -88,13 +90,13 @@ class _RecipeSearchState extends ConsumerState<StoryEditorItemRecipeSearch> {
                 return const FSearchNoResult();
               }
 
-              return ListView.builder(
+              return FSearchList(
                 itemCount: data.data.length,
-                itemBuilder: (_, index) {
+                itemBuilder: (index) {
                   final suggestion = data.data[index];
-                  return ListTile(
-                    title: Text(suggestion.label),
-                    leading: const Icon(Symbols.book_rounded),
+                  return FTile(
+                    leading: const Icon(Symbols.book_rounded, size: 24),
+                    label: suggestion.label,
                     onTap: () {
                       // Otherwise, the search covers the message if saving fails
                       close();

@@ -1,11 +1,11 @@
-import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
+import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_surface.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// An M3 expressive inspired group of [ListTile]s
+/// A segmented M3E list with a title
 class FTileGroup extends StatelessWidget {
   final String? title;
   final String? subTitle;
@@ -77,45 +77,24 @@ class FTileGroup extends StatelessWidget {
     bool disabled = false,
   }) {
     final isDisabled = disabled || item.disabled;
-    final theme = M3ETheme.of(context).listTheme.cardList;
-    final single = first && last;
 
-    final M3ECardPosition position = single
-        ? .single
-        : first
-        ? .first
-        : last
-        ? .last
-        : .middle;
-
-    final borderRadius = calculateCardRadius(
-      position: position,
-      outerRadius: theme.outerRadius,
-      innerRadius: theme.innerRadius,
-    );
-
-    final card = M3ECard(
-      variant: .filled,
-      elevation: 0,
+    final row = FTileSurface(
+      first: first,
+      last: last,
       color: isDisabled
           ? context.colorScheme.surfaceContainerHighest
-          : backgroundColor ?? context.colorScheme.surfaceContainer,
-      borderRadius: borderRadius,
-      onPressed: isDisabled ? null : item.onTap,
-      padding: const .symmetric(
-        horizontal: PADDING * 0.75,
-        vertical: PADDING * 0.75,
-      ),
+          : backgroundColor,
+      onTap: isDisabled ? null : item.onTap,
       child: item,
     );
 
-    if (item.selected == null) return card;
+    if (item.selected == null) return row;
 
     return MergeSemantics(
       child: Semantics(
         checked: item.selected,
         inMutuallyExclusiveGroup: item.isExclusive,
-        child: card,
+        child: row,
       ),
     );
   }

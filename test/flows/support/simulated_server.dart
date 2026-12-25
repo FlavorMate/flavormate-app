@@ -70,6 +70,9 @@ class SimulatedServer implements HttpClientAdapter {
   /// How long the server takes for an answer.
   Duration latency = const Duration(milliseconds: 40);
 
+  /// How long saving takes, if it isn't [latency].
+  Duration? saveLatency;
+
   /// Whether the server can be reached.
   bool online = true;
 
@@ -717,7 +720,9 @@ class SimulatedServer implements HttpClientAdapter {
       final bytes = BytesBuilder();
       if (requestStream != null) await requestStream.forEach(bytes.add);
 
-      await Future<void>.delayed(latency);
+      await Future<void>.delayed(
+        options.method == 'GET' ? latency : saveLatency ?? latency,
+      );
 
       return _toResponse(_answer(options, bytes.takeBytes()));
     } finally {
