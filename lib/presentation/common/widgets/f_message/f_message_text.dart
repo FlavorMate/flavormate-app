@@ -27,7 +27,7 @@ class FMessageText extends ConsumerWidget implements FMessage {
         child: FText(
           content,
           style: textStyle ?? .bodyMedium,
-          color: .onInverseSurface,
+          color: .onSurface,
           fontWeight: fontWeight,
         ),
       ),

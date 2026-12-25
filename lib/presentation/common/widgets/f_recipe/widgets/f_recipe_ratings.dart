@@ -1,18 +1,21 @@
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/icon_constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/core/utils/u_optimistic_value.dart';
 import 'package:flavormate/data/repositories/extension/ratings/p_rest_ratings_id.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-class FRecipeRatings extends StatelessWidget {
+class FRecipeRatings extends StatefulWidget {
   final String recipeId;
 
-  final Function(double?) onRatingTap;
+  /// Returns whether the rating was saved.
+  final Future<bool> Function(double?) onRatingTap;
 
   PRestRatingsIdProvider get provider => pRestRatingsIdProvider(recipeId);
 
@@ -20,6 +23,15 @@ class FRecipeRatings extends StatelessWidget {
     super.key,
     required this.recipeId,
     required this.onRatingTap,
+  });
+
+  @override
+  State<FRecipeRatings> createState() => _FRecipeRatingsState();
+}
+
+class _FRecipeRatingsState extends State<FRecipeRatings> {
+  late final _rating = UOptimisticValue<double?>(() {
+    if (mounted) setState(() {});
   });
 
   @override
@@ -39,8 +51,10 @@ class FRecipeRatings extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(PADDING),
               child: FProviderStruct(
-                provider: provider,
+                provider: widget.provider,
                 builder: (_, data) {
+                  final ownRating = _rating.resolve(data?.ownRating);
+
                   return Column(
                     spacing: PADDING / 4,
                     children: [
@@ -97,7 +111,7 @@ class FRecipeRatings extends StatelessWidget {
                             style: .bodyMedium,
                           ),
                         ),
-                        const Divider(),
+                        const M3EDivider(),
                       ],
                       FText(
                         context.l10n.f_recipe_ratings__your_rating,
@@ -116,19 +130,19 @@ class FRecipeRatings extends StatelessWidget {
                                 ),
                                 icon: Icon(
                                   Symbols.star_rounded,
-                                  fill: (data?.ownRating ?? 0) >= i ? 1 : 0,
+                                  fill: (ownRating ?? 0) >= i ? 1 : 0,
                                 ),
-                                onPressed: () => onRatingTap(i),
+                                onPressed: () => rate(i),
                               ),
-                            if (data?.ownRating != null) ...[
+                            if (ownRating != null) ...[
                               const SizedBox(width: PADDING / 2),
                               FSymbolButton(
                                 label: context.l10n.btn_delete,
                                 icon: Icon(
                                   Symbols.delete_rounded,
-                                  color: context.blendedColors.error,
+                                  color: context.colorScheme.error,
                                 ),
-                                onPressed: () => onRatingTap(null),
+                                onPressed: () => rate(null),
                               ),
                             ],
                           ],
@@ -148,6 +162,9 @@ class FRecipeRatings extends StatelessWidget {
       ],
     );
   }
+
+  void rate(double? value) =>
+      _rating.choose(value, () => widget.onRatingTap(value));
 }
 
 class _StarBar extends StatelessWidget {

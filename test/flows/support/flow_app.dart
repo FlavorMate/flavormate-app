@@ -176,6 +176,9 @@ class FlowApp {
 
     debugDisableShadows = false;
 
+    // Otherwise, only the first flow of a file shows where the keyboard is
+    M3EFocusInteraction.resetForTest();
+
     _mockPlatform();
     SharedPreferences.setMockInitialValues({
       if (startAt != StartAt.firstStart) 'CurrentServer': SimulatedServer.url,
@@ -220,9 +223,16 @@ class FlowApp {
   }
 
   /// Sends a live update, as the server does when somebody publishes a recipe.
-  Future<void> sendLiveUpdate(SocketCommonType update) async {
+  Future<void> sendLiveUpdate(
+    SocketCommonType update, {
+    bool wait = true,
+  }) async {
     _updates.add(update);
-    await settle();
+    if (wait) {
+      await settle();
+    } else {
+      await tester.pump();
+    }
   }
 
   void _mockPlatform() {
@@ -305,12 +315,15 @@ class FlowApp {
     await settle();
     expectNoLoadingDialog();
     checkErrors();
-    await _report.add(
-      tester,
-      name,
-      _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary,
-    );
+    await picture(name);
   }
+
+  /// Adds a picture to the report without waiting for the server.
+  Future<void> picture(String name) => _report.add(
+    tester,
+    name,
+    _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary,
+  );
 
   /// The route on the screen, for example `/recipe-editor`.
   String get location {
@@ -456,6 +469,35 @@ class FlowApp {
     await tester.pump();
   }
 
+  /// Presses a key on a keyboard.
+  Future<void> press(LogicalKeyboardKey key) async {
+    await tester.sendKeyEvent(key);
+    await settle();
+  }
+
+  /// Whether the keyboard is at [target] or something in it.
+  bool hasFocus(Finder target) {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused == null) return false;
+
+    final targets = target.evaluate().toSet();
+    var found = targets.contains(focused);
+    focused.visitAncestorElements((it) {
+      found = found || targets.contains(it);
+      return !found;
+    });
+    return found;
+  }
+
+  /// Presses the tab key until the keyboard is at [target].
+  Future<void> focus(Finder target) async {
+    for (var i = 0; i < 30; i++) {
+      await press(LogicalKeyboardKey.tab);
+      if (hasFocus(target)) return;
+    }
+    fail('The keyboard does not reach $target');
+  }
+
   /// Picks [SimulatedServer.photo] from the gallery the next time.
   void preparePhoto() => photos.next = XFile.fromData(
     SimulatedServer.photo,
@@ -480,6 +522,12 @@ class FlowApp {
   /// The back button in the app bar.
   Future<void> back({bool wait = true}) =>
       tap(find.byType(BackButtonIcon), wait: wait);
+
+  /// Goes back with the gesture or button of the device.
+  Future<void> systemBack() async {
+    await tester.binding.handlePopRoute();
+    await settle();
+  }
 }
 
 extension on Finder {
@@ -491,8 +539,8 @@ extension on Finder {
 class _OnScreenFinder extends ChainedFinder {
   _OnScreenFinder(super.parent);
 
-  /// Larger stacks are pages or dialogs.
-  static const _maxTileHeight = 250.0;
+  /// Larger stacks are pages or dialogs. With large text, a carousel is 262 high.
+  static const _maxTileHeight = 300.0;
 
   @override
   String get description => 'on the screen: $parent';

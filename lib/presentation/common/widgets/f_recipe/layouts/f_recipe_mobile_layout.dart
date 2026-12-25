@@ -3,6 +3,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_nutrition.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_recipe.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
+import 'package:flavormate/presentation/common/dialogs/f_full_screen_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_carousel/f_carousel.dart';
 import 'package:flavormate/presentation/common/widgets/f_icon_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/dialogs/f_recipe_guided_dialog.dart';
@@ -17,6 +18,7 @@ import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_ratings.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_tags.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_title.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,9 +32,10 @@ class FRecipeMobileLayout extends StatelessWidget {
 
   final VoidCallback showAllFiles;
 
+  final bool isAddingToBring;
   final VoidCallback? addToBring;
   final VoidCallback? addBookmark;
-  final Function(double?)? setRating;
+  final Future<bool> Function(double?)? setRating;
 
   final CommonNutrition? nutrition;
 
@@ -53,6 +56,7 @@ class FRecipeMobileLayout extends StatelessWidget {
     required this.readOnly,
     required this.hasFab,
     required this.showAllFiles,
+    required this.isAddingToBring,
     required this.addToBring,
     required this.addBookmark,
     required this.setRating,
@@ -78,6 +82,7 @@ class FRecipeMobileLayout extends StatelessWidget {
               FCarousel(
                 data: recipe.files,
                 coverSelector: (image, resolution) => image.url(resolution),
+                opensPhotos: true,
                 onTap: (items, index) => context.showFullscreenImage(
                   urls: items
                       .map((it) => it.url(ImageResolution.Original))
@@ -92,13 +97,14 @@ class FRecipeMobileLayout extends StatelessWidget {
             if (recipe.description != null)
               FRecipeDescription(description: recipe.description!),
 
-            const Divider(),
+            const M3EDivider(),
 
             Column(
               spacing: PADDING / 2,
               children: [
                 if (enableBring)
                   FRecipeBringButton(
+                    isRunning: isAddingToBring,
                     width: BUTTON_WIDTH,
                     onPressed: addToBring!,
                   ),
@@ -116,9 +122,8 @@ class FRecipeMobileLayout extends StatelessWidget {
                   width: BUTTON_WIDTH,
                   label: context.l10n.f_recipe_layout__guided_cooking,
                   onPressed: () {
-                    showDialog(
-                      context: context,
-                      useSafeArea: false,
+                    openFullScreenDialog(
+                      context,
                       builder: (_) => FRecipeGuidedDialog(
                         recipe: recipe,
                         amountFactor: amountFactor,
@@ -130,7 +135,7 @@ class FRecipeMobileLayout extends StatelessWidget {
               ],
             ),
 
-            const Divider(),
+            const M3EDivider(),
             FRecipeDurations(
               prepTime: recipe.prepTime,
               cookTime: recipe.cookTime,
@@ -138,7 +143,7 @@ class FRecipeMobileLayout extends StatelessWidget {
             ),
 
             if (nutrition != null) ...[
-              const Divider(),
+              const M3EDivider(),
               FRecipeNutritionMobileLayout(
                 nutrition: nutrition,
                 amount: newAmount,
@@ -146,7 +151,7 @@ class FRecipeMobileLayout extends StatelessWidget {
               ),
             ],
 
-            const Divider(),
+            const M3EDivider(),
             FRecipeIngredientGroupList(
               ingredientGroups: recipe.ingredientGroups,
               decreaseServing: decreaseServing,
@@ -156,14 +161,14 @@ class FRecipeMobileLayout extends StatelessWidget {
               servingLabel: recipe.serving.label,
             ),
 
-            const Divider(),
+            const M3EDivider(),
             FRecipeInstructionGroupList(
               instructionGroups: recipe.instructionGroups,
               amountFactor: amountFactor,
             ),
 
             ...[
-              const Divider(),
+              const M3EDivider(),
               FRecipeCategories(
                 course: recipe.course,
                 diet: recipe.diet,
@@ -172,20 +177,20 @@ class FRecipeMobileLayout extends StatelessWidget {
               ),
             ],
             if (recipe.tags.isNotEmpty) ...[
-              const Divider(),
+              const M3EDivider(),
               FRecipeTags(
                 readOnly: readOnly,
                 tags: recipe.tags,
               ),
             ],
             if (enableReview && setRating != null) ...[
-              const Divider(),
+              const M3EDivider(),
               FRecipeRatings(
                 recipeId: recipe.id,
                 onRatingTap: setRating!,
               ),
             ],
-            const Divider(),
+            const M3EDivider(),
             FRecipePublished(
               account: recipe.ownedBy,
               readOnly: readOnly,

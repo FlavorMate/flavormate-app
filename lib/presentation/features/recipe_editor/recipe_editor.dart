@@ -7,14 +7,15 @@ import 'package:flavormate/data/models/shared/enums/order_by.dart';
 import 'package:flavormate/data/repositories/features/recipe_drafts/p_rest_recipe_drafts.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/mixins/f_order_mixin.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_2d_table.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_lazy_table.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +32,7 @@ class RecipeEditorPage extends ConsumerStatefulWidget {
 }
 
 class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage>
-    with FOrderMixin {
+    with FOrderMixin, FProgressMixin {
   final ScrollController _scrollController = ScrollController();
 
   PRestRecipeDraftsProvider get provider => pRestRecipeDraftsProvider(
@@ -58,7 +59,10 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage>
         size: .regular,
         onPressed: createDraft,
         tooltip: context.l10n.btn_add,
-        icon: const Icon(Symbols.add_rounded),
+        icon: FProgressIcon(
+          isRunning: isRunning('create'),
+          icon: const Icon(Symbols.add_rounded),
+        ),
       ),
       body: SafeArea(
         child: FProviderState(
@@ -105,9 +109,12 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage>
                 header: const SizedBox.shrink(),
                 cellBuilder: (context, item, rowIndex) => FSymbolButton(
                   onPressed: () => deleteDraft(item.id),
-                  icon: Icon(
-                    Symbols.delete_rounded,
-                    color: context.blendedColors.error,
+                  icon: FProgressIcon(
+                    isRunning: isRunning(item.id),
+                    icon: Icon(
+                      Symbols.delete_rounded,
+                      color: context.colorScheme.error,
+                    ),
                   ),
                   label: MaterialLocalizations.of(
                     context,
@@ -123,12 +130,15 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage>
   }
 
   Future<void> createDraft() async {
-    final response = await ref.read(provider.notifier).createDraft();
+    final response = await runWithProgress(
+      'create',
+      () => ref.read(provider.notifier).createDraft(),
+    );
 
-    if (!mounted) return;
+    if (!mounted || response == null) return;
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_page__create_error,
       );
     } else {
@@ -145,15 +155,15 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage>
 
     if (!mounted || confirmation != true) return;
 
-    context.showLoadingDialog();
+    final response = await runWithProgress(
+      id,
+      () => ref.read(provider.notifier).deleteDraft(id),
+    );
 
-    final response = await ref.read(provider.notifier).deleteDraft(id);
-
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || response == null) return;
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_page__delete_error,
       );
     } else {

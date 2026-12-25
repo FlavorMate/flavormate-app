@@ -5,10 +5,11 @@ enum FTextColor {
   surfaceContainerHighest,
   onPrimaryContainer,
   onTertiaryContainer,
-  onInverseSurface,
+  onSurface,
+  onSurfaceVariant,
+  disabled,
   filledButton,
   white,
-  grey,
   black;
 
   Color? getThemeColor(BuildContext context) {
@@ -20,7 +21,12 @@ enum FTextColor {
 
       FTextColor.surfaceContainerHighest => colorScheme.surfaceContainerHighest,
 
-      FTextColor.onInverseSurface => colorScheme.inverseSurface,
+      FTextColor.onSurface => colorScheme.onSurface,
+
+      FTextColor.onSurfaceVariant => colorScheme.onSurfaceVariant,
+
+      // As defined by Material 3
+      FTextColor.disabled => colorScheme.onSurface.withValues(alpha: 0.38),
 
       FTextColor.onPrimaryContainer => colorScheme.onPrimaryContainer,
 
@@ -30,8 +36,6 @@ enum FTextColor {
         isBright ? Colors.white : colorScheme.onPrimary,
 
       FTextColor.white => Colors.white,
-
-      .grey => Colors.grey.shade600,
 
       FTextColor.black => Colors.black,
     };

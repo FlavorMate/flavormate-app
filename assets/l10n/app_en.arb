@@ -226,6 +226,7 @@
   "color__event__spring_2026": "Spring 2026",
   "color__event__summer_2026": "Summer 2026",
   "color__event__winter_2025": "Winter 2025",
+  "common__discard_changes": "Discard your changes?",
   "common__no_connection": "Couldn't reach the server. Check your connection and try again.",
   "common__password_wrong": "The current password is wrong.",
   "common__save_on_error": "Couldn't save your changes. Check your connection and try again.",

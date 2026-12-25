@@ -3,6 +3,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_category.dart';
 import 'package:flavormate/data/models/shared/enums/course.dart';
 import 'package:flavormate/data/models/shared/enums/diet.dart';
+import 'package:flavormate/presentation/common/widgets/f_chip.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_wrap.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,13 +36,13 @@ class FRecipeCategories extends StatelessWidget {
 
         FWrap(
           children: [
-            Chip(
-              avatar: Icon(diet.icon),
-              label: Text(diet.getName(context)),
+            FChip(
+              leading: Icon(diet.icon),
+              label: diet.getName(context),
             ),
-            Chip(
-              avatar: Icon(course.icon),
-              label: Text(course.getName(context)),
+            FChip(
+              leading: Icon(course.icon),
+              label: course.getName(context),
             ),
           ],
         ),
@@ -49,11 +50,10 @@ class FRecipeCategories extends StatelessWidget {
         FWrap(
           children: [
             for (final category in categories)
-              ActionChip(
-                mouseCursor: SystemMouseCursors.click,
-                label: Text(category.label),
+              FChip(
+                label: category.label,
                 onPressed: readOnly
-                    ? () {}
+                    ? null
                     : () => context.routes.categoriesItem(category.id),
               ),
           ],

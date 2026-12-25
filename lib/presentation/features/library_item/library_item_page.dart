@@ -9,6 +9,7 @@ import 'package:flavormate/data/models/shared/enums/order_by.dart';
 import 'package:flavormate/data/repositories/features/books/p_rest_books_id_recipes.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/mixins/f_order_mixin.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_lazy_sliver_grid.dart';
 import 'package:flavormate/presentation/common/slivers/f_provider_state_sliver.dart';
@@ -17,6 +18,7 @@ import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_content_side_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_menu_anchor.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/features/library_item/dialogs/edit_book_dialog.dart';
@@ -45,7 +47,7 @@ class LibraryItemPage extends ConsumerStatefulWidget {
 }
 
 class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
-    with FOrderMixin<LibraryItemPage> {
+    with FOrderMixin<LibraryItemPage>, FProgressMixin {
   PRestBooksIdRecipesProvider get recipeProvider => pRestBooksIdRecipesProvider(
     bookId: widget.id,
     pageProviderId: widget.pageProviderId,
@@ -81,6 +83,7 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
 
           if (data.isOwner || data.isAdmin)
             FMenuAnchor(
+              isRunning: isRunning('menu'),
               children: [
                 M3EMenuEntry(
                   leading: const Icon(Symbols.share_rounded),
@@ -111,10 +114,13 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
               label: data.isSubscribed
                   ? context.l10n.library_item_page__unsubscribe
                   : context.l10n.library_item_page__subscribe,
-              icon: Icon(
-                data.isSubscribed
-                    ? Symbols.heart_minus_rounded
-                    : Symbols.heart_plus_rounded,
+              icon: FProgressIcon(
+                isRunning: isRunning('subscribe'),
+                icon: Icon(
+                  data.isSubscribed
+                      ? Symbols.heart_minus_rounded
+                      : Symbols.heart_plus_rounded,
+                ),
               ),
               onPressed: () => setSubscribed(context, ref, !data.isSubscribed),
             ),
@@ -190,14 +196,12 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
     WidgetRef ref,
     bool subscribed,
   ) async {
-    context.showLoadingDialog();
+    final response = await runWithProgress(
+      'subscribe',
+      () => ref.read(widget.provider.notifier).setSubscribed(subscribed),
+    );
 
-    final response = await ref
-        .read(widget.provider.notifier)
-        .setSubscribed(subscribed);
-
-    if (!context.mounted) return;
-    context.pop();
+    if (!context.mounted || response == null) return;
 
     if (response.hasError) {
       context.showErrorSnackBar(context.l10n.common__save_on_error);
@@ -209,14 +213,12 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
     WidgetRef ref,
     bool visible,
   ) async {
-    context.showLoadingDialog();
+    final response = await runWithProgress(
+      'menu',
+      () => ref.read(widget.provider.notifier).setVisibility(visible),
+    );
 
-    final response = await ref
-        .read(widget.provider.notifier)
-        .setVisibility(visible);
-
-    if (!context.mounted) return;
-    context.pop();
+    if (!context.mounted || response == null) return;
 
     if (response.hasError) {
       context.showErrorSnackBar(context.l10n.common__save_on_error);
@@ -246,12 +248,12 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
 
     if (!context.mounted || response != true) return;
 
-    context.showLoadingDialog();
+    final result = await runWithProgress(
+      'menu',
+      () => ref.read(widget.provider.notifier).deleteBook(),
+    );
 
-    final result = await ref.read(widget.provider.notifier).deleteBook();
-
-    if (!context.mounted) return;
-    context.pop();
+    if (!context.mounted || result == null) return;
 
     if (!result.hasError) {
       context.showTextSnackBar(
@@ -259,7 +261,7 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
       );
       context.pop();
     } else {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.library_item_page__delete_book_failure,
       );
     }

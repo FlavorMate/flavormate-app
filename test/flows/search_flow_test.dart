@@ -1,3 +1,6 @@
+import 'package:flavormate/presentation/common/widgets/f_chip.dart';
+import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,7 +88,7 @@ void main() {
       ]) {
         await app.openSearch();
         await app.enter('berr');
-        final suggestion = find.widgetWithText(ListTile, name);
+        final suggestion = find.widgetWithText(FTile, name);
         expect(
           find.descendant(of: suggestion, matching: find.text(type)),
           findsOneWidget,
@@ -227,6 +230,35 @@ void main() {
       ..sees('cake')
       ..seesNot('soup');
   });
+
+  testFlow(
+    'Searching with the keyboard',
+    prepare: (server) => server
+      ..addRecipe('Berry cake')
+      ..addRecipe('Berry pie'),
+    (app) async {
+      await app.openSearch();
+      await app.enter('berr');
+      await app.step('Suggestions');
+      app.sees('Berry pie');
+
+      final row = find.ancestor(
+        of: find.text('Berry cake'),
+        matching: find.byType(FocusableActionDetector),
+      );
+      await app.focus(row.first);
+      await app.press(LogicalKeyboardKey.enter);
+      expect(app.location, startsWith('/recipes/'));
+
+      // The searched name is now in the history
+      await app.back();
+      await app.openSearch();
+      app.sees('Berry cake');
+      await app.step('History');
+      await app.tap(Symbols.delete_rounded);
+      expect(find.text('Berry cake').hitTestable(), findsNothing);
+    },
+  );
 }
 
 extension on FlowApp {
@@ -251,5 +283,5 @@ extension on FlowApp {
     expect(location, '/search');
   }
 
-  Finder chip(String label) => find.widgetWithText(ChoiceChip, label);
+  Finder chip(String label) => find.widgetWithText(FChip, label);
 }

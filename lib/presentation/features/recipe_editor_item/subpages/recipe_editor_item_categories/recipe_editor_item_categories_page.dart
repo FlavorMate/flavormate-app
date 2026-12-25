@@ -17,6 +17,7 @@ import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
+import 'package:flavormate/presentation/common/widgets/f_selection_mark.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_categories/providers/p_recipe_editor_item_categories.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -138,16 +139,17 @@ class _RecipeEditorItemCategoriesPageState
                                 itemBuilder: (BuildContext context, int index) {
                                   final category =
                                       categoryGroup.categories[index];
+                                  final isSelected = _categories.any(
+                                    (c) => c.id == category.id,
+                                  );
 
                                   return M3EListItem(
                                     headline: category.label,
-                                    leading: Icon(
-                                      _categories.any(
-                                            (c) => c.id == category.id,
-                                          )
-                                          ? Symbols.check_circle_rounded
-                                          : Symbols.circle_rounded,
-                                      color: context.colorScheme.primary,
+                                    leading: Semantics(
+                                      checked: isSelected,
+                                      child: FSelectionMark.checkbox(
+                                        selected: isSelected,
+                                      ),
                                     ),
                                   );
                                 },

@@ -44,7 +44,7 @@ class HomeLatestRecipesCarousel extends ConsumerWidget {
       child: FCarousel<RecipePreviewDto>(
         title: context.l10n.home_latest_recipe_carousel__title,
         data: data?.data ?? [],
-        loading: listenable.isLoading,
+        loading: listenable.isLoading && !listenable.hasValue,
         error: listenable.hasError
             ? context.l10n.home_latest_recipe_carousel__on_error
             : null,

@@ -55,10 +55,14 @@ abstract class AvatarUtils {
   }
 
   static void _showResult(BuildContext context, ApiResponse<void> result) {
-    context.showTextSnackBar(
-      result.hasError
-          ? context.l10n.avatar_utils__change_avatar_failure
-          : context.l10n.avatar_utils__change_avatar_success,
-    );
+    if (result.hasError) {
+      context.showErrorSnackBar(
+        context.l10n.avatar_utils__change_avatar_failure,
+      );
+    } else {
+      context.showTextSnackBar(
+        context.l10n.avatar_utils__change_avatar_success,
+      );
+    }
   }
 }

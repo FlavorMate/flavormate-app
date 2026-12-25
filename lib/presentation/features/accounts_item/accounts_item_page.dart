@@ -17,6 +17,7 @@ import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AccountsItemPage extends ConsumerStatefulWidget {
@@ -94,13 +95,13 @@ class _AccountsItemPageState extends ConsumerState<AccountsItemPage> {
               ),
             ),
 
-            const Divider(),
+            const M3EDivider(),
 
             if (storyData?.data.isNotEmpty ?? true)
               FCarousel<StoryPreviewDto>(
                 title: context.l10n.accounts_item_page__stories,
                 data: storyData?.data ?? [],
-                loading: storyListenable.isLoading,
+                loading: storyListenable.isLoading && !storyListenable.hasValue,
                 error: storyListenable.hasError
                     ? context.l10n.accounts_item_page__stories_on_error
                     : null,
@@ -116,7 +117,7 @@ class _AccountsItemPageState extends ConsumerState<AccountsItemPage> {
               FCarousel(
                 title: context.l10n.accounts_item_page__books,
                 data: bookData?.data ?? [],
-                loading: bookListenable.isLoading,
+                loading: bookListenable.isLoading && !bookListenable.hasValue,
                 error: bookListenable.hasError
                     ? context.l10n.accounts_item_page__books_on_error
                     : null,
@@ -132,7 +133,8 @@ class _AccountsItemPageState extends ConsumerState<AccountsItemPage> {
               FCarousel(
                 title: context.l10n.accounts_item_page__recipes,
                 data: recipeData?.data ?? [],
-                loading: recipeListenable.isLoading,
+                loading:
+                    recipeListenable.isLoading && !recipeListenable.hasValue,
                 error: recipeListenable.hasError
                     ? context.l10n.accounts_item_page__recipes_on_error
                     : null,

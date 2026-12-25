@@ -78,6 +78,7 @@ class MainLayoutState extends State<MainLayout> {
                       for (var destination in destinations)
                         M3ENavigationRailDestination(
                           icon: Icon(destination.icon),
+                          selectedIcon: Icon(destination.icon, fill: 1),
                           label: destination.label,
                         ),
                     ],
@@ -91,13 +92,14 @@ class MainLayoutState extends State<MainLayout> {
       bottomNavigationBar: wideScreen
           ? null
           : M3ENavigationBar(
+              size: .small,
               selectedIndex: widget.navigationShell.currentIndex,
-              layout: .wide,
               destinations: [
                 for (var destination in destinations)
                   M3ENavigationBarDestination(
                     label: destination.label,
                     icon: Icon(destination.icon),
+                    selectedIcon: Icon(destination.icon, fill: 1),
                   ),
               ],
               onDestinationSelected: _goBranch,

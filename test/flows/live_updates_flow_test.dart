@@ -1,5 +1,6 @@
 import 'package:flavormate/data/models/features/websockets/socket_common_type.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 
 import 'support/flow_app.dart';
 
@@ -38,6 +39,32 @@ void main() {
       await app.sendLiveUpdate(.NewRecipes);
       app.sees('Waffles');
       app.seesNot('Pancakes');
+    },
+  );
+
+  testFlow(
+    'The carousels stay visible during a live update',
+    prepare: (server) {
+      final recipe = server.addRecipe('Pancakes');
+      server
+        ..highlights.add(recipe)
+        ..addStory('Sunday', recipe);
+    },
+    (app) async {
+      final carousels = find.byType(M3ECarouselView, skipOffstage: false);
+      final count = carousels.evaluate().length;
+      expect(count, greaterThan(0));
+
+      await app.sendLiveUpdate(.Reconnected, wait: false);
+
+      var loadingSteps = 0;
+      for (var i = 0; i < 30; i++) {
+        if (app.server.pending > 0) loadingSteps++;
+        expect(carousels, findsNWidgets(count));
+        expect(find.byType(M3ELoadingIndicator), findsNothing);
+        await app.tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(loadingSteps, greaterThan(0));
     },
   );
 

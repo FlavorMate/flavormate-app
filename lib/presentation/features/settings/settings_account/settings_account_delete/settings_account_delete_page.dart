@@ -181,6 +181,7 @@ class _SettingsAccountDeletePageState
     // The page is gone after logging out
     final messenger = ScaffoldMessenger.of(context);
     final success = context.l10n.settings_account_delete_page__success;
+    final width = context.snackBarWidth;
 
     context.showLoadingDialog();
 
@@ -195,7 +196,7 @@ class _SettingsAccountDeletePageState
       await ref.read(pAuthProvider.notifier).endSession();
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(success)));
+        ..showSnackBar(SnackBar(width: width, content: Text(success)));
       return;
     }
 

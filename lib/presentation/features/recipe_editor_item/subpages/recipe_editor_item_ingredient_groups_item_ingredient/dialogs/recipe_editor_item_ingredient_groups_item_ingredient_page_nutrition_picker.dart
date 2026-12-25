@@ -3,12 +3,14 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_number.dart';
 import 'package:flavormate/core/extensions/e_string.dart';
+import 'package:flavormate/core/theme/models/f_spring.dart';
 import 'package:flavormate/core/utils/u_double.dart';
 import 'package:flavormate/core/utils/u_validator.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_ingredient_group_dto.dart';
 import 'package:flavormate/data/models/features/unit/unit_dto.dart';
 import 'package:flavormate/data/models/shared/enums/nutrition_type.dart';
-import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
+import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
+import 'package:flavormate/presentation/common/dialogs/f_full_screen_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
@@ -62,6 +64,22 @@ class _DNutritionState
   final _saltController = TextEditingController();
   final _sodiumController = TextEditingController();
 
+  /// To notice changes that aren't saved yet.
+  late final String _initialValues;
+
+  String get _values => [
+    _openFoodFactsIdController,
+    _carbohydratesController,
+    _energyKcalController,
+    _fatController,
+    _saturatedFatController,
+    _sugarsController,
+    _fiberController,
+    _proteinsController,
+    _saltController,
+    _sodiumController,
+  ].map((it) => it.text.trim()).join('\n');
+
   @override
   void initState() {
     _nutrition = widget.nutrition.copyWith();
@@ -77,6 +95,8 @@ class _DNutritionState
     _proteinsController.text = _nutrition.proteins?.beautify ?? '';
     _saltController.text = _nutrition.salt?.beautify ?? '';
     _sodiumController.text = _nutrition.sodium?.beautify ?? '';
+
+    _initialValues = _values;
 
     if (_nutrition.openFoodFactsId?.isNotEmpty ?? false) {
       _mode = 0;
@@ -109,68 +129,63 @@ class _DNutritionState
   Widget build(BuildContext context) {
     final offFeature = ref.watch(pFeatureOpenFoodFactsProvider);
 
-    return Dialog.fullscreen(
-      child: Scaffold(
-        appBar: FAppBar(
-          title: context
-              .l10n
-              .recipe_editor_item_ingredient_groups_item_ingredient_page_nutrition_picker__title,
-          scrollController: null,
-        ),
-        floatingActionButton: M3EFab(
-          size: .regular,
-          tooltip: context.l10n.btn_save,
-          icon: const Icon(Symbols.save_rounded),
-          onPressed: submit,
-        ),
-        body: SafeArea(
-          child: FFixedResponsive(
-            child: Column(
-              spacing: PADDING,
-              children: [
-                M3ESegmentedButton<int>(
-                  showSelectedIcon: false,
-                  segments: [
-                    M3ESegment(
-                      value: 0,
-                      label: context
-                          .l10n
-                          .recipe_editor_item_ingredient_groups_item_ingredient_page_nutrition_picker__off_title,
-                    ),
-                    M3ESegment(
-                      value: 1,
-                      label: context
-                          .l10n
-                          .recipe_editor_item_ingredient_groups_item_ingredient_page_nutrition_picker__custom_title,
-                    ),
-                  ],
-                  selected: {_mode},
-                  onSelectionChanged: (selected) {
-                    setState(() {
-                      _mode = selected.first;
-                      _pageController.animateToPage(
-                        selected.first,
-                        duration: const .new(milliseconds: 250),
-                        curve: Curves.ease,
-                      );
-                    });
-                  },
-                ),
-                Expanded(
-                  child: Form(
-                    key: _formKey,
-                    child: PageView(
-                      controller: _pageController,
-                      physics: const NeverScrollableScrollPhysics(),
-                      children: [
-                        offSection(offFeature),
-                        manualSection(),
-                      ],
-                    ),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) close();
+      },
+      child: FFullScreenDialog(
+        title: context
+            .l10n
+            .recipe_editor_item_ingredient_groups_item_ingredient_page_nutrition_picker__title,
+        actions: [
+          M3EButton.text(
+            onPressed: submit,
+            child: Text(context.l10n.btn_save),
+          ),
+        ],
+        body: FFixedResponsive(
+          child: Column(
+            spacing: PADDING,
+            children: [
+              M3ESegmentedButton<int>(
+                showSelectedIcon: false,
+                segments: [
+                  M3ESegment(
+                    value: 0,
+                    label: context
+                        .l10n
+                        .recipe_editor_item_ingredient_groups_item_ingredient_page_nutrition_picker__off_title,
+                  ),
+                  M3ESegment(
+                    value: 1,
+                    label: context
+                        .l10n
+                        .recipe_editor_item_ingredient_groups_item_ingredient_page_nutrition_picker__custom_title,
+                  ),
+                ],
+                selected: {_mode},
+                onSelectionChanged: (selected) {
+                  setState(() {
+                    _mode = selected.first;
+                    _pageController.springToPage(context, selected.first);
+                  });
+                },
+              ),
+              Expanded(
+                child: Form(
+                  key: _formKey,
+                  child: PageView(
+                    controller: _pageController,
+                    physics: const NeverScrollableScrollPhysics(),
+                    children: [
+                      offSection(offFeature),
+                      manualSection(),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -352,7 +367,7 @@ class _DNutritionState
             validators: validate,
             prefix: Icon(NutritionType.energyKcal.icon),
           ),
-          const SizedBox(width: BUTTON_WIDTH, child: Divider()),
+          const SizedBox(width: BUTTON_WIDTH, child: M3EDivider()),
           FTextFormField(
             controller: _carbohydratesController,
             label: '${context.l10n.nutrition__carbohydrates} (g)',
@@ -369,7 +384,7 @@ class _DNutritionState
             validators: validate,
             prefix: Icon(NutritionType.sugars.icon),
           ),
-          const SizedBox(width: BUTTON_WIDTH, child: Divider()),
+          const SizedBox(width: BUTTON_WIDTH, child: M3EDivider()),
           FTextFormField(
             controller: _fatController,
             label: '${context.l10n.nutrition__fats} (g)',
@@ -386,7 +401,7 @@ class _DNutritionState
             validators: validate,
             prefix: Icon(NutritionType.saturatedFat.icon),
           ),
-          const SizedBox(width: BUTTON_WIDTH, child: Divider()),
+          const SizedBox(width: BUTTON_WIDTH, child: M3EDivider()),
           FTextFormField(
             controller: _fiberController,
             label: '${context.l10n.nutrition__fibers} (g)',
@@ -444,6 +459,18 @@ class _DNutritionState
 
   bool get enableCustom {
     return _openFoodFactsIdController.text.isEmpty;
+  }
+
+  Future<void> close() async {
+    if (_values != _initialValues) {
+      final response = await openConfirmDialog(
+        context,
+        title: context.l10n.common__discard_changes,
+      );
+      if (response != true || !mounted) return;
+    }
+
+    context.pop();
   }
 
   void submit() {

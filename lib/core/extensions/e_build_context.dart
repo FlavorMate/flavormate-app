@@ -1,53 +1,71 @@
+import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/route_constants.dart';
-import 'package:flavormate/core/theme/models/blended_colors.dart';
 import 'package:flavormate/data/models/features/search/search_dto.dart';
 import 'package:flavormate/data/models/shared/enums/course.dart';
 import 'package:flavormate/generated/l10n/l10n.dart';
 import 'package:flavormate/presentation/common/dialogs/f_loading_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_fullscreen_image.dart';
+import 'package:flavormate/presentation/common/widgets/f_photo_hero.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 extension EBuildContext on BuildContext {
   ColorScheme get colorScheme => Theme.of(this).colorScheme;
 
-  BlendedColors get blendedColors => Theme.of(this).extension<BlendedColors>()!;
-
   TextTheme get textTheme => Theme.of(this).textTheme;
 
   Routes get routes => Routes(this);
 
   // Snackbar
+  static const double _snackBarWidth = 600;
+
+  /// Null on phones, where messages are as wide as the screen.
+  double? get snackBarWidth =>
+      MediaQuery.sizeOf(this).width > _snackBarWidth + 2 * PADDING
+      ? _snackBarWidth
+      : null;
+
   /// Replaces the current message, as it may be outdated.
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showTextSnackBar(
     String text, {
-    Color? color,
+    Color? backgroundColor,
+    Color? foregroundColor,
     Duration duration = const .new(seconds: 4),
   }) {
     final messenger = ScaffoldMessenger.of(this)..clearSnackBars();
 
     return messenger.showSnackBar(
       SnackBar(
-        behavior: SnackBarBehavior.fixed,
-        backgroundColor: color,
+        width: snackBarWidth,
+        backgroundColor: backgroundColor,
         duration: duration,
-        content: Text(text),
+        content: Text(text, style: TextStyle(color: foregroundColor)),
       ),
     );
   }
 
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showErrorSnackBar(
     String text,
-  ) => showTextSnackBar(text, color: blendedColors.error);
+  ) => showTextSnackBar(
+    text,
+    backgroundColor: colorScheme.errorContainer,
+    foregroundColor: colorScheme.onErrorContainer,
+  );
 
   Future<void> showFullscreenImage({
     required List<String> urls,
     required int index,
   }) {
-    return showDialog(
-      context: this,
-      useSafeArea: false,
-      builder: (_) => FFullscreenImage(urls: urls, index: index),
+    return Navigator.of(this, rootNavigator: true).push(
+      FFullscreenImageRoute(
+        urls: urls,
+        index: index,
+        preview: FPhotoHero.findPreview(this, urls[index]),
+        tags: [for (final url in urls) FPhotoHero.getTag(this, url)],
+        barrierLabel: MaterialLocalizations.of(
+          this,
+        ).modalBarrierDismissLabel,
+      ),
     );
   }
 

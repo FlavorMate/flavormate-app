@@ -50,10 +50,11 @@ class FIconButton extends StatelessWidget {
             (it) => .styleFrom(minimumSize: .new(it, height)),
           ),
           child: Row(
+            mainAxisSize: .min,
             spacing: PADDING / 2,
             children: [
               Icon(icon),
-              Expanded(child: Text(label!, textAlign: TextAlign.center)),
+              Flexible(child: Text(label!, textAlign: TextAlign.center)),
             ],
           ),
         ),

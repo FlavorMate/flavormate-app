@@ -372,7 +372,11 @@ GoRoute _createRoute(
   return GoRoute(
     path: constant.route,
     name: constant.name,
-    pageBuilder: (context, state) =>
-        MaterialPage(child: selector.call(state.pathParameters)),
+    pageBuilder: (context, state) => MaterialPage(
+      // Otherwise Android shows a still image of the page until the transition is
+      // over, even if the page has finished loading
+      allowSnapshotting: false,
+      child: selector.call(state.pathParameters),
+    ),
   );
 }

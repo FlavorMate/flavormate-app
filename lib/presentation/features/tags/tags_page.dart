@@ -72,7 +72,7 @@ class _TagsPageState extends ConsumerState<TagsPage>
           ),
           onError: FEmptyMessage(
             title: context.l10n.tags_page__on_error,
-            icon: IconConstants.emptyIcon,
+            icon: IconConstants.errorIcon,
           ),
           child: CustomScrollView(
             controller: _scrollController,

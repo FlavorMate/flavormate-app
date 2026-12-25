@@ -2,6 +2,7 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_recipe.dart';
 import 'package:flavormate/presentation/common/widgets/f_card.dart';
+import 'package:flavormate/presentation/common/widgets/f_chip.dart';
 import 'package:flavormate/presentation/common/widgets/f_guide_card/f_guide_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_guide_card/f_guide_card_carousel.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/dialogs/f_recipe_guided_dialog_action_row.dart';
@@ -102,24 +103,20 @@ class FRecipeGuidedMobileDialog extends StatelessWidget {
                             FWrap(
                               children: [
                                 if (!durationCardActive)
-                                  ActionChip(
-                                    mouseCursor: SystemMouseCursors.click,
-                                    avatar: const Icon(
+                                  FChip(
+                                    leading: const Icon(
                                       Symbols
                                           .nest_clock_farsight_analog_rounded,
                                     ),
-                                    label: Text(
-                                      context.l10n.f_recipe_durations,
-                                    ),
+                                    label: context.l10n.f_recipe_durations,
                                     onPressed: onDurationCard,
                                   ),
                                 if (!ingredientCardActive)
-                                  ActionChip(
-                                    mouseCursor: SystemMouseCursors.click,
-                                    avatar: const Icon(Symbols.grocery_rounded),
-                                    label: Text(
-                                      context.l10n.f_recipe_ingredients,
+                                  FChip(
+                                    leading: const Icon(
+                                      Symbols.grocery_rounded,
                                     ),
+                                    label: context.l10n.f_recipe_ingredients,
                                     onPressed: onIngredientCard,
                                   ),
                               ],

@@ -5,6 +5,7 @@ import 'package:flavormate/data/models/local/common_recipe/common_ingredient.dar
 import 'package:flavormate/data/models/local/common_recipe/common_ingredient_group.dart';
 import 'package:flavormate/presentation/common/widgets/f_table.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FRecipeIngredientList extends StatelessWidget {
@@ -51,7 +52,7 @@ class FRecipeIngredientList extends StatelessWidget {
           rows: [
             for (final ingredient in sortedIngredients)
               [
-                if (checkable) _CheckedIndex(),
+                if (checkable) _CheckedIndex(label: ingredient.label),
                 FText(
                   ingredient.getAmountLabel(factor),
                   style: .bodyMedium,
@@ -64,7 +65,14 @@ class FRecipeIngredientList extends StatelessWidget {
                 ),
               ],
           ],
-          distributions: checkable ? [0.1, 0.3, 0.6] : [0.3, 0.7],
+          distributions: checkable
+              ? const [
+                  // With the padding of the cell
+                  FixedColumnWidth(_CheckedIndex.size + 16),
+                  FlexColumnWidth(0.35),
+                  FlexColumnWidth(0.65),
+                ]
+              : const [FlexColumnWidth(0.3), FlexColumnWidth(0.7)],
         ),
       ],
     );
@@ -72,6 +80,12 @@ class FRecipeIngredientList extends StatelessWidget {
 }
 
 class _CheckedIndex extends StatefulWidget {
+  static const double size = 40;
+
+  final String label;
+
+  const _CheckedIndex({required this.label});
+
   @override
   State<StatefulWidget> createState() => _CheckedIndexState();
 }
@@ -81,7 +95,12 @@ class _CheckedIndexState extends State<_CheckedIndex> {
 
   @override
   Widget build(BuildContext context) {
-    return Checkbox(value: _selected, onChanged: toggle);
+    return M3ECheckbox(
+      value: _selected,
+      targetSize: _CheckedIndex.size,
+      semanticLabel: widget.label,
+      onChanged: toggle,
+    );
   }
 
   void toggle(bool? val) {

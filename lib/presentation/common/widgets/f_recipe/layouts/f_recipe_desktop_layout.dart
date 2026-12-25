@@ -3,6 +3,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_nutrition.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_recipe.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
+import 'package:flavormate/presentation/common/dialogs/f_full_screen_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_carousel/f_carousel.dart';
 import 'package:flavormate/presentation/common/widgets/f_icon_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/dialogs/f_recipe_guided_dialog.dart';
@@ -18,6 +19,7 @@ import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_tags.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_title.dart';
 import 'package:flavormate/presentation/common/widgets/f_wrap.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,9 +35,10 @@ class FRecipeDesktopLayout extends StatelessWidget {
 
   final VoidCallback showAllFiles;
 
+  final bool isAddingToBring;
   final VoidCallback? addToBring;
   final VoidCallback? addBookmark;
-  final Function(double?)? setRating;
+  final Future<bool> Function(double?)? setRating;
 
   final CommonNutrition? nutrition;
 
@@ -56,6 +59,7 @@ class FRecipeDesktopLayout extends StatelessWidget {
     required this.readOnly,
     required this.hasFab,
     required this.showAllFiles,
+    required this.isAddingToBring,
     required this.addToBring,
     required this.addBookmark,
     required this.setRating,
@@ -91,6 +95,7 @@ class FRecipeDesktopLayout extends StatelessWidget {
                           data: recipe.files,
                           coverSelector: (image, resolution) =>
                               image.url(resolution),
+                          opensPhotos: true,
                           onTap: (items, index) => context.showFullscreenImage(
                             urls: items
                                 .map((it) => it.url(ImageResolution.Original))
@@ -123,6 +128,7 @@ class FRecipeDesktopLayout extends StatelessWidget {
                           children: [
                             if (enableBring)
                               FRecipeBringButton(
+                                isRunning: isAddingToBring,
                                 width: BUTTON_WIDTH,
                                 onPressed: addToBring!,
                               ),
@@ -142,9 +148,8 @@ class FRecipeDesktopLayout extends StatelessWidget {
                               label:
                                   context.l10n.f_recipe_layout__guided_cooking,
                               onPressed: () {
-                                showDialog(
-                                  context: context,
-                                  useSafeArea: false,
+                                openFullScreenDialog(
+                                  context,
                                   builder: (_) => FRecipeGuidedDialog(
                                     recipe: recipe,
                                     amountFactor: amountFactor,
@@ -162,7 +167,7 @@ class FRecipeDesktopLayout extends StatelessWidget {
               ),
             ),
 
-            const Divider(),
+            const M3EDivider(),
             IntrinsicHeight(
               child: Row(
                 spacing: PADDING,
@@ -190,14 +195,14 @@ class FRecipeDesktopLayout extends StatelessWidget {
               ),
             ),
             if (nutrition != null) ...[
-              const Divider(),
+              const M3EDivider(),
               FRecipeNutritionDesktopLayout(
                 nutrition: nutrition,
                 amount: newAmount,
                 servingLabel: recipe.serving.label,
               ),
             ],
-            const Divider(),
+            const M3EDivider(),
             IntrinsicHeight(
               child: Row(
                 children: [
@@ -220,7 +225,7 @@ class FRecipeDesktopLayout extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(),
+            const M3EDivider(),
             IntrinsicHeight(
               child: Row(
                 children: [

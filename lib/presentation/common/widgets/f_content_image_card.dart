@@ -3,10 +3,13 @@ import 'package:flavormate/core/storage/shared_preferences/providers/settings/p_
 import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
+import 'package:flavormate/presentation/common/widgets/f_photo_hero.dart';
+import 'package:flavormate/presentation/common/widgets/f_tap_overlay.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/foundations/foundations.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// A photo that [onTap] opens on the full screen.
 class FContentImageCard extends ConsumerWidget {
   static const double HEIGHT = 192;
 
@@ -64,25 +67,30 @@ class FContentImageCard extends ConsumerWidget {
             constraints.maxWidth,
           );
 
+          final photo = imageSelector?.call(.Original);
+          final preview = imageSelector?.call(resolution);
+
+          final image = FImage(imageSrc: preview, type: .secure);
+
           return ClipRRect(
             borderRadius: borderRadius,
             child: Stack(
               fit: .expand,
               children: [
-                FImage(
-                  imageSrc: imageSelector?.call(resolution),
-                  type: .secure,
-                ),
-
-                Semantics(
-                  button: true,
-                  label: context.l10n.common__show_picture,
-                  child: GestureDetector(
-                    onTap: onTap,
-                    child: const MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                    ),
+                if (photo == null || preview == null)
+                  image
+                else
+                  FPhotoHero(
+                    photo: photo,
+                    preview: preview,
+                    borderRadius: borderRadius,
+                    child: image,
                   ),
+
+                FTapOverlay(
+                  onTap: onTap,
+                  label: context.l10n.common__show_picture,
+                  borderRadius: borderRadius,
                 ),
 
                 ...?children,

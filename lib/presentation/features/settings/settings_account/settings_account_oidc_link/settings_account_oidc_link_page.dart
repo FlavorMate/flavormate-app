@@ -11,6 +11,7 @@ import 'package:flavormate/data/models/shared/enums/order_by.dart';
 import 'package:flavormate/data/repositories/extension/oidc/p_oidc_link.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/mixins/f_order_mixin.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_lazy_sliver_list.dart';
 import 'package:flavormate/presentation/common/slivers/f_page_introduction_sliver.dart';
@@ -18,12 +19,12 @@ import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_oidc/f_oidc_icon.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/features/settings/settings_account/settings_account_oidc_link/dialogs/settings_account_oidc_link_info_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/v4.dart';
@@ -43,7 +44,7 @@ class SettingsAccountOidcLinkPage extends ConsumerStatefulWidget {
 
 class _SettingsAccountOidcLinkPageState
     extends ConsumerState<SettingsAccountOidcLinkPage>
-    with FOrderMixin {
+    with FOrderMixin, FProgressMixin {
   late String seed;
 
   POidcLinkProvider get provider => pOidcLinkProvider(
@@ -132,9 +133,12 @@ class _SettingsAccountOidcLinkPageState
                             trailing: FSymbolButton(
                               onPressed: () => deleteLink(context, ref, link),
                               label: context.l10n.btn_delete,
-                              icon: Icon(
-                                Symbols.delete_rounded,
-                                color: context.blendedColors.error,
+                              icon: FProgressIcon(
+                                isRunning: isRunning(link),
+                                icon: Icon(
+                                  Symbols.delete_rounded,
+                                  color: context.colorScheme.error,
+                                ),
                               ),
                             ),
                           ),
@@ -166,12 +170,12 @@ class _SettingsAccountOidcLinkPageState
 
     if (!context.mounted || result != true) return;
 
-    context.showLoadingDialog();
+    final response = await runWithProgress(
+      link,
+      () => ref.read(provider.notifier).deleteLink(link),
+    );
 
-    final response = await ref.read(provider.notifier).deleteLink(link);
-
-    if (!context.mounted) return;
-    context.pop();
+    if (!context.mounted || response == null) return;
 
     if (response.hasError) {
       context.showErrorSnackBar(

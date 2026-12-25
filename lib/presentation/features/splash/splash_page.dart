@@ -5,6 +5,7 @@ import 'package:flavormate/core/config/app_links/p_app_links.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_current_server.dart';
+import 'package:flavormate/core/theme/models/f_spring.dart';
 import 'package:flavormate/data/models/core/version/version.dart';
 import 'package:flavormate/presentation/common/widgets/f_logo.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive_card.dart';
@@ -76,7 +77,9 @@ class _SplashPageState extends ConsumerState<SplashPage> {
       body: SafeArea(
         child: Center(
           child: AnimatedSwitcher(
-            duration: const .new(milliseconds: 250),
+            duration: FSpring.effects.duration,
+            switchInCurve: FSpring.effects,
+            switchOutCurve: FSpring.effects.flipped,
             child: state.when(
               data: (_) => _buildLoadingWidget(context),
               error: (error, _) => _buildErrorWidget(context, error),

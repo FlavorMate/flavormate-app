@@ -2,12 +2,12 @@ import 'package:flavormate/core/constants/breakpoint_constants.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/icon_constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/data/models/features/accounts/account_dto.dart';
 import 'package:flavormate/data/repositories/features/accounts/p_rest_accounts_self.dart';
-import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
+import 'package:flavormate/presentation/common/dialogs/f_full_screen_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
-import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_group.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_icon.dart';
@@ -20,10 +20,38 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// The account and the settings of the app: a panel at the side, or the whole
+/// screen on phones. Open it with [open].
 class HomeAccountDialog extends StatelessWidget {
   const HomeAccountDialog({super.key});
 
   PRestAccountsSelfProvider get provider => pRestAccountsSelfProvider;
+
+  static Future<void> open(BuildContext context, AccountFullDto account) {
+    if (FBreakpoint.lt(context, .sm)) {
+      return openFullScreenDialog(
+        context,
+        builder: (_) => FFullScreenDialog(
+          title: account.username,
+          body: const HomeAccountDialog(),
+        ),
+      );
+    }
+
+    final close = context.l10n.btn_close;
+    return M3ESideSheet.show(
+      context,
+      title: account.username,
+      width: 400,
+      closeIcon: const Icon(Symbols.close_rounded),
+      labels: M3ESideSheetLabels(close: close, scrim: close),
+      // Shows messages in front of the page
+      body: const Scaffold(
+        backgroundColor: Colors.transparent,
+        body: HomeAccountDialog(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,96 +61,50 @@ class HomeAccountDialog extends StatelessWidget {
         title: context.l10n.home_account_dialog__on_error,
         icon: IconConstants.errorIcon,
       ),
-      builder: (context, account) {
-        final size = MediaQuery.sizeOf(context);
-        final width = size.width > FBreakpoint.smValue ? 450.0 : null;
-
-        return Stack(
-          fit: .expand,
+      builder: (context, account) => FResponsive(
+        child: Column(
+          spacing: PADDING,
           children: [
-            Semantics(
-              label: context.l10n.btn_close,
-              child: GestureDetector(
-                behavior: .opaque,
-                onTapUp: (details) => handleBackgroundPop(context, details),
-                child: const SizedBox.expand(),
-              ),
+            HomeAccountDialogAccountSection(account: account),
+
+            FTileGroup(
+              items: [
+                FTile(
+                  label: context.l10n.home_account_dialog__my_profile,
+                  subLabel: context.l10n.home_account_dialog__my_profile_hint,
+                  leading: const FTileIcon(
+                    icon: Symbols.person_rounded,
+                  ),
+                  onTap: () => openAccount(context, account.id),
+                ),
+              ],
             ),
-            Align(
-              alignment: .centerRight,
-              child: SizedBox(
-                width: width,
-                child: Center(
-                  child: Scaffold(
-                    appBar: FAppBar(
-                      automaticallyImplyLeading: false,
-                      scrollController: null,
-                      title: account.username,
-                      actions: [
-                        FSymbolButton(
-                          onPressed: () => context.pop(),
-                          label: context.l10n.btn_close,
-                          icon: const Icon(Symbols.close_rounded),
-                        ),
-                      ],
-                    ),
-                    body: SafeArea(
-                      child: FResponsive(
-                        child: Column(
-                          spacing: PADDING,
-                          children: [
-                            HomeAccountDialogAccountSection(account: account),
 
-                            FTileGroup(
-                              items: [
-                                FTile(
-                                  label: context
-                                      .l10n
-                                      .home_account_dialog__my_profile,
-                                  subLabel: context
-                                      .l10n
-                                      .home_account_dialog__my_profile_hint,
-                                  leading: const FTileIcon(
-                                    icon: Symbols.person_rounded,
-                                  ),
-                                  onTap: () => openAccount(context, account.id),
-                                ),
-                              ],
-                            ),
+            const HomeAccountDialogSettingsSection(),
 
-                            const HomeAccountDialogSettingsSection(),
+            const HomeAccountDialogInfoSection(),
 
-                            const HomeAccountDialogInfoSection(),
-
-                            Row(
-                              mainAxisAlignment: .center,
-                              children: [
-                                M3EButton(
-                                  style: .text,
-                                  onPressed: openGitHub,
-                                  child: const Text('GitHub'),
-                                ),
-                                const Text('-'),
-                                M3EButton(
-                                  style: .text,
-                                  onPressed: () => openLicenses(context),
-                                  child: Text(
-                                    context.l10n.home_account_dialog__licenses,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+            Row(
+              mainAxisAlignment: .center,
+              children: [
+                M3EButton(
+                  style: .text,
+                  onPressed: openGitHub,
+                  child: const Text('GitHub'),
+                ),
+                const Text('-'),
+                M3EButton(
+                  style: .text,
+                  onPressed: () => openLicenses(context),
+                  child: Text(
+                    context.l10n.home_account_dialog__licenses,
                   ),
                 ),
-              ),
+              ],
             ),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -145,11 +127,5 @@ class HomeAccountDialog extends StatelessWidget {
       context: context,
       applicationName: 'FlavorMate',
     );
-  }
-
-  void handleBackgroundPop(BuildContext context, TapUpDetails? details) {
-    if (details?.globalPosition != Offset.zero) {
-      context.pop();
-    }
   }
 }

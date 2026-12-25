@@ -95,7 +95,7 @@ class _RecipeEditorPreviewPageState
     if (!force && response.error?.statusCode == 409) {
       await handleConflict();
     } else if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_item_preview_page__upload_failure,
       );
     } else {
@@ -130,7 +130,7 @@ class _RecipeEditorPreviewPageState
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(context.l10n.recipe_editor_page__delete_error);
+      context.showErrorSnackBar(context.l10n.recipe_editor_page__delete_error);
     } else {
       context.routes.home(replace: true);
       context.showTextSnackBar(context.l10n.recipe_editor_page__delete_success);

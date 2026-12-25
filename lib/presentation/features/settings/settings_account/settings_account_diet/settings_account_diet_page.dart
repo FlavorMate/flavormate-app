@@ -1,17 +1,17 @@
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/shape_constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/core/utils/u_optimistic_value.dart';
 import 'package:flavormate/data/models/features/accounts/account_update_dto.dart';
 import 'package:flavormate/data/models/shared/enums/diet.dart';
 import 'package:flavormate/data/repositories/features/accounts/p_rest_accounts_self.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_page_introduction.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_group.dart';
-import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,8 +26,13 @@ class SettingsAccountDietPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsAccountDietPageState
-    extends ConsumerState<SettingsAccountDietPage> {
+    extends ConsumerState<SettingsAccountDietPage>
+    with FProgressMixin {
   final _scrollController = ScrollController();
+
+  late final _diet = UOptimisticValue<Diet?>(() {
+    if (mounted) setState(() {});
+  });
 
   @override
   void dispose() {
@@ -37,10 +42,8 @@ class _SettingsAccountDietPageState
 
   @override
   Widget build(BuildContext context) {
-    final currentDiet = ref.watch(
-      widget.provider.select(
-        (it) => it.value?.diet,
-      ),
+    final currentDiet = _diet.resolve(
+      ref.watch(widget.provider.select((it) => it.value?.diet)),
     );
 
     return Scaffold(
@@ -65,15 +68,9 @@ class _SettingsAccountDietPageState
                 FTileGroup(
                   items: List.generate(Diet.values.length, (index) {
                     final item = Diet.values[index];
-                    return FTile(
+                    return FTile.radio(
                       label: item.getName(context),
-                      subLabel: null,
-                      leading: FTileIcon(
-                        iconBackgroundColor: Colors.transparent,
-                        icon: currentDiet == item
-                            ? Symbols.check_circle_rounded
-                            : Symbols.circle_rounded,
-                      ),
+                      selected: currentDiet == item,
                       onTap: () => updateValue(item),
                     );
                   }),
@@ -86,21 +83,24 @@ class _SettingsAccountDietPageState
   }
 
   void updateValue(Diet input) async {
-    context.showLoadingDialog();
-
-    final result = await ref
-        .read(widget.provider.notifier)
-        .putAccountsId(AccountUpdateDto(diet: input));
+    final saved = await _diet.choose(input, () async {
+      final result = await runWithProgress(
+        'save',
+        () => ref
+            .read(widget.provider.notifier)
+            .putAccountsId(AccountUpdateDto(diet: input)),
+      );
+      return result != null && !result.hasError;
+    });
 
     if (!mounted) return;
-    context.pop();
 
-    if (!result.hasError) {
+    if (saved) {
       context.showTextSnackBar(
         context.l10n.settings_account_page__change_diet_success,
       );
     } else {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.settings_account_page__change_diet_failure,
       );
     }

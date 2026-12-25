@@ -4,6 +4,11 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import 'support/flow_app.dart';
 
+/// The box of a book that contains the recipe.
+final _checked = find.byWidgetPredicate(
+  (it) => it is M3ECheckbox && (it.value ?? false),
+);
+
 void main() {
   setUpFlows();
 
@@ -43,10 +48,10 @@ void main() {
       await app.tap(l10n.f_recipe_layout__save_recipe);
       await app.step('Choose a book');
       await app.tap('Breakfast');
-      app.sees(Symbols.check_circle_rounded);
+      app.sees(_checked);
       app.sees(l10n.categories_page__recipe_counter(1));
       await app.step('Saved');
-      await app.back();
+      await app.systemBack();
       await app.back();
 
       await app.tap(l10n.main_layout__library);
@@ -68,9 +73,9 @@ void main() {
       await app.tap('Pancakes');
       await app.tap(app.l10n.f_recipe_layout__save_recipe);
       await app.tap('Breakfast');
-      app.seesNot(Symbols.check_circle_rounded);
+      app.seesNot(_checked);
       expect(app.server.books.single['_recipes'], hasLength(1));
-      await app.back();
+      await app.systemBack();
       await app.back();
       app.sees('Waffles');
       app.seesNot('Pancakes');
@@ -205,11 +210,11 @@ void main() {
       await app.tap(app.l10n.f_recipe_layout__save_recipe);
       await app.tap('Breakfast');
       app.sees(app.l10n.common__save_on_error);
-      app.seesNot(Symbols.check_circle_rounded);
+      app.seesNot(_checked);
       await app.step('Not saved');
 
       await app.tap('Breakfast');
-      app.sees(Symbols.check_circle_rounded);
+      app.sees(_checked);
     },
   );
 

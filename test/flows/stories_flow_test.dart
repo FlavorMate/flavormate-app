@@ -1,4 +1,5 @@
 import 'package:flavormate/presentation/common/widgets/f_circle_avatar.dart';
+import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -116,12 +117,12 @@ void main() {
       await app.tap(find.byType(M3EFab));
       app.server.failNext('PUT /v3/story-drafts/{id}');
       await app.searchRecipe('Pancakes');
-      await app.tap(find.widgetWithText(ListTile, 'Pancakes'));
+      await app.tap(find.widgetWithText(FTile, 'Pancakes'));
       await app.step('Not saved');
       app.sees(l10n.common__save_on_error);
 
       await app.searchRecipe('Pancakes');
-      await app.tap(find.widgetWithText(ListTile, 'Pancakes'));
+      await app.tap(find.widgetWithText(FTile, 'Pancakes'));
       expect(app.storyDraft['_recipe'], isNotNull);
       app.sees('Pancakes');
       await app.step('Saved');
@@ -443,7 +444,7 @@ extension on FlowApp {
   Future<void> chooseRecipe(String name) async {
     await searchRecipe(name);
     await step('Search for $name');
-    await tap(find.widgetWithText(ListTile, name));
+    await tap(find.widgetWithText(FTile, name));
     await wait();
     expect(storyDraft['_recipe'], isNotNull);
     sees(field(l10n.story_editor_item_page__label));

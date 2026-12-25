@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 
 class FExpressiveTableView<T> extends StatefulWidget {
@@ -44,6 +45,7 @@ class FExpressiveTableView<T> extends StatefulWidget {
 class _FExpressiveTableViewState<T> extends State<FExpressiveTableView<T>> {
   int? _hoveredRowIndex;
   int? _pressedRowIndex;
+  int? _focusedRowIndex;
 
   void _safeSetState(VoidCallback fn) {
     if (!mounted) return;
@@ -76,8 +78,6 @@ class _FExpressiveTableViewState<T> extends State<FExpressiveTableView<T>> {
     final headerBg = colorScheme.surfaceContainerHigh;
     final rowBgA = colorScheme.surface;
     final rowBgB = colorScheme.surfaceContainerLowest;
-    final hoverBg = colorScheme.surfaceContainerLow;
-    final pressedBg = colorScheme.surfaceContainer;
     final divider = colorScheme.outlineVariant;
 
     return LayoutBuilder(
@@ -105,19 +105,11 @@ class _FExpressiveTableViewState<T> extends State<FExpressiveTableView<T>> {
             horizontalDetails: const ScrollableDetails.horizontal(),
             rowBuilder: (rowIndex) {
               final isHeader = rowIndex == 0;
-              final isHovered = _hoveredRowIndex == rowIndex;
-              final isPressed = _pressedRowIndex == rowIndex;
-
-              final Color bg;
-              if (isHeader) {
-                bg = headerBg;
-              } else if (isPressed) {
-                bg = pressedBg;
-              } else if (isHovered) {
-                bg = hoverBg;
-              } else {
-                bg = rowIndex.isEven ? rowBgA : rowBgB;
-              }
+              final bg = isHeader
+                  ? headerBg
+                  : rowIndex.isEven
+                  ? rowBgA
+                  : rowBgB;
 
               return TableSpan(
                 onEnter: (_) {
@@ -187,37 +179,64 @@ class _FExpressiveTableViewState<T> extends State<FExpressiveTableView<T>> {
                 ),
               );
 
-              final cell = Padding(
-                padding: widget.cellPadding,
-                child: cellChild,
+              final cell = _RowHighlight(
+                hovered:
+                    widget.onRowTap != null &&
+                    _hoveredRowIndex == vicinity.yIndex,
+                pressed: _pressedRowIndex == vicinity.yIndex,
+                focused: _focusedRowIndex == vicinity.yIndex,
+                isFirst: colIndex == 0,
+                isLast: colIndex == widget.columns.length - 1,
+                child: Padding(
+                  padding: widget.cellPadding,
+                  child: cellChild,
+                ),
               );
 
               if (widget.onRowTap != null) {
                 final absoluteRowIndex = vicinity.yIndex;
                 if (column.enableRowTap) {
+                  // One stop per row is enough for the keyboard
+                  final isFocusable =
+                      colIndex ==
+                      widget.columns.indexWhere((it) => it.enableRowTap);
+
                   return TableViewCell(
                     child: MergeSemantics(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTapDown: (_) {
-                          if (_pressedRowIndex != absoluteRowIndex) {
+                      child: _RowFocus(
+                        enabled: isFocusable,
+                        onActivate: () => widget.onRowTap?.call(rowIndex, item),
+                        onChange: (focused) {
+                          if (focused) {
                             _safeSetState(
-                              () => _pressedRowIndex = absoluteRowIndex,
+                              () => _focusedRowIndex = absoluteRowIndex,
                             );
+                          } else if (_focusedRowIndex == absoluteRowIndex) {
+                            _safeSetState(() => _focusedRowIndex = null);
                           }
                         },
-                        onTapUp: (_) {
-                          if (_pressedRowIndex != null) {
-                            _safeSetState(() => _pressedRowIndex = null);
-                          }
-                        },
-                        onTapCancel: () {
-                          if (_pressedRowIndex != null) {
-                            _safeSetState(() => _pressedRowIndex = null);
-                          }
-                        },
-                        onTap: () => widget.onRowTap?.call(rowIndex, item),
-                        child: cell,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTapDown: (_) {
+                            if (_pressedRowIndex != absoluteRowIndex) {
+                              _safeSetState(
+                                () => _pressedRowIndex = absoluteRowIndex,
+                              );
+                            }
+                          },
+                          onTapUp: (_) {
+                            if (_pressedRowIndex != null) {
+                              _safeSetState(() => _pressedRowIndex = null);
+                            }
+                          },
+                          onTapCancel: () {
+                            if (_pressedRowIndex != null) {
+                              _safeSetState(() => _pressedRowIndex = null);
+                            }
+                          },
+                          onTap: () => widget.onRowTap?.call(rowIndex, item),
+                          child: cell,
+                        ),
                       ),
                     ),
                   );
@@ -278,6 +297,114 @@ class _FExpressiveTableViewState<T> extends State<FExpressiveTableView<T>> {
         else
           (c.minWidth ?? 0.0),
     ];
+  }
+}
+
+/// The part of a row's state that lies in one cell.
+///
+/// The background of a row belongs to the table and can't be animated.
+class _RowHighlight extends StatelessWidget {
+  final bool hovered;
+  final bool pressed;
+  final bool focused;
+
+  final bool isFirst;
+  final bool isLast;
+
+  final Widget child;
+
+  const _RowHighlight({
+    required this.hovered,
+    required this.pressed,
+    required this.focused,
+    required this.isFirst,
+    required this.isLast,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final side = BorderSide(color: colorScheme.secondary, width: 3);
+
+    return DecoratedBox(
+      position: .foreground,
+      decoration: BoxDecoration(
+        border: focused
+            ? Border(
+                top: side,
+                bottom: side,
+                left: isFirst ? side : .none,
+                right: isLast ? side : .none,
+              )
+            : null,
+      ),
+      child: AnimatedContainer(
+        duration: M3EMotion.short3,
+        curve: M3EMotion.standard,
+        color:
+            M3EStateLayer.resolveOverlayColor(colorScheme.onSurface, {
+              if (hovered) WidgetState.hovered,
+              if (pressed) WidgetState.pressed,
+            }) ??
+            colorScheme.onSurface.withValues(alpha: 0),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Makes a row reachable with the keyboard.
+class _RowFocus extends StatefulWidget {
+  final bool enabled;
+  final VoidCallback onActivate;
+
+  /// Only while the keyboard is used.
+  final ValueChanged<bool> onChange;
+
+  final Widget child;
+
+  const _RowFocus({
+    required this.enabled,
+    required this.onActivate,
+    required this.onChange,
+    required this.child,
+  });
+
+  @override
+  State<_RowFocus> createState() => _RowFocusState();
+}
+
+class _RowFocusState extends State<_RowFocus> {
+  bool _focused = false;
+
+  @override
+  void dispose() {
+    // For example if the row is scrolled out of view
+    if (_focused) widget.onChange(false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.child;
+
+    return FocusableActionDetector(
+      onShowFocusHighlight: (focused) {
+        _focused = focused;
+        widget.onChange(focused);
+      },
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) => widget.onActivate(),
+        ),
+        // Enter in the browser
+        ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+          onInvoke: (_) => widget.onActivate(),
+        ),
+      },
+      child: widget.child,
+    );
   }
 }
 

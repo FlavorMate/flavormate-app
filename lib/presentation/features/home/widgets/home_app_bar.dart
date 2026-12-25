@@ -42,10 +42,10 @@ class HomeAppBar extends StatelessWidget {
               width: FTapTarget.size,
               child: account?.let(
                 (it) => FTapTarget(
-                  onTap: () => showModal(context, it),
+                  onTap: () => HomeAccountDialog.open(context, it),
                   child: FCircleAvatar(
                     account: it,
-                    onTap: () => showModal(context, it),
+                    onTap: () => HomeAccountDialog.open(context, it),
                   ),
                 ),
               ),
@@ -53,23 +53,6 @@ class HomeAppBar extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  void showModal(BuildContext context, AccountFullDto account) {
-    showGeneralDialog(
-      fullscreenDialog: true,
-      context: context,
-      pageBuilder: (context, _, _) => const HomeAccountDialog(),
-      transitionBuilder: (context, anim1, anim2, child) {
-        return SlideTransition(
-          position: Tween(
-            begin: const Offset(1, 0),
-            end: const Offset(0, 0),
-          ).animate(anim1),
-          child: child,
-        );
-      },
     );
   }
 }

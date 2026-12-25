@@ -2,6 +2,7 @@ import 'package:flavormate/core/constants/breakpoint_constants.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/settings/p_settings_image_mode.dart';
+import 'package:flavormate/core/theme/models/f_spring.dart';
 import 'package:flavormate/core/utils/u_font.dart';
 import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
@@ -25,6 +26,10 @@ class FCarousel<T> extends ConsumerStatefulWidget {
   final String Function(T)? labelSelector;
   final String Function(T)? subLabelSelector;
   final FImageType imageType;
+
+  /// Lets the photo grow when `onTap` opens it on the full screen.
+  final bool opensPhotos;
+
   final bool loading;
   final String? error;
 
@@ -39,17 +44,10 @@ class FCarousel<T> extends ConsumerStatefulWidget {
     required this.onShowAll,
     this.height = 250,
     this.imageType = FImageType.secure,
+    this.opensPhotos = false,
     this.loading = false,
     this.error,
   });
-
-  void Function(int)? get onTapCallback {
-    if (onTap == null) {
-      return null;
-    } else {
-      return (i) => onTap!(data, i);
-    }
-  }
 
   List<int> getCurrentLayout(FBreakpoint breakpoint, int availableItems) {
     final layout = _layouts[breakpoint]!;
@@ -155,7 +153,9 @@ class _FCarouselState<T> extends ConsumerState<FCarousel<T>> {
               SizedBox(
                 height: contentHeight,
                 child: AnimatedSwitcher(
-                  duration: const .new(milliseconds: 250),
+                  duration: FSpring.effects.duration,
+                  switchInCurve: FSpring.effects,
+                  switchOutCurve: FSpring.effects.flipped,
                   child: widget.loading
                       ? const Center(
                           key: ValueKey('first'),
@@ -165,28 +165,27 @@ class _FCarouselState<T> extends ConsumerState<FCarousel<T>> {
                           key: const ValueKey('second'),
                           flexWeights: layout,
                           itemSnapping: true,
-                          onTap: widget.onTapCallback,
-                          // Enable when M3E Library has added expressive splash
+                          // The cards handle taps, as this one has no name for
+                          // screen readers
                           enableSplash: false,
                           children: [
-                            for (final item in widget.data)
-                              MouseRegion(
-                                cursor: SystemMouseCursors.click,
-                                child: Semantics(
-                                  label: widget.labelSelector == null
-                                      ? context.l10n.common__show_picture
-                                      : null,
-                                  child: FImageCard(
-                                    label: widget.labelSelector?.call(item),
-                                    subLabel: widget.subLabelSelector?.call(
-                                      item,
-                                    ),
-                                    coverSelector: (_) => widget.coverSelector
-                                        .call(item, resolution),
-                                    contentWidth: biggestCell,
-                                    imageType: widget.imageType,
-                                  ),
-                                ),
+                            for (final (index, item) in widget.data.indexed)
+                              FImageCard(
+                                label: widget.labelSelector?.call(item),
+                                subLabel: widget.subLabelSelector?.call(item),
+                                coverSelector: (_) =>
+                                    widget.coverSelector.call(item, resolution),
+                                contentWidth: biggestCell,
+                                imageType: widget.imageType,
+                                photo: widget.opensPhotos
+                                    ? widget.coverSelector(item, .Original)
+                                    : null,
+                                borderRadius: M3ETheme.of(
+                                  context,
+                                ).carouselTheme.borderRadius,
+                                onTap: widget.onTap == null
+                                    ? null
+                                    : () => widget.onTap!(widget.data, index),
                               ),
                           ],
                         ),

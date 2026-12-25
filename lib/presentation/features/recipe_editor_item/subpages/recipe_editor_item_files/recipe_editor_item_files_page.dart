@@ -6,17 +6,23 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/riverpod/pageable_state/pageable_state.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/settings/p_settings_image_mode.dart';
 import 'package:flavormate/core/utils/u_image.dart';
+import 'package:flavormate/core/utils/u_optimistic_value.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_file_dto.dart';
 import 'package:flavormate/data/repositories/features/recipe_drafts/p_rest_recipe_drafts_id.dart';
 import 'package:flavormate/data/repositories/features/recipe_drafts/p_rest_recipe_drafts_id_files.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_page_introduction_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
+import 'package:flavormate/presentation/common/widgets/f_photo_hero.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
+import 'package:flavormate/presentation/common/widgets/f_sortable_list/f_sortable_sliver_list.dart';
+import 'package:flavormate/presentation/common/widgets/f_sortable_list/f_sortable_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_builder.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
@@ -49,8 +55,13 @@ class RecipeEditorItemFilesPage extends ConsumerStatefulWidget {
 }
 
 class _RecipeEditorItemFilesPageState
-    extends ConsumerState<RecipeEditorItemFilesPage> {
+    extends ConsumerState<RecipeEditorItemFilesPage>
+    with FProgressMixin {
   final _scrollController = ScrollController();
+
+  late final _cover = UOptimisticValue<String?>(() {
+    if (mounted) setState(() {});
+  });
 
   @override
   void dispose() {
@@ -60,8 +71,8 @@ class _RecipeEditorItemFilesPageState
 
   @override
   Widget build(BuildContext context) {
-    final coverId = ref.watch(
-      widget.draftProvider.select((it) => it.value?.cover?.id),
+    final coverId = _cover.resolve(
+      ref.watch(widget.draftProvider.select((it) => it.value?.cover?.id)),
     );
 
     return Scaffold(
@@ -117,17 +128,15 @@ class _RecipeEditorItemFilesPageState
 
                       const FSizedBoxSliver(height: PADDING),
 
-                      SliverReorderableList(
-                        itemCount: allFiles.data.length,
-                        onReorderItem: reorder,
-                        proxyDecorator: (child, _, _) =>
-                            _DraggedScope(child: child),
-                        itemBuilder: (context, index) {
-                          final file = allFiles.data[index];
+                      FSortableSliverList(
+                        items: allFiles.data,
+                        onReorder: reorder,
+                        itemBuilder: (file, index) {
                           return _FileTile(
                             key: ValueKey(file.id),
                             file: file,
                             isCover: file.id == coverId,
+                            isRunning: isRunning(file.id),
                             index: index,
                             length: allFiles.data.length,
                             onTap: () => context.showFullscreenImage(
@@ -166,7 +175,7 @@ class _RecipeEditorItemFilesPageState
     if (!mounted) return;
 
     if (fileSize >= 10) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_item_files_page__file_add_too_large,
       );
       return;
@@ -180,7 +189,7 @@ class _RecipeEditorItemFilesPageState
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_item_files_page__file_add_on_error,
       );
     } else {
@@ -199,15 +208,15 @@ class _RecipeEditorItemFilesPageState
     );
 
     if (!mounted || result != true) return;
-    context.showLoadingDialog();
+    final response = await runWithProgress(
+      id,
+      () => ref.read(widget.provider.notifier).deleteImage(id),
+    );
 
-    final response = await ref.read(widget.provider.notifier).deleteImage(id);
-
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || response == null) return;
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_item_files_page__file_delete_on_error,
       );
     } else {
@@ -219,12 +228,15 @@ class _RecipeEditorItemFilesPageState
 
   /// If saving fails, `PSaveState` shows a message.
   Future<void> setCover(String? id) async {
-    context.showLoadingDialog();
+    final notifier = ref.read(widget.draftProvider.notifier);
 
-    await ref.read(widget.draftProvider.notifier).setCover(id);
+    // The server chooses the next cover
+    if (id == null) {
+      await notifier.setCover(null);
+      return;
+    }
 
-    if (!mounted) return;
-    context.pop();
+    await _cover.choose(id, () => notifier.setCover(id));
   }
 
   /// If saving fails, `PSaveState` shows a message.
@@ -233,21 +245,13 @@ class _RecipeEditorItemFilesPageState
   }
 }
 
-/// Marks the row that is currently dragged.
-class _DraggedScope extends InheritedWidget {
-  const _DraggedScope({required super.child});
-
-  static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_DraggedScope>() != null;
-
-  @override
-  bool updateShouldNotify(_DraggedScope oldWidget) => false;
-}
-
-/// A photo as a row of a segmented M3E list.
+/// A photo as a row of the list.
 class _FileTile extends ConsumerWidget {
   final RecipeDraftFileDto file;
   final bool isCover;
+
+  /// Whether the photo is being deleted.
+  final bool isRunning;
 
   final int index;
   final int length;
@@ -261,6 +265,7 @@ class _FileTile extends ConsumerWidget {
     super.key,
     required this.file,
     required this.isCover,
+    required this.isRunning,
     required this.index,
     required this.length,
     required this.onTap,
@@ -271,116 +276,35 @@ class _FileTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = M3ETheme.of(context);
-    final listTheme = theme.listTheme;
-    final itemTheme = listTheme.item;
-
-    final dragged = _DraggedScope.of(context);
-    final dragRadius = BorderRadius.circular(
-      listTheme.reorder.resolvedDragRadius(listTheme),
-    );
-
     final resolution = UImage.getResolution(
       ref,
       context,
       ref.watch(pSettingsImageModeProvider),
-      itemTheme.leadingImageSize,
+      M3ETheme.of(context).listTheme.item.leadingImageSize,
     );
 
-    final row = M3EListRowSurface(
-      radius: dragged
-          ? dragRadius
-          : calculateCardRadius(
-              position: calculateCardPosition(index, length),
-              outerRadius: listTheme.cardList.outerRadius,
-              innerRadius: listTheme.cardList.innerRadius,
-            ),
-      color: dragged
-          ? listTheme.reorder.resolvedDragColor(theme.colorScheme)
-          : theme.colorScheme.surfaceContainer,
-      elevation: 0,
-      minHeight: itemTheme.twoLineHeight,
-      onTap: onTap,
-      child: Padding(
-        padding: .only(
-          left: itemTheme.horizontalPadding,
-          top: itemTheme.verticalPadding,
-          bottom: itemTheme.verticalPadding,
-          // The drag handle has its own padding
-          right: itemTheme.horizontalPadding - _DragHandle.padding,
-        ),
-        child: Row(
-          children: [
-            M3EListImage(
-              child: FImage(imageSrc: file.url(resolution), type: .secure),
-            ),
-            SizedBox(width: itemTheme.gap),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: .start,
-                mainAxisSize: .min,
-                spacing: PADDING / 4,
-                children: [
-                  Text(
-                    context.l10n.recipe_editor_item_files_page__photo(
-                      index + 1,
-                    ),
-                    style: itemTheme.headlineStyle(
-                      theme.typeScale,
-                      theme.colorScheme,
-                    ),
-                  ),
-                  if (isCover) const _CoverBadge(),
-                ],
-              ),
-            ),
-            _FileMenu(
-              isCover: isCover,
-              index: index,
-              length: length,
-              setCover: setCover,
-              move: move,
-              delete: delete,
-            ),
-            _DragHandle(index: index),
-          ],
-        ),
-      ),
-    );
-
-    return Padding(
-      padding: .only(
-        bottom: index == length - 1 ? 0 : listTheme.cardList.gap,
-      ),
-      child: Material(
-        type: dragged ? .canvas : .transparency,
-        color: Colors.transparent,
-        elevation: dragged ? listTheme.reorder.dragElevation : 0,
-        shadowColor: context.colorScheme.shadow,
-        borderRadius: dragRadius,
-        child: row,
-      ),
-    );
-  }
-}
-
-class _DragHandle extends StatelessWidget {
-  static const double padding = 12;
-
-  final int index;
-
-  const _DragHandle({required this.index});
-
-  @override
-  Widget build(BuildContext context) {
-    return ReorderableDragStartListener(
+    return FSortableTile(
       index: index,
-      child: const MouseRegion(
-        cursor: SystemMouseCursors.grab,
-        child: Padding(
-          padding: .all(padding),
-          child: Icon(Symbols.reorder_rounded),
+      length: length,
+      onTap: onTap,
+      leading: M3EListImage(
+        child: FPhotoHero(
+          photo: file.url(.Original),
+          preview: file.url(resolution),
+          borderRadius: .circular(PADDING / 2),
+          child: FImage(imageSrc: file.url(resolution), type: .secure),
         ),
+      ),
+      label: context.l10n.recipe_editor_item_files_page__photo(index + 1),
+      details: isCover ? const _CoverBadge() : null,
+      trailing: _FileMenu(
+        isCover: isCover,
+        isRunning: isRunning,
+        index: index,
+        length: length,
+        setCover: setCover,
+        move: move,
+        delete: delete,
       ),
     );
   }
@@ -414,6 +338,9 @@ class _CoverBadge extends StatelessWidget {
 class _FileMenu extends StatelessWidget {
   final bool isCover;
 
+  /// Whether the photo is being deleted.
+  final bool isRunning;
+
   final int index;
   final int length;
 
@@ -423,6 +350,7 @@ class _FileMenu extends StatelessWidget {
 
   const _FileMenu({
     required this.isCover,
+    required this.isRunning,
     required this.index,
     required this.length,
     required this.setCover,
@@ -439,7 +367,10 @@ class _FileMenu extends StatelessWidget {
           showTooltip: false,
           label: MaterialLocalizations.of(context).showMenuTooltip,
           onPressed: open,
-          icon: const Icon(Symbols.more_vert_rounded),
+          icon: FProgressIcon(
+            isRunning: isRunning,
+            icon: const Icon(Symbols.more_vert_rounded),
+          ),
         ),
       ),
       entries: [

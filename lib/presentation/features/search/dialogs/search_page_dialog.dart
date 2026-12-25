@@ -2,6 +2,7 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/features/search/search_dto.dart';
 import 'package:flavormate/presentation/common/dialogs/f_alert_dialog.dart';
+import 'package:flavormate/presentation/common/widgets/f_chip.dart';
 import 'package:flavormate/presentation/common/widgets/f_wrap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/foundations/foundations.dart';
@@ -55,7 +56,7 @@ class _SearchPageFilterDialogState extends State<SearchPageFilterDialog> {
           FWrap(
             children: [
               for (final source in SearchDtoSource.values)
-                _buildChoiceChip(context, source),
+                _buildChip(context, source),
             ],
           ),
         ],
@@ -63,34 +64,21 @@ class _SearchPageFilterDialogState extends State<SearchPageFilterDialog> {
     );
   }
 
-  ChoiceChip _buildChoiceChip(BuildContext context, SearchDtoSource source) {
+  Widget _buildChip(BuildContext context, SearchDtoSource source) {
     final isSelected = filters.contains(source);
-    return ChoiceChip(
-      avatar: M3EShapeContainer(
-        kind: source.shape,
-        width: 20,
-        height: 20,
-        color: context.colorScheme.onPrimaryContainer,
-        child: isSelected
-            ? Icon(
-                Symbols.check_rounded,
-                color: context.colorScheme.primaryContainer,
-                size: 14,
-              )
-            : M3EShapeContainer(
-                kind: source.shape,
-                width: 18,
-                height: 18,
-                color: context.colorScheme.surfaceContainer,
-                child: const SizedBox.expand(),
-              ),
-      ),
-      label: Text(
-        source.getName(context),
-      ),
-      showCheckmark: false,
+    return FChip.filter(
+      leading: isSelected
+          ? const Icon(Symbols.check_rounded)
+          : M3EShapeContainer(
+              kind: source.shape,
+              width: 18,
+              height: 18,
+              color: context.colorScheme.primary,
+              child: const SizedBox.expand(),
+            ),
+      label: source.getName(context),
       selected: isSelected,
-      onSelected: (_) => _toggleItem(source),
+      onPressed: () => _toggleItem(source),
     );
   }
 

@@ -91,15 +91,11 @@ class _AdministrationAccountManagementRolesDialogState
     required String hint,
     bool disabled = false,
   }) {
-    return FTile(
+    return FTile.checkbox(
       label: label,
       subLabel: hint,
       leading: FTileIcon(icon: icon),
-      trailing: Checkbox(
-        value: _roles[role],
-        semanticLabel: label,
-        onChanged: disabled ? null : (_) => toggle(role),
-      ),
+      selected: _roles[role]!,
       disabled: disabled,
       onTap: () => toggle(role),
     );
