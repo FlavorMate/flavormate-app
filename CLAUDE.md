@@ -100,4 +100,9 @@ Four places need to change:
 
 ## Branches
 
-Work lands on `dev` and is merged into `main` by PR as a release. Pushes to any branch except `main` trigger the test builds; pushing a `v*` tag builds and deploys the release.
+Work lands on `dev` and is merged into `main` by PR as a release. Pushes to any branch except `main` run the flow tests and the test builds; Apple builds only run on `dev` or when the workflow is started by hand. Pushing a `v*` tag builds and deploys the release.
+
+If the flow tests pass, a push to `dev` also publishes to TestFlight, the internal track on Google Play, the web app's Docker tag `dev` and the GitHub pre-release `nightly`, which is replaced every time.
+
+- The run number of `test-workflow.yaml` is the build number, and the one in `pubspec.yaml` is ignored. Releases start from the same workflow, which calls `build-workflow.yaml`, so that they share the counter. Don't rename `test-workflow.yaml`: that restarts the counter, and the stores reject lower numbers.
+- Raise the version in `pubspec.yaml` on `dev` right after a release: Apple rejects builds of a version that is already in the App Store.
