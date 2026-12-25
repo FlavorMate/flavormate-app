@@ -602,6 +602,16 @@ class SimulatedServer implements HttpClientAdapter {
     return recipe;
   }
 
+  /// A draft that only has a name.
+  Json addDraft(
+    String label, {
+    String username = SimulatedServer.username,
+  }) {
+    final draft = _newDraft(_account(username))..['label'] = label;
+    drafts.add(draft);
+    return draft;
+  }
+
   /// A story of [username] about a recipe that exists already.
   Json addStory(
     String label,

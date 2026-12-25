@@ -43,14 +43,6 @@ class FCarousel<T> extends ConsumerStatefulWidget {
     this.error,
   });
 
-  void Function(int)? get onTapCallback {
-    if (onTap == null) {
-      return null;
-    } else {
-      return (i) => onTap!(data, i);
-    }
-  }
-
   List<int> getCurrentLayout(FBreakpoint breakpoint, int availableItems) {
     final layout = _layouts[breakpoint]!;
 
@@ -165,28 +157,24 @@ class _FCarouselState<T> extends ConsumerState<FCarousel<T>> {
                           key: const ValueKey('second'),
                           flexWeights: layout,
                           itemSnapping: true,
-                          onTap: widget.onTapCallback,
-                          // Enable when M3E Library has added expressive splash
+                          // The cards handle taps, as this one has no name for
+                          // screen readers
                           enableSplash: false,
                           children: [
-                            for (final item in widget.data)
-                              MouseRegion(
-                                cursor: SystemMouseCursors.click,
-                                child: Semantics(
-                                  label: widget.labelSelector == null
-                                      ? context.l10n.common__show_picture
-                                      : null,
-                                  child: FImageCard(
-                                    label: widget.labelSelector?.call(item),
-                                    subLabel: widget.subLabelSelector?.call(
-                                      item,
-                                    ),
-                                    coverSelector: (_) => widget.coverSelector
-                                        .call(item, resolution),
-                                    contentWidth: biggestCell,
-                                    imageType: widget.imageType,
-                                  ),
-                                ),
+                            for (final (index, item) in widget.data.indexed)
+                              FImageCard(
+                                label: widget.labelSelector?.call(item),
+                                subLabel: widget.subLabelSelector?.call(item),
+                                coverSelector: (_) =>
+                                    widget.coverSelector.call(item, resolution),
+                                contentWidth: biggestCell,
+                                imageType: widget.imageType,
+                                borderRadius: M3ETheme.of(
+                                  context,
+                                ).carouselTheme.borderRadius,
+                                onTap: widget.onTap == null
+                                    ? null
+                                    : () => widget.onTap!(widget.data, index),
                               ),
                           ],
                         ),

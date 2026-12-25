@@ -11,6 +11,7 @@ import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/common/widgets/f_wrap.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_tags/providers/p_recipe_editor_item_tags.dart';
@@ -89,14 +90,13 @@ class _RecipeEditorItemTagsPageState
                       child: FTextFormField(
                         controller: _tagController,
                         label: context.l10n.recipe_editor_item_tags__add_tag,
-                        suffix: MouseRegion(
-                          cursor: SystemMouseCursors.click,
-                          child: GestureDetector(
-                            onTap: addTag,
-                            child: Icon(
-                              Symbols.add_rounded,
-                              semanticLabel: context.l10n.btn_add,
-                            ),
+                        // Keeps the focus in the text field, as the button is
+                        // only there while it has the focus
+                        suffix: ExcludeFocus(
+                          child: FSymbolButton(
+                            onPressed: addTag,
+                            label: context.l10n.btn_add,
+                            icon: const Icon(Symbols.add_rounded),
                           ),
                         ),
                         onFieldSubmitted: (_) => addTag(),

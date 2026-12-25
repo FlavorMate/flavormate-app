@@ -18,6 +18,7 @@ import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_page_introduction.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_group.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_icon.dart';
@@ -135,18 +136,10 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
                           icon: Symbols.language_rounded,
                         ),
                         onTap: null,
-                        trailing: Padding(
-                          padding: const .only(right: 8.0),
-                          child: MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            child: GestureDetector(
-                              onTap: () => removeUrl(index),
-                              child: Icon(
-                                Symbols.close_rounded,
-                                semanticLabel: context.l10n.btn_remove,
-                              ),
-                            ),
-                          ),
+                        trailing: FSymbolButton(
+                          onPressed: () => removeUrl(index),
+                          label: context.l10n.btn_remove,
+                          icon: const Icon(Symbols.close_rounded),
                         ),
                       ),
                   ],
@@ -160,18 +153,10 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
                         label: file.name,
                         onTap: null,
                         leading: const FTileIcon(icon: Symbols.draft_rounded),
-                        trailing: Padding(
-                          padding: const .only(right: 8),
-                          child: MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            child: GestureDetector(
-                              onTap: () => removeFile(index),
-                              child: Icon(
-                                Symbols.close_rounded,
-                                semanticLabel: context.l10n.btn_remove,
-                              ),
-                            ),
-                          ),
+                        trailing: FSymbolButton(
+                          onPressed: () => removeFile(index),
+                          label: context.l10n.btn_remove,
+                          icon: const Icon(Symbols.close_rounded),
                         ),
                       ),
                   ],

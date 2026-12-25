@@ -6,6 +6,7 @@ import 'package:flavormate/core/utils/u_font.dart';
 import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
+import 'package:flavormate/presentation/common/widgets/f_tap_overlay.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -71,12 +72,8 @@ class FContentFullCard extends ConsumerWidget {
             constraints.maxWidth,
           );
 
-          return M3ECard(
-            variant: .filled,
+          return ClipRRect(
             borderRadius: borderRadius,
-            elevation: 0,
-            padding: .zero,
-            onPressed: onTap,
             child: Stack(
               fit: .expand,
               children: [
@@ -93,34 +90,43 @@ class FContentFullCard extends ConsumerWidget {
 
                 Container(color: Colors.black54),
 
-                Padding(
-                  padding: const .all(PADDING),
-                  child: Column(
-                    mainAxisSize: .max,
-                    mainAxisAlignment: .spaceEvenly,
-                    crossAxisAlignment: .start,
-                    children: [
-                      FText(
-                        title,
-                        style: .bodyLarge,
-                        color: .white,
-                        maxLines: 1,
-                        fontWeight: .w500,
-                        fontRoundness: 100,
-                        textOverflow: .ellipsis,
-                      ),
-
-                      ?subtitle?.let(
-                        (it) => FText(
-                          it,
-                          style: .bodyMedium,
+                ExcludeSemantics(
+                  child: Padding(
+                    padding: const .all(PADDING),
+                    child: Column(
+                      mainAxisSize: .max,
+                      mainAxisAlignment: .spaceEvenly,
+                      crossAxisAlignment: .start,
+                      children: [
+                        FText(
+                          title,
+                          style: .bodyLarge,
                           color: .white,
                           maxLines: 1,
+                          fontWeight: .w500,
+                          fontRoundness: 100,
                           textOverflow: .ellipsis,
                         ),
-                      ),
-                    ],
+
+                        ?subtitle?.let(
+                          (it) => FText(
+                            it,
+                            style: .bodyMedium,
+                            color: .white,
+                            maxLines: 1,
+                            textOverflow: .ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                ),
+
+                FTapOverlay(
+                  onTap: onTap,
+                  label: [title, subtitle].nonNulls.join(', '),
+                  borderRadius: borderRadius,
+                  color: Colors.white,
                 ),
               ],
             ),

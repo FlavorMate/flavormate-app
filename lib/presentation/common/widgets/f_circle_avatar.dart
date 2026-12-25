@@ -5,7 +5,7 @@ import 'package:flavormate/core/extensions/e_object.dart';
 import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/features/accounts/account_dto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_3_expressive/components/buttons/m3e_buttons.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FCircleAvatar extends ConsumerWidget {
@@ -49,7 +49,7 @@ class FCircleAvatar extends ConsumerWidget {
           child: M3EButton(
             onPressed: onTap,
             decoration: .styleFrom(
-              backgroundBuilder: (_, _, _) => Material(
+              backgroundBuilder: (_, states, _) => Material(
                 color: context.colorScheme.primary,
                 child: Stack(
                   fit: .expand,
@@ -70,6 +70,17 @@ class FCircleAvatar extends ConsumerWidget {
                         image: it,
                         fit: .cover,
                       ),
+                    ),
+                    // The button draws this below the picture
+                    AnimatedContainer(
+                      duration: M3EMotion.short3,
+                      curve: M3EMotion.standard,
+                      color:
+                          M3EStateLayer.resolveOverlayColor(
+                            context.colorScheme.onPrimary,
+                            states,
+                          ) ??
+                          Colors.transparent,
                     ),
                     ?child,
                   ],

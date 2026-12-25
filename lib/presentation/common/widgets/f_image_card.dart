@@ -8,6 +8,7 @@ import 'package:flavormate/core/utils/u_font.dart';
 import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
+import 'package:flavormate/presentation/common/widgets/f_tap_overlay.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +22,7 @@ class FImageCard extends ConsumerWidget {
   final String? Function(ImageResolution) coverSelector;
   final String? subLabel;
   final FImageType imageType;
-  final BorderRadiusGeometry? borderRadius;
+  final BorderRadius borderRadius;
 
   const FImageCard({
     super.key,
@@ -31,7 +32,7 @@ class FImageCard extends ConsumerWidget {
     this.imageType = FImageType.secure,
     this.onTap,
     this.subLabel,
-    this.borderRadius,
+    this.borderRadius = const .all(.circular(BORDER_RADIUS)),
   });
 
   static SizedBox maximized({
@@ -42,7 +43,7 @@ class FImageCard extends ConsumerWidget {
     FImageType imageType = FImageType.secure,
     VoidCallback? onTap,
     String? subLabel,
-    BorderRadiusGeometry? borderRadius,
+    BorderRadius borderRadius = const .all(.circular(BORDER_RADIUS)),
   }) {
     return SizedBox(
       height: height,
@@ -86,7 +87,7 @@ class FImageCard extends ConsumerWidget {
         final opacity = calculateOpacity(constraints.maxWidth);
 
         return ClipRRect(
-          borderRadius: borderRadius ?? .circular(BORDER_RADIUS),
+          borderRadius: borderRadius,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -157,17 +158,12 @@ class FImageCard extends ConsumerWidget {
                   ),
                 ),
               if (onTap != null)
-                Semantics(
-                  button: true,
+                FTapOverlay(
+                  onTap: onTap!,
                   label: label == null && subLabel == null
                       ? context.l10n.common__show_picture
                       : [label, subLabel].nonNulls.join(', '),
-                  child: GestureDetector(
-                    onTap: onTap,
-                    child: const MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                    ),
-                  ),
+                  borderRadius: borderRadius,
                 ),
             ],
           ),

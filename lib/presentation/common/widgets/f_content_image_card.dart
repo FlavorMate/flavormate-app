@@ -3,6 +3,7 @@ import 'package:flavormate/core/storage/shared_preferences/providers/settings/p_
 import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
+import 'package:flavormate/presentation/common/widgets/f_tap_overlay.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/foundations/foundations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,15 +75,10 @@ class FContentImageCard extends ConsumerWidget {
                   type: .secure,
                 ),
 
-                Semantics(
-                  button: true,
+                FTapOverlay(
+                  onTap: onTap,
                   label: context.l10n.common__show_picture,
-                  child: GestureDetector(
-                    onTap: onTap,
-                    child: const MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                    ),
-                  ),
+                  borderRadius: borderRadius,
                 ),
 
                 ...?children,
