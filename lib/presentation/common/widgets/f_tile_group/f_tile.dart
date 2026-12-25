@@ -61,7 +61,7 @@ class FTile extends StatelessWidget {
                 label,
                 style: .bodyLarge,
                 color: disabled
-                    ? .grey
+                    ? .disabled
                     : (foregroundColor ?? .onPrimaryContainer),
                 fontRoundness: subLabel == null ? 0 : 100,
                 fontWeight: subLabel == null ? .normal : .w500,
@@ -70,7 +70,9 @@ class FTile extends StatelessWidget {
                 (it) => FText(
                   it,
                   style: .bodyMedium,
-                  color: foregroundColor ?? .grey,
+                  color: disabled
+                      ? .disabled
+                      : (foregroundColor ?? .onSurfaceVariant),
                 ),
               ),
             ],

@@ -220,9 +220,16 @@ class FlowApp {
   }
 
   /// Sends a live update, as the server does when somebody publishes a recipe.
-  Future<void> sendLiveUpdate(SocketCommonType update) async {
+  Future<void> sendLiveUpdate(
+    SocketCommonType update, {
+    bool wait = true,
+  }) async {
     _updates.add(update);
-    await settle();
+    if (wait) {
+      await settle();
+    } else {
+      await tester.pump();
+    }
   }
 
   void _mockPlatform() {

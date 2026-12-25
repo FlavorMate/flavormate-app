@@ -180,7 +180,7 @@ class _SettingsAccountEmailPageState
         context.l10n.settings_account_email_page__change_email_success,
       );
     } else {
-      context.showTextSnackBar(getErrorMessage(result.error!));
+      context.showErrorSnackBar(getErrorMessage(result.error!));
     }
   }
 

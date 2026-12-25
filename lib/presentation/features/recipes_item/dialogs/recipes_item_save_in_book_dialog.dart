@@ -17,6 +17,7 @@ import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
+import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -119,9 +120,11 @@ class _RecipesItemSaveInBookDialogState
                                   disabled: true,
                                   tile: FTile(
                                     disabled: true,
-                                    leading: const Icon(
+                                    leading: Icon(
                                       Symbols.circle_rounded,
-                                      color: Colors.grey,
+                                      color: FTextColor.disabled.getThemeColor(
+                                        context,
+                                      ),
                                     ),
                                     label: item.label,
                                     subLabel: context.l10n

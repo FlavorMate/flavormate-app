@@ -127,7 +127,7 @@ class FContentSideCard extends ConsumerWidget {
                           (it) => FText(
                             it,
                             style: .bodyMedium,
-                            color: .grey,
+                            color: .onSurfaceVariant,
                             maxLines: _getSubtitleLines(context),
                             textOverflow: .ellipsis,
                           ),

@@ -67,7 +67,7 @@ class _LoginOIDCLinkDialogState extends ConsumerState<LoginOIDCLinkDialog> {
       () {
         _expiresAtTimer?.cancel();
         context.pop();
-        context.showTextSnackBar(
+        context.showErrorSnackBar(
           context.l10n.login_oidc_link_dialog__token_expired,
         );
       },
@@ -185,7 +185,7 @@ class _LoginOIDCLinkDialogState extends ConsumerState<LoginOIDCLinkDialog> {
         context.l10n.login_oidc_link_dialog__on_success,
       );
     } else {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.login_oidc_link_dialog__on_error,
       );
     }

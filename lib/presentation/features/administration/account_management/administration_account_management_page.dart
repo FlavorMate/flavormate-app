@@ -120,7 +120,7 @@ class _AccountManagementPageState
               ),
               FExpressiveTableColumn(
                 fixedWidth: 64,
-                header: const Center(child: Icon(Symbols.person)),
+                header: const Center(child: Icon(Symbols.person_rounded)),
                 cellBuilder: (context, item, rowIndex) => FCircleAvatar(
                   account: item,
                   radius: 32 - 16,
@@ -277,7 +277,7 @@ class _AccountManagementPageState
     if (result.hasError) {
       if (!mounted) return;
       context.pop();
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context
             .l10n
             .administration_account_management_page__delete_account_failure,
@@ -308,7 +308,7 @@ class _AccountManagementPageState
     if (result.hasError) {
       if (!mounted) return;
       context.pop();
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.administration_account_management_page__password_failure,
       );
     } else {

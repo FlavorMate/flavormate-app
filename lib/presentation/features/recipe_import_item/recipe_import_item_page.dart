@@ -211,7 +211,7 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
     setState(() => files.addAll(allowedItems));
 
     if (allowedItems.length < selectedFiles.length) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_import_item_page__file_type_unsupported(
           importer.importExtensions.map((it) => '.$it').join(', '),
         ),
@@ -258,7 +258,7 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(getErrorMessage(response.error!));
+      context.showErrorSnackBar(getErrorMessage(response.error!));
     } else {
       context.showTextSnackBar(
         context.l10n.recipe_import_item_page__import_success,

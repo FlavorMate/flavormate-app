@@ -100,7 +100,7 @@ class _AccountsItemPageState extends ConsumerState<AccountsItemPage> {
               FCarousel<StoryPreviewDto>(
                 title: context.l10n.accounts_item_page__stories,
                 data: storyData?.data ?? [],
-                loading: storyListenable.isLoading,
+                loading: storyListenable.isLoading && !storyListenable.hasValue,
                 error: storyListenable.hasError
                     ? context.l10n.accounts_item_page__stories_on_error
                     : null,
@@ -116,7 +116,7 @@ class _AccountsItemPageState extends ConsumerState<AccountsItemPage> {
               FCarousel(
                 title: context.l10n.accounts_item_page__books,
                 data: bookData?.data ?? [],
-                loading: bookListenable.isLoading,
+                loading: bookListenable.isLoading && !bookListenable.hasValue,
                 error: bookListenable.hasError
                     ? context.l10n.accounts_item_page__books_on_error
                     : null,
@@ -132,7 +132,8 @@ class _AccountsItemPageState extends ConsumerState<AccountsItemPage> {
               FCarousel(
                 title: context.l10n.accounts_item_page__recipes,
                 data: recipeData?.data ?? [],
-                loading: recipeListenable.isLoading,
+                loading:
+                    recipeListenable.isLoading && !recipeListenable.hasValue,
                 error: recipeListenable.hasError
                     ? context.l10n.accounts_item_page__recipes_on_error
                     : null,

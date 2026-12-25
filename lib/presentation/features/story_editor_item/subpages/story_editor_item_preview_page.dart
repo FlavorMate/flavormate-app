@@ -81,7 +81,7 @@ class _StoryEditorItemPreviewPageState
         context.l10n.story_editor_item_preview_page__upload_success,
       );
     } else {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.story_editor_item_preview_page__upload_failure,
       );
     }
@@ -111,7 +111,7 @@ class _StoryEditorItemPreviewPageState
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(context.l10n.story_editor_page__delete_error);
+      context.showErrorSnackBar(context.l10n.story_editor_page__delete_error);
     } else {
       context.routes.home(replace: true);
       context.showTextSnackBar(context.l10n.story_editor_page__delete_success);

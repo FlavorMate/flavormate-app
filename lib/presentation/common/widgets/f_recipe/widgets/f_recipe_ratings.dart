@@ -126,7 +126,7 @@ class FRecipeRatings extends StatelessWidget {
                                 label: context.l10n.btn_delete,
                                 icon: Icon(
                                   Symbols.delete_rounded,
-                                  color: context.blendedColors.error,
+                                  color: context.colorScheme.error,
                                 ),
                                 onPressed: () => onRatingTap(null),
                               ),

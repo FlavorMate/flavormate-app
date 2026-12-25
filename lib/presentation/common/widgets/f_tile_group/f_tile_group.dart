@@ -44,7 +44,7 @@ class FTileGroup extends StatelessWidget {
                 FText(
                   subTitle!,
                   style: .bodyMedium,
-                  color: .grey,
+                  color: .onSurfaceVariant,
                 ),
             ],
           ),

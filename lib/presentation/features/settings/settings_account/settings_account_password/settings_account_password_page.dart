@@ -249,7 +249,7 @@ class _SettingsAccountPasswordPageState
         context.l10n.settings_account_page__change_password_success,
       );
     } else {
-      context.showTextSnackBar(getErrorMessage(result.error!));
+      context.showErrorSnackBar(getErrorMessage(result.error!));
     }
   }
 

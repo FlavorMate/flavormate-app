@@ -107,7 +107,7 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage>
                   onPressed: () => deleteDraft(item.id),
                   icon: Icon(
                     Symbols.delete_rounded,
-                    color: context.blendedColors.error,
+                    color: context.colorScheme.error,
                   ),
                   label: MaterialLocalizations.of(
                     context,
@@ -128,7 +128,7 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage>
     if (!mounted) return;
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_page__create_error,
       );
     } else {
@@ -153,7 +153,7 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage>
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_page__delete_error,
       );
     } else {

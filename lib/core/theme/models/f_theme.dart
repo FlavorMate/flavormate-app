@@ -1,4 +1,3 @@
-import 'package:flavormate/core/theme/models/blended_colors.dart';
 import 'package:flex_seed_scheme/flex_seed_scheme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,7 +31,6 @@ abstract class FTheme {
       ),
       brightness: brightness,
       colorScheme: colorScheme,
-      extensions: [BlendedColors.fromPrimary(color)],
       fontFamily: 'GoogleSansFlex',
     );
   }

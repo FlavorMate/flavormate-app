@@ -98,7 +98,7 @@ class _RecipeEditorItemInstructionGroupsItemInstructionPageState
               label: context.l10n.btn_delete,
               icon: Icon(
                 Symbols.delete_rounded,
-                color: context.blendedColors.error,
+                color: context.colorScheme.error,
               ),
             ),
           ],

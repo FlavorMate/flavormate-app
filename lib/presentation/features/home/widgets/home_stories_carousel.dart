@@ -34,7 +34,7 @@ class HomeStoriesCarousel extends ConsumerWidget {
       child: FCarousel<StoryPreviewDto>(
         title: context.l10n.home_stories_carousel__title,
         data: data?.data ?? [],
-        loading: listenable.isLoading,
+        loading: listenable.isLoading && !listenable.hasValue,
         error: listenable.hasError
             ? context.l10n.home_stories_carousel__on_error
             : null,

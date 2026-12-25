@@ -100,7 +100,7 @@ class _SettingsAccountDietPageState
         context.l10n.settings_account_page__change_diet_success,
       );
     } else {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.settings_account_page__change_diet_failure,
       );
     }

@@ -1,5 +1,4 @@
 import 'package:flavormate/core/constants/route_constants.dart';
-import 'package:flavormate/core/theme/models/blended_colors.dart';
 import 'package:flavormate/data/models/features/search/search_dto.dart';
 import 'package:flavormate/data/models/shared/enums/course.dart';
 import 'package:flavormate/generated/l10n/l10n.dart';
@@ -11,8 +10,6 @@ import 'package:material_ui/material_ui.dart';
 extension EBuildContext on BuildContext {
   ColorScheme get colorScheme => Theme.of(this).colorScheme;
 
-  BlendedColors get blendedColors => Theme.of(this).extension<BlendedColors>()!;
-
   TextTheme get textTheme => Theme.of(this).textTheme;
 
   Routes get routes => Routes(this);
@@ -21,7 +18,8 @@ extension EBuildContext on BuildContext {
   /// Replaces the current message, as it may be outdated.
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showTextSnackBar(
     String text, {
-    Color? color,
+    Color? backgroundColor,
+    Color? foregroundColor,
     Duration duration = const .new(seconds: 4),
   }) {
     final messenger = ScaffoldMessenger.of(this)..clearSnackBars();
@@ -29,16 +27,20 @@ extension EBuildContext on BuildContext {
     return messenger.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.fixed,
-        backgroundColor: color,
+        backgroundColor: backgroundColor,
         duration: duration,
-        content: Text(text),
+        content: Text(text, style: TextStyle(color: foregroundColor)),
       ),
     );
   }
 
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showErrorSnackBar(
     String text,
-  ) => showTextSnackBar(text, color: blendedColors.error);
+  ) => showTextSnackBar(
+    text,
+    backgroundColor: colorScheme.errorContainer,
+    foregroundColor: colorScheme.onErrorContainer,
+  );
 
   Future<void> showFullscreenImage({
     required List<String> urls,

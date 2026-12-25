@@ -249,7 +249,7 @@ class _LoginPageState extends ConsumerState<AuthPage> {
       if (!mounted) return;
       context.pop();
       if (cancelled) return;
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.auth_page__oidc_error(provider.label),
       );
       return;

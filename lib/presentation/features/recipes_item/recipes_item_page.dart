@@ -111,7 +111,7 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
     if (uri == null ||
         !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (!mounted) return;
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipes_item_page__bring_on_error,
       );
     }
@@ -151,7 +151,7 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
     context.pop();
 
     if (url.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipes_item_page__share_on_error,
       );
       return;
@@ -174,7 +174,7 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
     context.pop();
 
     if (response.hasError || !response.hasData) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipes_item_page__edit_on_error,
       );
     } else {
@@ -197,7 +197,7 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
         context.l10n.recipes_item_page__transfer_success,
       );
     } else {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipes_item_page__transfer_error,
       );
     }
@@ -214,7 +214,7 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
 
     if (result.hasError) {
       if (!mounted) return;
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipes_item_page__delete_failure,
       );
     } else {

@@ -259,7 +259,7 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
       );
       context.pop();
     } else {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.library_item_page__delete_book_failure,
       );
     }

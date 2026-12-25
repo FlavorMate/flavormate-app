@@ -55,7 +55,7 @@ class FMessageLink extends ConsumerWidget implements FMessage {
                     child: Row(
                       spacing: PADDING,
                       children: [
-                        const Icon(Symbols.link),
+                        const Icon(Symbols.link_rounded),
                         Expanded(
                           child: FText(
                             linkLabel,

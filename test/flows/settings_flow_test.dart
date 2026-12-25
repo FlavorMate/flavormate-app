@@ -1,4 +1,5 @@
 import 'package:flavormate/core/navigation/p_go_router.dart';
+import 'package:flavormate/presentation/common/widgets/f_badge.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,31 @@ import 'support/simulated_server.dart';
 
 void main() {
   setUpFlows();
+
+  testFlow('Shapes stand still if the device reduces motion', (app) async {
+    final l10n = app.l10n;
+    final shape = find.descendant(
+      of: find.byType(FBadge),
+      matching: find.byType(RotationTransition),
+    );
+    double turns() =>
+        app.tester.widget<RotationTransition>(shape.first).turns.value;
+
+    await app.openAccountSettings();
+    await app.tap(l10n.settings_account_page__change_password);
+
+    var before = turns();
+    await app.tester.pump(const Duration(seconds: 1));
+    expect(turns(), isNot(before));
+
+    // Also while the page is open
+    app.tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    await app.settle();
+    before = turns();
+    await app.tester.pump(const Duration(seconds: 1));
+    expect(turns(), before);
+  });
 
   testFlow(
     'Changing the password',

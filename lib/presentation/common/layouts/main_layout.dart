@@ -92,7 +92,6 @@ class MainLayoutState extends State<MainLayout> {
           ? null
           : M3ENavigationBar(
               selectedIndex: widget.navigationShell.currentIndex,
-              layout: .wide,
               destinations: [
                 for (var destination in destinations)
                   M3ENavigationBarDestination(

@@ -185,7 +185,7 @@ class _RecipeExportItemPageState extends ConsumerState<RecipeExportItemPage>
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_export_item_page__export_failure,
       );
       return;
@@ -208,7 +208,7 @@ class _RecipeExportItemPageState extends ConsumerState<RecipeExportItemPage>
 
     if (!mounted) return;
     if (!shareResult) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_export_item_page__export_failure,
       );
     } else {

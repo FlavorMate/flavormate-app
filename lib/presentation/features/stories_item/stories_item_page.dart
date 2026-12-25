@@ -74,7 +74,7 @@ class _StoriesItemPageState extends ConsumerState<StoriesItemPage> {
     context.pop();
 
     if (response.hasError || !response.hasData) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.stories_item_page__edit_on_error,
       );
     } else {
@@ -97,7 +97,7 @@ class _StoriesItemPageState extends ConsumerState<StoriesItemPage> {
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.stories_item_page__delete_failure,
       );
     } else {

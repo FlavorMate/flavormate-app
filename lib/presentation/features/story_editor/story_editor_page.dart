@@ -106,7 +106,7 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorPage>
                   onPressed: () => deleteDraft(context, item.id),
                   icon: Icon(
                     Symbols.delete_rounded,
-                    color: context.blendedColors.error,
+                    color: context.colorScheme.error,
                   ),
                   label: MaterialLocalizations.of(
                     context,
@@ -130,7 +130,7 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorPage>
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.story_editor_page__create_error,
       );
     } else {

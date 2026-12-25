@@ -35,7 +35,7 @@ class HomeHighlightsCarousel extends ConsumerWidget {
       child: FCarousel<HighlightDto>(
         title: context.l10n.home_highlights_carousel__title,
         data: data?.data ?? [],
-        loading: listenable.isLoading,
+        loading: listenable.isLoading && !listenable.hasValue,
         error: listenable.hasError
             ? context.l10n.home_highlights_carousel__on_error
             : null,

@@ -121,7 +121,7 @@ class _RecipeEditorIngredientPageState
               icon: Icon(
                 Symbols.delete_rounded,
 
-                color: context.blendedColors.error,
+                color: context.colorScheme.error,
               ),
             ),
           ],

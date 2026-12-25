@@ -166,7 +166,7 @@ class _RecipeEditorItemFilesPageState
     if (!mounted) return;
 
     if (fileSize >= 10) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_item_files_page__file_add_too_large,
       );
       return;
@@ -180,7 +180,7 @@ class _RecipeEditorItemFilesPageState
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_item_files_page__file_add_on_error,
       );
     } else {
@@ -207,7 +207,7 @@ class _RecipeEditorItemFilesPageState
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_item_files_page__file_delete_on_error,
       );
     } else {
