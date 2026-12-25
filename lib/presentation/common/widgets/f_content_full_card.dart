@@ -2,6 +2,7 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_object.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/settings/p_settings_image_mode.dart';
+import 'package:flavormate/core/utils/u_font.dart';
 import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
@@ -11,7 +12,11 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FContentFullCard extends ConsumerWidget {
-  static const double HEIGHT = 96 - 16 + 4;
+  static const double _height = 96 - 16 + 4;
+
+  /// Has space for one line each for the title and the subtitle.
+  static double getHeight(BuildContext context) =>
+      UFont.scaleHeight(context, height: _height, textHeight: 24 + 20);
 
   final String title;
   final String? subtitle;
@@ -24,8 +29,6 @@ class FContentFullCard extends ConsumerWidget {
   final bool bottomLeft;
   final bool bottomRight;
 
-  final double height;
-
   const FContentFullCard({
     super.key,
     required this.title,
@@ -33,7 +36,6 @@ class FContentFullCard extends ConsumerWidget {
     this.blurRadius = 4,
     this.imageSelector,
     required this.onTap,
-    this.height = HEIGHT,
     this.topLeft = false,
     this.topRight = false,
     this.bottomLeft = false,
@@ -59,7 +61,7 @@ class FContentFullCard extends ConsumerWidget {
     );
 
     return SizedBox(
-      height: height,
+      height: getHeight(context),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final resolution = UImage.getResolution(

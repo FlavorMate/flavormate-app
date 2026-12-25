@@ -51,7 +51,9 @@ import 'package:flavormate/presentation/features/recipes_item/subpages/recipes_i
 import 'package:flavormate/presentation/features/search/search_page.dart';
 import 'package:flavormate/presentation/features/server/server_page.dart';
 import 'package:flavormate/presentation/features/server_outdated/server_outdated_page.dart';
+import 'package:flavormate/presentation/features/settings/settings_account/settings_account_delete/settings_account_delete_page.dart';
 import 'package:flavormate/presentation/features/settings/settings_account/settings_account_diet/settings_account_diet_page.dart';
+import 'package:flavormate/presentation/features/settings/settings_account/settings_account_display_name/settings_account_display_name_page.dart';
 import 'package:flavormate/presentation/features/settings/settings_account/settings_account_email/settings_account_email_page.dart';
 import 'package:flavormate/presentation/features/settings/settings_account/settings_account_oidc_link/settings_account_oidc_link_page.dart';
 import 'package:flavormate/presentation/features/settings/settings_account/settings_account_page.dart';
@@ -138,8 +140,16 @@ var routes = [
     (_) => const SettingsAccountPage(),
   ),
   _createRoute(
+    RouteConstants.SettingsAccountDelete,
+    (_) => const SettingsAccountDeletePage(),
+  ),
+  _createRoute(
     RouteConstants.SettingsAccountDiet,
     (_) => const SettingsAccountDietPage(),
+  ),
+  _createRoute(
+    RouteConstants.SettingsAccountDisplayName,
+    (_) => const SettingsAccountDisplayNamePage(),
   ),
   _createRoute(
     RouteConstants.SettingsAccountEmail,

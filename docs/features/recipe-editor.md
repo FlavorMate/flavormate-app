@@ -36,7 +36,7 @@ The symbol next to each section shows how complete it is.
 Every group needs at least one entry, and every ingredient needs a name. Amounts and units are optional. Use groups to split a recipe into parts, for example dough and filling. A group without a name is shown as "Group 1", "Group 2" and so on in the editor.
 
 - **Amount**: decimals work with a point or a comma, such as `1.5` or `1,5`. Leave out separators for thousands, because `1,000` counts as 1.
-- **Unit**: type a few letters and choose from the suggestions. Abbreviations such as "g" work too. You can't add your own units.
+- **Unit**: type a few letters and choose from the suggestions, or type the complete name. Abbreviations such as "g" work too. You can't add your own units.
 - **Order**: drag the handle on the right of a group or entry.
 
 ### Tags and categories
@@ -45,11 +45,17 @@ Categories are fixed. Choose as many as you like. Tags are your own keywords. Th
 
 ### Photos
 
-Add photos one at a time from your photo library. The newest photo becomes the cover, so add the one you want on top last. If you publish several new photos at once, the cover can also be a different one of them.
+Add photos one at a time from your photo library. Drag the handle on the right of a photo to change the order in which the recipe shows them. Select a photo to see it in full size.
+
+Open the menu of a photo to:
+
+- **Use it as cover**: lists and shared links show the cover. If you don't choose one, the newest photo is used. **Reset cover** undoes your choice.
+- **Move it** one place forward or back, if you'd rather not drag.
+- **Delete it**: if it was the cover, the newest photo is used again.
 
 ## Drafts
 
-Drafts are stored on the server, so you can start on one device and continue on another. They save automatically about a second after your last change, or when you leave the page. If saving fails, the app shows a message. Change the field again to retry.
+Drafts are stored on the server, so you can start on one device and continue on another. They save automatically about a second after your last change, or when you leave the page. If saving fails, the app shows a message. What you typed is sent again with your next change, as long as the app stays open.
 
 The icon at the top right of the draft's overview shows whether your last changes are saved.
 
@@ -59,6 +65,12 @@ The list of drafts shows a state for each one:
 - **Update**: changes an existing recipe. The published recipe stays the same until you upload the draft.
 
 Uploading a draft removes it from the list. If you delete a draft, an existing recipe isn't affected.
+
+If someone else published changes to the recipe after you created your draft, the app asks what to do:
+
+- **Publish anyway** replaces the whole recipe with your version. Their changes are lost.
+- **Delete draft** keeps their version. Your changes are lost.
+- **Cancel** keeps your draft, so you can compare it with the published recipe first.
 
 ## Scale amounts in instructions
 

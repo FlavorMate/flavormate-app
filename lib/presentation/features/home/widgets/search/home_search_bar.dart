@@ -9,6 +9,7 @@ import 'package:flavormate/data/repositories/features/search/p_search.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_search/f_search_no_result.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/features/home/widgets/search/providers/p_search_bar_value.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,7 +42,10 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final searchHint = _randomSearchHint(context);
+    // Screenshots have to look the same every time
+    final searchHint = kIsTest
+        ? context.l10n.home_search_bar__search_recipes
+        : _randomSearchHint(context);
 
     return M3ESearchAnchor(
       keyboardType: TextInputType.visiblePassword,
@@ -54,18 +58,25 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
         hintText: searchHint,
         onTap: controller.openView,
       ),
-      viewOnSubmitted: _openSuggestion,
+      viewOnSubmitted: _search,
       viewHintText: context.l10n.home_search_bar__search_hint,
-      viewLeading: M3EIconButton(
-        variant: .standard,
+      viewLeading: FSymbolButton(
         onPressed: _close,
+        label: MaterialLocalizations.of(context).backButtonTooltip,
         icon: const Icon(Symbols.arrow_back_rounded),
       ),
+      // Its label can't be translated, and it doesn't clear the results
+      showViewClearButton: false,
       viewTrailing: [
-        M3EIconButton(
-          variant: .standard,
-          onPressed: _reset,
-          icon: const Icon(Symbols.close_rounded),
+        ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) => _controller.text.isEmpty
+              ? const SizedBox.shrink()
+              : FSymbolButton(
+                  onPressed: _reset,
+                  label: context.l10n.btn_clear,
+                  icon: const Icon(Symbols.close_rounded),
+                ),
         ),
       ],
       viewBuilder: (_) => Consumer(
@@ -88,9 +99,10 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
                   itemBuilder: (_, index) {
                     final suggestion = data.data[index];
                     return ListTile(
-                      leading: const Icon(Symbols.search_rounded),
+                      leading: Icon(suggestion.source.icon),
                       title: Text(suggestion.label),
-                      onTap: () => _openSuggestion(suggestion.label),
+                      subtitle: Text(suggestion.source.getName(context)),
+                      onTap: () => _openSuggestion(suggestion),
                     );
                   },
                 );
@@ -124,31 +136,37 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
 
         return ListTile(
           title: Text(historyItem),
-          trailing: M3EIconButton(
-            variant: .standard,
+          trailing: FSymbolButton(
             onPressed: () {
               ref.read(pSPSearchHistoryProvider.notifier).remove(historyItem);
             },
+            label: context.l10n.btn_delete,
             icon: Icon(
               Symbols.delete_rounded,
               color: context.blendedColors.error,
             ),
           ),
           onTap: () {
-            _openSuggestion(historyItem);
+            _search(historyItem);
           },
         );
       },
     );
   }
 
-  void _openSuggestion(String value) {
+  void _search(String value) {
     _controller.clear();
     ref.read(pSPSearchHistoryProvider.notifier).add(value);
     ref.read(pSearchBarValueProvider.notifier).set(value);
     context.pop();
     context.routes.search();
-    return;
+  }
+
+  void _openSuggestion(SearchDto suggestion) {
+    ref.read(pSPSearchHistoryProvider.notifier).add(suggestion.label);
+    _reset();
+    context.pop();
+    context.routes.searchResult(suggestion);
   }
 
   String _randomSearchHint(BuildContext context) => [

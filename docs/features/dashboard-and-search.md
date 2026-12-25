@@ -21,13 +21,13 @@ The recipe of the day and the random suggestions follow your [dietary preference
 
 ## Search
 
-Search covers recipes, books, authors, categories, tags and stories. To see only some of them, open the search page and select the filter button.
+Search covers recipes, books, authors, categories, tags and stories. To see only some of them, submit your search to open the search page and select the filter button.
 
 - Search looks at names only, not at ingredients, instructions or descriptions. To find recipes by an ingredient, add it as a [tag](recipe-editor.md#tags-and-categories).
 - Part of a name is enough, and capital letters don't matter. The shortest names come first.
 - You find your own books and public ones. Authors are listed under their display name.
 
-The search bar suggests results as you type. When it's empty, it shows your last 20 searches, which are only stored on your device. You can delete them one by one.
+The search bar suggests results as you type. Select one to open it. When the search bar is empty, it shows your last 20 searches, which are only stored on your device. You can delete them one by one.
 
 <div class="screenshots" markdown>
 

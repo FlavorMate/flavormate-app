@@ -37,7 +37,8 @@ class PRestRatingsId extends _$PRestRatingsId {
       );
     }
 
-    ref.invalidateSelf();
+    // Without a connection, loading would replace the ratings by an error
+    if (!response.hasError) ref.invalidateSelf();
 
     return response;
   }
@@ -49,7 +50,8 @@ class PRestRatingsId extends _$PRestRatingsId {
 
     final response = await client.deleteRecipesIdRating(id: recipeId);
 
-    ref.invalidateSelf();
+    // Without a connection, loading would replace the ratings by an error
+    if (!response.hasError) ref.invalidateSelf();
 
     return response;
   }

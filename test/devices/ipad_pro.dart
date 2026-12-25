@@ -60,9 +60,12 @@ class _IPadFrame extends StatelessWidget {
               ),
             ),
           ),
-          Image.asset(
-            'device_frames/insert/iPad_Pro_M5_13.png',
-            bundle: assets,
+          // Covers the whole app, so it must not catch taps
+          IgnorePointer(
+            child: Image.asset(
+              'device_frames/insert/iPad_Pro_M5_13.png',
+              bundle: assets,
+            ),
           ),
         ],
       ),

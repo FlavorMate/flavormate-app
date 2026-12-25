@@ -50,8 +50,10 @@
   "administration_account_management_actions_dialog__actions_disable": "Konto deaktivieren",
   "administration_account_management_actions_dialog__actions_enable": "Konto aktivieren",
   "administration_account_management_actions_dialog__actions_open": "Kontoseite öffnen",
+  "administration_account_management_actions_dialog__actions_roles": "Rollen ändern",
   "administration_account_management_actions_dialog__actions_set_password": "Passwort setzen",
   "administration_account_management_actions_dialog__actions_title": "Aktionen",
+  "administration_account_management_new_account_dialog__account_exists": "Dieser Benutzername oder diese E-Mail-Adresse ist bereits vergeben.",
   "administration_account_management_new_account_dialog__display_name": "Anzeigename",
   "administration_account_management_new_account_dialog__email": "E-Mail",
   "administration_account_management_new_account_dialog__password": "Passwort",
@@ -63,20 +65,56 @@
   "administration_account_management_page__delete_account_hint_1": "Alle Rezepte, Bücher und Storys werden gelöscht.",
   "administration_account_management_page__delete_account_success": "Konto erfolgreich gelöscht.",
   "administration_account_management_page__delete_account_title": "Konto löschen?",
+  "administration_account_management_page__disable_success": "{name} ist jetzt deaktiviert.",
+  "@administration_account_management_page__disable_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "administration_account_management_page__display_name": "Anzeigename",
   "administration_account_management_page__e_mail": "E-Mail",
+  "administration_account_management_page__enable_success": "{name} ist jetzt aktiviert.",
+  "@administration_account_management_page__enable_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "administration_account_management_page__last_activity": "Letzte Aktivität",
   "administration_account_management_page__on_error": "Fehler beim Laden der Konten.",
   "administration_account_management_page__password_failure": "Das Passwort konnte nicht geändert werden.",
   "administration_account_management_page__password_success": "Passwort erfolgreich geändert.",
   "administration_account_management_page__registration_date": "Registrierungsdatum",
+  "administration_account_management_page__roles_success": "Rollen von {name} geändert.",
+  "@administration_account_management_page__roles_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "administration_account_management_page__title": "Kontoverwaltung",
   "administration_account_management_page__username": "Benutzername",
   "administration_account_management_password_dialog__new_password": "Neues Passwort",
   "administration_account_management_password_dialog__title": "Passwort setzen",
+  "administration_account_management_roles_dialog__admin": "Administrator",
+  "administration_account_management_roles_dialog__admin_hint": "Verwaltet Konten und kann alles bearbeiten",
+  "administration_account_management_roles_dialog__admin_own": "Du kannst dir die Administrator-Rolle nicht selbst entziehen.",
+  "administration_account_management_roles_dialog__export": "Export",
+  "administration_account_management_roles_dialog__export_hint": "Kann Rezepte exportieren",
+  "administration_account_management_roles_dialog__import": "Import",
+  "administration_account_management_roles_dialog__import_hint": "Kann Rezepte importieren",
+  "administration_account_management_roles_dialog__title": "Rollen",
+  "auth_login_page__account_not_enabled": "Dein Konto ist noch nicht freigeschaltet. Bitte wende dich an einen Administrator.",
+  "auth_login_page__account_not_verified": "Bitte bestätige zuerst deine E-Mail-Adresse.",
+  "auth_login_page__credentials_invalid": "Der Benutzername oder das Passwort ist falsch.",
   "auth_login_page__forgot_password": "Passwort vergessen?",
   "auth_login_page__hint_1": "Mit FlavorMate-Konto anmelden",
   "auth_login_page__login_on_error": "Anmeldung fehlgeschlagen.",
+  "auth_login_page__no_connection": "Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal.",
   "auth_login_page__title": "Anmeldung",
   "auth_page__hint": "Benutzername eingeben",
   "auth_page__login_with": "Anmelden mit:",
@@ -95,8 +133,9 @@
   "auth_recovery_page__email": "E-Mail",
   "auth_recovery_page__hint_1": "Gib deine E-Mail-Adresse ein",
   "auth_recovery_page__recovery_failure": "E-Mail konnte nicht gesendet werden.",
-  "auth_recovery_page__recovery_success": "E-Mail gesendet! Prüfe deinen Posteingang.",
+  "auth_recovery_page__recovery_success": "Falls es ein Konto mit dieser Adresse gibt, haben wir eine E-Mail dorthin gesendet. Prüfe deinen Posteingang.",
   "auth_recovery_page__title": "Passwort wiederherstellen",
+  "auth_register_page__account_exists": "Dieser Benutzername oder diese E-Mail-Adresse ist bereits vergeben.",
   "auth_register_page__display_name": "Anzeigename",
   "auth_register_page__email": "E-Mail",
   "auth_register_page__failure": "Registrierung fehlgeschlagen.",
@@ -117,6 +156,7 @@
   "btn_apply": "Anwenden",
   "btn_back": "Zurück",
   "btn_cancel": "Abbrechen",
+  "btn_clear": "Leeren",
   "btn_close": "Schließen",
   "btn_continue": "Weiter",
   "btn_delete": "Löschen",
@@ -130,9 +170,13 @@
   "btn_logout": "Abmelden",
   "btn_next": "Weiter",
   "btn_no": "Nein",
+  "btn_previous": "Zurück",
+  "btn_publish": "Veröffentlichen",
   "btn_register": "Registrieren",
+  "btn_remove": "Entfernen",
   "btn_remove_all": "Alle entfernen",
   "btn_save": "Speichern",
+  "btn_share": "Teilen",
   "btn_show_more": "Mehr anzeigen",
   "btn_web": "Web",
   "btn_yes": "Ja",
@@ -182,7 +226,11 @@
   "color__event__spring_2026": "Frühling 2026",
   "color__event__summer_2026": "Sommer 2026",
   "color__event__winter_2025": "Winter 2025",
+  "common__no_connection": "Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal.",
+  "common__password_wrong": "Das aktuelle Passwort ist falsch.",
   "common__save_on_error": "Deine Änderungen konnten nicht gespeichert werden. Prüfe deine Verbindung und versuche es noch einmal.",
+  "common__session_ended": "Deine Sitzung wurde beendet. Bitte melde dich erneut an.",
+  "common__show_picture": "Bild anzeigen",
   "course__appetizer": "Vorspeise",
   "course__bakery": "Backwaren",
   "course__dessert": "Nachspeise",
@@ -210,6 +258,10 @@
   "f_guide_card_complete__label_without_value": "Du hast den Schritt abgeschlossen!",
   "f_guide_card_end__label": "Lass dir '{val}' schmecken!",
   "f_loading_dialog__loading_hint": "Einen Augenblick bitte, das kann kurz dauern.",
+  "f_publish_conflict_dialog__content": "Jemand anderes hat Änderungen veröffentlicht, nachdem du diesen Entwurf erstellt hast. Wenn du ihn trotzdem veröffentlichst, ersetzt deine Version die andere. Wenn du den Entwurf löschst, gehen deine Änderungen verloren.",
+  "f_publish_conflict_dialog__delete_draft": "Entwurf löschen",
+  "f_publish_conflict_dialog__publish_anyway": "Trotzdem veröffentlichen",
+  "f_publish_conflict_dialog__title": "Jemand anderes hat etwas geändert",
   "f_recipe_bring_button__title": "Zu Bring! hinzufügen",
   "f_recipe_categories__title": "Kategorien",
   "f_recipe_durations": "Zeiten",
@@ -221,11 +273,14 @@
   "f_recipe_guided_dialog__options__font_title": "Fonteinstellungen",
   "f_recipe_guided_dialog__options__increase_font__title": "Font vergrößern",
   "f_recipe_guided_dialog__options__title": "Optionen",
+  "f_recipe_ingredient_group_list__less": "Weniger",
+  "f_recipe_ingredient_group_list__more": "Mehr",
   "f_recipe_ingredient_group_list__title": "Zutatengruppen",
   "f_recipe_ingredient_list__amount": "Menge",
   "f_recipe_ingredient_list__ingredient": "Zutat",
   "f_recipe_ingredients": "Zutaten",
   "f_recipe_instruction_group_list__title": "Schrittgruppen",
+  "f_recipe_instructions": "Schritte",
   "f_recipe_layout__guided_cooking": "Begleitetes Kochen",
   "f_recipe_layout__save_recipe": "Rezept speichern",
   "f_recipe_nutrition_layout__title": "Nährwerte",
@@ -252,11 +307,21 @@
       }
     }
   },
+  "f_recipe_ratings__stars": "{value, plural, =1{1 Stern} other{{value} Sterne}}",
+  "@f_recipe_ratings__stars": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "f_recipe_ratings__title": "Bewertungen",
   "f_recipe_ratings__your_rating": "Deine Bewertung",
   "f_recipe_tags__title": "Tags",
   "f_search_error__title": "Fehler beim Suchen",
   "f_search_no_result__title": "Keine Ergebnisse",
+  "f_text_form_field__hide_password": "Passwort verbergen",
+  "f_text_form_field__show_password": "Passwort anzeigen",
   "flavormate": "FlavorMate",
   "home_account_dialog__licenses": "Lizenzen",
   "home_account_dialog__my_profile": "Mein Profil",
@@ -294,8 +359,9 @@
   "home_quick_actions__all_recipes": "Alle Rezepte",
   "home_quick_actions__baking": "Was soll ich backen?",
   "home_quick_actions__cooking": "Was soll ich kochen?",
-  "home_quick_actions__no_recipe_available": "Kein Rezept verfügbar",
+  "home_quick_actions__no_recipe_available": "Es gibt noch keine Rezepte, die zu deiner Ernährungsweise passen.",
   "home_quick_actions__random": "Zufallsrezept",
+  "home_quick_actions__random_on_error": "Es konnte kein Rezept geladen werden. Prüfe deine Verbindung und versuche es noch einmal.",
   "home_search_bar__search_authors": "Nach Autoren suchen",
   "home_search_bar__search_books": "Nach Büchern suchen",
   "home_search_bar__search_categories": "Nach Kategorien suchen",
@@ -313,7 +379,7 @@
   "lang_en": "Englisch",
   "library_item_info_header__private": "Privat",
   "library_item_info_header__public": "Öffentlich",
-  "library_item_info_header__subscribers": "{count} Abonnenten",
+  "library_item_info_header__subscribers": "{count, plural, =1{1 Abonnent} other{{count} Abonnenten}}",
   "@library_item_info_header__subscribers": {
     "placeholders": {
       "count": {
@@ -329,6 +395,15 @@
   "library_item_page__edit_book_success": "Buch erfolgreich aktualisiert.",
   "library_item_page__on_error": "Fehler beim Laden des Buchs.",
   "library_item_page__recipes_on_empty": "Dieses Buch enthält noch keine Rezepte.",
+  "library_item_page__recipes_on_empty_hint": "Öffne ein Rezept und wähle \"{button}\", um es zu diesem Buch hinzuzufügen.",
+  "@library_item_page__recipes_on_empty_hint": {
+    "placeholders": {
+      "button": {
+        "example": "Save recipe",
+        "type": "String"
+      }
+    }
+  },
   "library_item_page__recipes_on_error": "Fehler beim Laden der Rezepte.",
   "library_item_page__share": "Veröffentlichen",
   "library_item_page__subscribe": "Abonieren",
@@ -423,19 +498,34 @@
   "recipe_editor_item_diet_page__title": "Ernährungsweise",
   "recipe_editor_item_durations_page__cook_time": "Kochzeit",
   "recipe_editor_item_durations_page__description": "Lege die Vorbereitungs-, Koch- und Ruhezeiten für dein Rezept fest.",
+  "recipe_editor_item_durations_page__not_set": "Nicht angegeben",
   "recipe_editor_item_durations_page__prep_time": "Vorbereitungszeit",
   "recipe_editor_item_durations_page__rest_time": "Ruhezeit",
   "recipe_editor_item_durations_page__title": "Zeitangaben",
   "recipe_editor_item_durations_page_duration_picker__title": "Zeitangabe",
+  "recipe_editor_item_files_page__cover": "Titelbild",
   "recipe_editor_item_files_page__delete": "Datei löschen?",
-  "recipe_editor_item_files_page__description": "Füge Fotos hinzu, um dein Gericht zu präsentieren. Das erste Bild wird das Titelbild.",
+  "recipe_editor_item_files_page__description": "Ziehe die Fotos in die gewünschte Reihenfolge. Das Titelbild wird in Listen angezeigt. Ohne Auswahl wird das neueste Foto verwendet.",
   "recipe_editor_item_files_page__file_add_on_error": "Fehler beim Hochladen des Bildes.",
   "recipe_editor_item_files_page__file_add_on_success": "Bild erfolgreich hochgeladen.",
   "recipe_editor_item_files_page__file_add_too_large": "Das Bild ist zu groß (max. 10 MB)",
   "recipe_editor_item_files_page__file_delete_on_error": "Fehler beim Löschen des Bildes.",
   "recipe_editor_item_files_page__file_delete_on_success": "Bild erfolgreich gelöscht.",
+  "recipe_editor_item_files_page__move_back": "Eins nach hinten",
+  "recipe_editor_item_files_page__move_forward": "Eins nach vorne",
   "recipe_editor_item_files_page__on_empty": "Es sind noch keine Medien vorhanden.",
   "recipe_editor_item_files_page__on_error": "Fehler beim Laden der Medien.",
+  "recipe_editor_item_files_page__photo": "Foto {number}",
+  "@recipe_editor_item_files_page__photo": {
+    "placeholders": {
+      "number": {
+        "example": "1",
+        "type": "int"
+      }
+    }
+  },
+  "recipe_editor_item_files_page__reset_cover": "Auswahl aufheben",
+  "recipe_editor_item_files_page__set_cover": "Als Titelbild",
   "recipe_editor_item_files_page__title": "Medien",
   "recipe_editor_item_ingredient_groups_item_ingredient_page__amount": "Menge",
   "recipe_editor_item_ingredient_groups_item_ingredient_page__delete": "Zutat löschen?",
@@ -467,7 +557,7 @@
   "recipe_editor_item_ingredient_groups_item_ingredient_page_unit_picker__on_error": "Fehler beim Laden der Einheiten.",
   "recipe_editor_item_ingredient_groups_item_ingredient_page_unit_picker__title": "Einheit",
   "recipe_editor_item_ingredient_groups_item_page__add_ingredient": "Zutat hinzufügen",
-  "recipe_editor_item_ingredient_groups_item_page__delete": "Zutat löschen?",
+  "recipe_editor_item_ingredient_groups_item_page__delete": "Gruppe löschen?",
   "recipe_editor_item_ingredient_groups_item_page__label": "Gruppenname",
   "recipe_editor_item_ingredient_groups_item_page__title": "Zutaten",
   "recipe_editor_item_ingredient_groups_page__create": "Gruppe erstellen",
@@ -481,6 +571,7 @@
     }
   },
   "recipe_editor_item_ingredient_groups_page__on_empty": "Es gibt noch keine Zutatengruppen.",
+  "recipe_editor_item_ingredient_groups_page__on_error": "Fehler beim Laden der Zutatengruppen.",
   "recipe_editor_item_ingredient_groups_page__title": "Zutatengruppen",
   "recipe_editor_item_instruction_groups_item_instruction_page__delete": "Schritt löschen?",
   "recipe_editor_item_instruction_groups_item_instruction_page__label": "Schritt",
@@ -499,6 +590,7 @@
     }
   },
   "recipe_editor_item_instruction_groups_page__on_empty": "Es gibt noch keine Schrittgruppen.",
+  "recipe_editor_item_instruction_groups_page__on_error": "Fehler beim Laden der Schrittgruppen.",
   "recipe_editor_item_instruction_groups_page__title": "Schrittgruppen",
   "recipe_editor_item_origin_page__hint_1": "Wenn dieses Rezept von einer Website stammt, gib die Adresse (URL) unten ein, um eine Quelle anzuzeigen.",
   "recipe_editor_item_origin_page__label": "URL",
@@ -519,7 +611,15 @@
   "recipe_editor_item_page__instruction_groups_hint": "Schritte und Hinweise",
   "recipe_editor_item_page__media": "Medien",
   "recipe_editor_item_page__media_hint": "Fotos und Galerie",
-  "recipe_editor_item_page__not_complete": "Der Entwurf benötigt noch weitere Angaben.",
+  "recipe_editor_item_page__not_complete": "Der Entwurf benötigt noch weitere Angaben: {fields}",
+  "@recipe_editor_item_page__not_complete": {
+    "placeholders": {
+      "fields": {
+        "example": "Serving, Course",
+        "type": "String"
+      }
+    }
+  },
   "recipe_editor_item_page__on_error": "Fehler beim Laden des Entwurfs.",
   "recipe_editor_item_page__origin": "Rezeptquelle",
   "recipe_editor_item_page__origin_hint": "Quelle oder Website",
@@ -558,13 +658,27 @@
   "recipe_export_item_page__export_failure": "Die Rezepte konnten nicht exportiert werden.",
   "recipe_export_item_page__export_success": "Rezepte erfolgreich exportiert.",
   "recipe_export_item_page__on_error": "Fehler beim Laden des Exporters.",
+  "recipe_export_item_page__recipes_on_empty": "Es gibt noch keine Rezepte, die du exportieren könntest.",
+  "recipe_export_item_page__recipes_on_error": "Die Rezepte konnten nicht geladen werden.",
   "recipe_export_page__description": "Wähle das gewünschte Exportziel aus, um Rezepte schnell und unkompliziert aus der App zu exportieren.",
   "recipe_export_page__on_empty": "Es sind noch keine Exportquellen verfügbar.",
   "recipe_export_page__on_error": "Fehler beim Laden der Exportquellen.",
   "recipe_export_page__title": "Exportieren",
+  "recipe_import_item_page__download_failed": "Der Server konnte die Website nicht laden. Prüfe die Adresse.",
+  "recipe_import_item_page__file_too_large": "Die Datei ist zu groß.",
+  "recipe_import_item_page__file_type_unsupported": "Nur diese Dateien können importiert werden: {types}",
+  "@recipe_import_item_page__file_type_unsupported": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "recipe_import_item_page__file_version_unsupported": "Die Datei stammt von einem neueren Server. Aktualisiere zuerst diesen Server.",
   "recipe_import_item_page__files": "Dateien",
   "recipe_import_item_page__import_failure": "Die Rezepte konnten nicht importiert werden.",
   "recipe_import_item_page__import_success": "Rezepte erfolgreich importiert.",
+  "recipe_import_item_page__no_recipes_found": "Es wurden keine Rezepte gefunden.",
   "recipe_import_item_page__on_empty": "Noch keine Rezeptquellen vorhanden. Füge eine neue Quelle hinzu.",
   "recipe_import_item_page__on_error": "Fehler beim Laden der Importers.",
   "recipe_import_item_page__urls": "Webseiten",
@@ -628,14 +742,34 @@
   "server_page__recent_servers": "Zuletzt verwendete Server",
   "server_page__title": "Willkommen",
   "server_text_field__title": "Server-URL",
+  "settings_account_delete_page__books": "Bücher",
+  "settings_account_delete_page__content": "Wird gelöscht",
+  "settings_account_delete_page__description": "Dein Konto und alles, was dazugehört, wird endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
+  "settings_account_delete_page__export": "Rezepte vorher exportieren",
+  "settings_account_delete_page__export_hint": "Damit du sie behalten kannst",
+  "settings_account_delete_page__failure": "Dein Konto konnte nicht gelöscht werden.",
+  "settings_account_delete_page__last_admin": "Du bist der letzte Admin. Der Server braucht mindestens einen.",
+  "settings_account_delete_page__password": "Aktuelles Passwort",
+  "settings_account_delete_page__recipes": "Rezepte und Entwürfe",
+  "settings_account_delete_page__recipes_hint": "Auch für alle anderen auf diesem Server",
+  "settings_account_delete_page__stories": "Storys",
+  "settings_account_delete_page__submit": "Konto endgültig löschen",
+  "settings_account_delete_page__success": "Dein Konto wurde gelöscht.",
+  "settings_account_delete_page__title": "Konto löschen",
   "settings_account_diet_page__description": "Wähle deine bevorzugte Ernährungsweise aus.\nDas beeinflusst, welche Rezepte du auf der Startseite angezeigt bekommst.",
   "settings_account_diet_page__title": "Ernährungsweise ändern",
-  "settings_account_email_page__change_email_failure": "E-Mail konnte nicht aktualisiert werden.",
+  "settings_account_display_name_page__description": "Alle auf diesem Server sehen diesen Namen, zum Beispiel bei deinen Rezepten. Du meldest dich weiterhin mit deinem Benutzernamen an.",
+  "settings_account_display_name_page__display_name": "Anzeigename",
+  "settings_account_display_name_page__success": "Anzeigename erfolgreich aktualisiert.",
+  "settings_account_display_name_page__title": "Anzeigename ändern",
+  "settings_account_email_page__change_email_failure": "Deine E-Mail-Adresse konnte nicht geändert werden. Prüfe dein Passwort. Die neue Adresse darf zu keinem anderen Konto gehören.",
   "settings_account_email_page__change_email_success": "E-Mail erfolgreich aktualisiert.",
   "settings_account_email_page__current_email": "Aktuelle E-Mail Adresse",
   "settings_account_email_page__description": "Ändere deine E-Mail Adresse.",
+  "settings_account_email_page__email_taken": "Ein anderes Konto verwendet diese E-Mail-Adresse bereits.",
   "settings_account_email_page__new_email_1": "Neue E-Mail",
   "settings_account_email_page__new_email_2": "Neue E-Mail wiederholen",
+  "settings_account_email_page__password": "Aktuelles Passwort",
   "settings_account_email_page__title": "E-Mail ändern",
   "settings_account_oidc_link_info_dialog__created_on": "Hinzugefügt am",
   "settings_account_oidc_link_info_dialog__host": "Adresse",
@@ -665,12 +799,16 @@
   "settings_account_page__change_diet_failure": "Ernährungsweise konnte nicht aktualisiert werden.",
   "settings_account_page__change_diet_hint": "Fleisch, Fisch, vegetarisch, vegan",
   "settings_account_page__change_diet_success": "Ernährungsweise erfolgreich aktualisiert.",
+  "settings_account_page__change_display_name": "Anzeigename ändern",
+  "settings_account_page__change_display_name_hint": "Der Name, den andere sehen",
   "settings_account_page__change_email": "E-Mail ändern",
   "settings_account_page__change_email_hint": "Ändere deine E-Mail-Adresse",
   "settings_account_page__change_password": "Passwort ändern",
   "settings_account_page__change_password_failure": "Passwort konnte nicht aktualisiert werden.",
   "settings_account_page__change_password_hint": "Aktualisiere dein Passwort",
   "settings_account_page__change_password_success": "Passwort erfolgreich aktualisiert.",
+  "settings_account_page__delete": "Konto löschen",
+  "settings_account_page__delete_hint": "Mit allen Rezepten, Büchern und Storys",
   "settings_account_page__oidc_links": "Externe Verbindungen",
   "settings_account_page__oidc_links_hint": "Verwalte deine Kontoverknüpfungen",
   "settings_account_page__on_error": "Konto konnte nicht geladen werden.",
@@ -696,6 +834,8 @@
   "settings_account_sessions_info_dialog__revoked": "Widerrufen",
   "settings_account_sessions_info_dialog__title": "Informationen",
   "settings_account_sessions_info_dialog__version": "App-Version",
+  "settings_account_sessions_page__current": "Dieses Gerät",
+  "settings_account_sessions_page__delete_all": "Alle anderen Sitzungen beenden",
   "settings_account_sessions_page__delete_all_failure": "Sitzungen konnten nicht beendet werden.",
   "settings_account_sessions_page__delete_all_hint": "Alle anderen Geräte werden abgemeldet.",
   "settings_account_sessions_page__delete_all_success": "Sitzungen erfolgreich beendet.",
@@ -745,9 +885,19 @@
   "stories_item_page__delete_success": "Story erfolgreich gelöscht.",
   "stories_item_page__edit_on_error": "Die Story kann nicht bearbeitet werden.",
   "stories_item_page__on_error": "Fehler beim Laden der Story.",
-  "story_editor_item_page__content": "Inhalt",
-  "story_editor_item_page__label": "Label",
-  "story_editor_item_page__not_complete": "Der Entwurf benötigt noch weitere Angaben.",
+  "story_editor_item_page__content": "Story",
+  "story_editor_item_page__label": "Titel",
+  "story_editor_item_page__not_complete": "Der Entwurf benötigt noch weitere Angaben: {fields}",
+  "@story_editor_item_page__not_complete": {
+    "placeholders": {
+      "fields": {
+        "example": "Titel, Story",
+        "type": "String"
+      }
+    }
+  },
+  "story_editor_item_page__on_error": "Fehler beim Laden des Entwurfs.",
+  "story_editor_item_page__recipe": "Rezept",
   "story_editor_item_page__recipe_on_error": "Fehler beim Laden des Rezepts.",
   "story_editor_item_page__title": "Storyeditor",
   "story_editor_item_preview_page__on_error": "Fehler beim Laden des Entwurfs.",
@@ -758,6 +908,8 @@
   "story_editor_item_recipe_search__search_recipes": "Nach Rezepten suchen",
   "story_editor_page__create_error": "Fehler beim Erstellen des Entwurfs.",
   "story_editor_page__delete_draft": "Entwurf löschen?",
+  "story_editor_page__delete_error": "Fehler beim Löschen des Entwurfs.",
+  "story_editor_page__delete_success": "Entwurf erfolgreich gelöscht.",
   "story_editor_page__on_empty": "Du hast noch keine Entwürfe.",
   "story_editor_page__on_error": "Fehler beim Laden der Entwürfe.",
   "story_editor_page__table_label": "Story",
@@ -768,7 +920,10 @@
   "story_editor_page__title": "Storyeditor",
   "suggestion_page__hint__bakery": "Lust auf etwas Süßes? Hier sind zufällige Backrezepte für dich.",
   "suggestion_page__hint__main_dish": "Was kochen wir heute? Entdecke zufällige Hauptgerichte.",
-  "suggestion_page__on_empty": "Vorschläge konnten nicht geladen werden.",
+  "suggestion_page__on_empty": "Es gibt noch keine passenden Rezepte.",
+  "suggestion_page__on_empty_hint": "Die Vorschläge richten sich nach deiner Ernährungsweise, die du in deinem Konto ändern kannst.",
+  "suggestion_page__on_error": "Die Vorschläge konnten nicht geladen werden. Prüfe deine Verbindung und versuche es noch einmal.",
+  "suggestion_page__refresh": "Andere Vorschläge",
   "suggestion_page__title": "Vorschläge",
   "suggestion_page__title_bakery": "Backrezepte",
   "suggestion_page__title_cooking": "Kochrezepte",
@@ -801,5 +956,5 @@
   "validator__is_equal": "Die Eingaben stimmen nicht überein.",
   "validator__is_http_url": "Bitte gib eine gültige Adresse ein.",
   "validator__is_number": "Bitte gib eine Zahl ein.",
-  "validator__is_secure": "Mindestens ein Groß- und Kleinbuchstabe, ein Sonderzeichen und eine Zahl."
+  "validator__is_secure": "Mindestens 8 Zeichen mit einem Groß- und einem Kleinbuchstaben, einer Zahl und einem Sonderzeichen."
 }

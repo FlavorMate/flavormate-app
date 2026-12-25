@@ -10,11 +10,12 @@ import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
-import 'package:flavormate/presentation/common/widgets/f_states/f_loading_page.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_ingredient_groups_item_ingredient/dialogs/recipe_editor_item_ingredient_groups_item_ingredient_page_nutrition_picker.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_ingredient_groups_item_ingredient/providers/p_recipe_editor_item_ingredient_groups_item_ingredient.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_ingredient_groups_item_ingredient/widgets/recipe_editor_item_ingredient_groups_item_ingredient_page_unit_picker.dart';
+import 'package:flavormate/presentation/features/recipe_editor_item/widgets/recipe_editor_item_loading_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -98,9 +99,9 @@ class _RecipeEditorIngredientPageState
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(widget.provider);
+    final state = ref.watch(widget.provider);
     if (!_ready) {
-      return const FLoadingPage();
+      return RecipeEditorItemLoadingPage(state: state);
     } else {
       return Scaffold(
         appBar: FAppBar(
@@ -114,9 +115,9 @@ class _RecipeEditorIngredientPageState
               color: context.colorScheme.onSurface,
               getProgress: (instruction) => instruction.validPercent,
             ),
-            M3EIconButton(
-              variant: .standard,
+            FSymbolButton(
               onPressed: deleteInstruction,
+              label: context.l10n.btn_delete,
               icon: Icon(
                 Symbols.delete_rounded,
 
@@ -138,6 +139,9 @@ class _RecipeEditorIngredientPageState
                     label: context
                         .l10n
                         .recipe_editor_item_ingredient_groups_item_ingredient_page__amount,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     onChanged: setAmount,
                     clear: () => setAmount(''),
                   ),

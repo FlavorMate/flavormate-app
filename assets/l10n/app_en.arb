@@ -50,8 +50,10 @@
   "administration_account_management_actions_dialog__actions_disable": "Disable account",
   "administration_account_management_actions_dialog__actions_enable": "Enable account",
   "administration_account_management_actions_dialog__actions_open": "Open account page",
+  "administration_account_management_actions_dialog__actions_roles": "Change roles",
   "administration_account_management_actions_dialog__actions_set_password": "Set password",
   "administration_account_management_actions_dialog__actions_title": "Actions",
+  "administration_account_management_new_account_dialog__account_exists": "This username or email address is already taken.",
   "administration_account_management_new_account_dialog__display_name": "Display name",
   "administration_account_management_new_account_dialog__email": "Email",
   "administration_account_management_new_account_dialog__password": "Password",
@@ -63,20 +65,56 @@
   "administration_account_management_page__delete_account_hint_1": "All recipes, books, and stories will be deleted.",
   "administration_account_management_page__delete_account_success": "Account deleted.",
   "administration_account_management_page__delete_account_title": "Delete account?",
+  "administration_account_management_page__disable_success": "{name} is now disabled.",
+  "@administration_account_management_page__disable_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "administration_account_management_page__display_name": "Display name",
   "administration_account_management_page__e_mail": "Email",
+  "administration_account_management_page__enable_success": "{name} is now enabled.",
+  "@administration_account_management_page__enable_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "administration_account_management_page__last_activity": "Last activity",
   "administration_account_management_page__on_error": "Error while loading accounts.",
   "administration_account_management_page__password_failure": "The password couldn't be changed.",
   "administration_account_management_page__password_success": "Password changed.",
   "administration_account_management_page__registration_date": "Registration date",
+  "administration_account_management_page__roles_success": "Roles of {name} changed.",
+  "@administration_account_management_page__roles_success": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "administration_account_management_page__title": "Account management",
   "administration_account_management_page__username": "Username",
   "administration_account_management_password_dialog__new_password": "New password",
   "administration_account_management_password_dialog__title": "Set password",
+  "administration_account_management_roles_dialog__admin": "Administrator",
+  "administration_account_management_roles_dialog__admin_hint": "Manages accounts and can edit everything",
+  "administration_account_management_roles_dialog__admin_own": "You can't take away your own administrator role.",
+  "administration_account_management_roles_dialog__export": "Export",
+  "administration_account_management_roles_dialog__export_hint": "Can export recipes",
+  "administration_account_management_roles_dialog__import": "Import",
+  "administration_account_management_roles_dialog__import_hint": "Can import recipes",
+  "administration_account_management_roles_dialog__title": "Roles",
+  "auth_login_page__account_not_enabled": "Your account isn't enabled yet. Please ask an administrator.",
+  "auth_login_page__account_not_verified": "Please confirm your email address first.",
+  "auth_login_page__credentials_invalid": "The username or password is wrong.",
   "auth_login_page__forgot_password": "Forgot password?",
   "auth_login_page__hint_1": "Use your FlavorMate Account",
   "auth_login_page__login_on_error": "Couldn't log in.",
+  "auth_login_page__no_connection": "Couldn't reach the server. Check your connection and try again.",
   "auth_login_page__title": "Log in",
   "auth_page__hint": "Enter username",
   "auth_page__login_with": "Log in with:",
@@ -95,8 +133,9 @@
   "auth_recovery_page__email": "Email",
   "auth_recovery_page__hint_1": "Enter your email address",
   "auth_recovery_page__recovery_failure": "The email couldn't be sent.",
-  "auth_recovery_page__recovery_success": "Email sent! Please check your inbox.",
+  "auth_recovery_page__recovery_success": "If there is an account with this address, we've sent an email to it. Please check your inbox.",
   "auth_recovery_page__title": "Restore password",
+  "auth_register_page__account_exists": "This username or email address is already taken.",
   "auth_register_page__display_name": "Display name",
   "auth_register_page__email": "Email",
   "auth_register_page__failure": "Registration failed.",
@@ -117,6 +156,7 @@
   "btn_apply": "Apply",
   "btn_back": "Back",
   "btn_cancel": "Cancel",
+  "btn_clear": "Clear",
   "btn_close": "Close",
   "btn_continue": "Continue",
   "btn_delete": "Delete",
@@ -130,9 +170,13 @@
   "btn_logout": "Log out",
   "btn_next": "Next",
   "btn_no": "No",
+  "btn_previous": "Previous",
+  "btn_publish": "Publish",
   "btn_register": "Register",
+  "btn_remove": "Remove",
   "btn_remove_all": "Remove all",
   "btn_save": "Save",
+  "btn_share": "Share",
   "btn_show_more": "Show more",
   "btn_web": "Web",
   "btn_yes": "Yes",
@@ -182,7 +226,11 @@
   "color__event__spring_2026": "Spring 2026",
   "color__event__summer_2026": "Summer 2026",
   "color__event__winter_2025": "Winter 2025",
+  "common__no_connection": "Couldn't reach the server. Check your connection and try again.",
+  "common__password_wrong": "The current password is wrong.",
   "common__save_on_error": "Couldn't save your changes. Check your connection and try again.",
+  "common__session_ended": "Your session has ended. Please log in again.",
+  "common__show_picture": "Show picture",
   "course__appetizer": "Appetizer",
   "course__bakery": "Bakery",
   "course__dessert": "Dessert",
@@ -210,6 +258,10 @@
   "f_guide_card_complete__label_without_value": "You've completed this Step!",
   "f_guide_card_end__label": "Enjoy '{val}'!",
   "f_loading_dialog__loading_hint": "Hang tight! This might take a moment.",
+  "f_publish_conflict_dialog__content": "Somebody else published changes after you created this draft. If you publish it anyway, your version replaces theirs. If you delete the draft, your changes are lost.",
+  "f_publish_conflict_dialog__delete_draft": "Delete draft",
+  "f_publish_conflict_dialog__publish_anyway": "Publish anyway",
+  "f_publish_conflict_dialog__title": "Somebody else made changes",
   "f_recipe_bring_button__title": "Add to Bring!",
   "f_recipe_categories__title": "Categories",
   "f_recipe_durations": "Times",
@@ -221,11 +273,14 @@
   "f_recipe_guided_dialog__options__font_title": "Font settings",
   "f_recipe_guided_dialog__options__increase_font__title": "Increase font",
   "f_recipe_guided_dialog__options__title": "Options",
+  "f_recipe_ingredient_group_list__less": "Less",
+  "f_recipe_ingredient_group_list__more": "More",
   "f_recipe_ingredient_group_list__title": "Ingredient groups",
   "f_recipe_ingredient_list__amount": "Amount",
   "f_recipe_ingredient_list__ingredient": "Ingredient",
   "f_recipe_ingredients": "Ingredients",
   "f_recipe_instruction_group_list__title": "Instruction groups",
+  "f_recipe_instructions": "Instructions",
   "f_recipe_layout__guided_cooking": "Guided cooking",
   "f_recipe_layout__save_recipe": "Save recipe",
   "f_recipe_nutrition_layout__title": "Nutrition",
@@ -252,11 +307,21 @@
       }
     }
   },
+  "f_recipe_ratings__stars": "{value, plural, =1{1 star} other{{value} stars}}",
+  "@f_recipe_ratings__stars": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
   "f_recipe_ratings__title": "Ratings",
   "f_recipe_ratings__your_rating": "Your rating",
   "f_recipe_tags__title": "Tags",
   "f_search_error__title": "Error while searching",
   "f_search_no_result__title": "No results",
+  "f_text_form_field__hide_password": "Hide password",
+  "f_text_form_field__show_password": "Show password",
   "flavormate": "FlavorMate",
   "home_account_dialog__licenses": "Licenses",
   "home_account_dialog__my_profile": "My profile",
@@ -294,8 +359,9 @@
   "home_quick_actions__all_recipes": "All recipes",
   "home_quick_actions__baking": "What should I bake?",
   "home_quick_actions__cooking": "What should I cook?",
-  "home_quick_actions__no_recipe_available": "No recipe available",
+  "home_quick_actions__no_recipe_available": "There aren't any recipes for your dietary preference yet.",
   "home_quick_actions__random": "Random recipe",
+  "home_quick_actions__random_on_error": "Couldn't load a recipe. Check your connection and try again.",
   "home_search_bar__search_authors": "Search for authors",
   "home_search_bar__search_books": "Search for books",
   "home_search_bar__search_categories": "Search for categories",
@@ -313,7 +379,7 @@
   "lang_en": "English",
   "library_item_info_header__private": "Private",
   "library_item_info_header__public": "Public",
-  "library_item_info_header__subscribers": "{count} subscribers",
+  "library_item_info_header__subscribers": "{count, plural, =1{1 subscriber} other{{count} subscribers}}",
   "@library_item_info_header__subscribers": {
     "placeholders": {
       "count": {
@@ -329,6 +395,15 @@
   "library_item_page__edit_book_success": "Book updated successfully.",
   "library_item_page__on_error": "Error while loading the book.",
   "library_item_page__recipes_on_empty": "This book doesn't contain any recipes.",
+  "library_item_page__recipes_on_empty_hint": "Open a recipe and choose \"{button}\" to add it to this book.",
+  "@library_item_page__recipes_on_empty_hint": {
+    "placeholders": {
+      "button": {
+        "example": "Save recipe",
+        "type": "String"
+      }
+    }
+  },
   "library_item_page__recipes_on_error": "Error while loading recipes.",
   "library_item_page__share": "Share",
   "library_item_page__subscribe": "Subscribe",
@@ -423,19 +498,34 @@
   "recipe_editor_item_diet_page__title": "Dietary preference",
   "recipe_editor_item_durations_page__cook_time": "Cook time",
   "recipe_editor_item_durations_page__description": "Set the prep, cook, and rest times for your recipe.",
+  "recipe_editor_item_durations_page__not_set": "Not set",
   "recipe_editor_item_durations_page__prep_time": "Preparation time",
   "recipe_editor_item_durations_page__rest_time": "Rest time",
   "recipe_editor_item_durations_page__title": "Durations",
   "recipe_editor_item_durations_page_duration_picker__title": "Duration",
+  "recipe_editor_item_files_page__cover": "Cover",
   "recipe_editor_item_files_page__delete": "Delete file?",
-  "recipe_editor_item_files_page__description": "Add some photos to show off your dish. The first one will be the cover.",
+  "recipe_editor_item_files_page__description": "Drag photos into the order you want. The cover is shown in lists. If you don't choose one, the newest photo is used.",
   "recipe_editor_item_files_page__file_add_on_error": "Error while uploading the image.",
   "recipe_editor_item_files_page__file_add_on_success": "Image uploaded successfully.",
   "recipe_editor_item_files_page__file_add_too_large": "The image is too large (max. 10 MB)",
   "recipe_editor_item_files_page__file_delete_on_error": "Error while deleting the image.",
   "recipe_editor_item_files_page__file_delete_on_success": "Image deleted successfully.",
+  "recipe_editor_item_files_page__move_back": "One place back",
+  "recipe_editor_item_files_page__move_forward": "One place forward",
   "recipe_editor_item_files_page__on_empty": "There isn't any media yet.",
   "recipe_editor_item_files_page__on_error": "Error while loading media.",
+  "recipe_editor_item_files_page__photo": "Photo {number}",
+  "@recipe_editor_item_files_page__photo": {
+    "placeholders": {
+      "number": {
+        "example": "1",
+        "type": "int"
+      }
+    }
+  },
+  "recipe_editor_item_files_page__reset_cover": "Reset cover",
+  "recipe_editor_item_files_page__set_cover": "Use as cover",
   "recipe_editor_item_files_page__title": "Media",
   "recipe_editor_item_ingredient_groups_item_ingredient_page__amount": "Amount",
   "recipe_editor_item_ingredient_groups_item_ingredient_page__delete": "Delete ingredient?",
@@ -467,7 +557,7 @@
   "recipe_editor_item_ingredient_groups_item_ingredient_page_unit_picker__on_error": "Error while loading units.",
   "recipe_editor_item_ingredient_groups_item_ingredient_page_unit_picker__title": "Unit",
   "recipe_editor_item_ingredient_groups_item_page__add_ingredient": "Add ingredient",
-  "recipe_editor_item_ingredient_groups_item_page__delete": "Delete ingredient?",
+  "recipe_editor_item_ingredient_groups_item_page__delete": "Delete group?",
   "recipe_editor_item_ingredient_groups_item_page__label": "Group name",
   "recipe_editor_item_ingredient_groups_item_page__title": "Ingredients",
   "recipe_editor_item_ingredient_groups_page__create": "Create group",
@@ -481,6 +571,7 @@
     }
   },
   "recipe_editor_item_ingredient_groups_page__on_empty": "There aren't any ingredient groups yet.",
+  "recipe_editor_item_ingredient_groups_page__on_error": "Error while loading ingredient groups.",
   "recipe_editor_item_ingredient_groups_page__title": "Ingredient groups",
   "recipe_editor_item_instruction_groups_item_instruction_page__delete": "Delete instruction?",
   "recipe_editor_item_instruction_groups_item_instruction_page__label": "Instruction",
@@ -499,6 +590,7 @@
     }
   },
   "recipe_editor_item_instruction_groups_page__on_empty": "There aren't any instruction groups yet.",
+  "recipe_editor_item_instruction_groups_page__on_error": "Error while loading instruction groups.",
   "recipe_editor_item_instruction_groups_page__title": "Instruction groups",
   "recipe_editor_item_origin_page__hint_1": "If this recipe comes from a website, enter the address (URL) below to display a reference.",
   "recipe_editor_item_origin_page__label": "URL",
@@ -519,7 +611,15 @@
   "recipe_editor_item_page__instruction_groups_hint": "Steps and hints",
   "recipe_editor_item_page__media": "Media",
   "recipe_editor_item_page__media_hint": "Photos and gallery",
-  "recipe_editor_item_page__not_complete": "The draft needs more information.",
+  "recipe_editor_item_page__not_complete": "The draft needs more information: {fields}",
+  "@recipe_editor_item_page__not_complete": {
+    "placeholders": {
+      "fields": {
+        "example": "Serving, Course",
+        "type": "String"
+      }
+    }
+  },
   "recipe_editor_item_page__on_error": "Error while loading the draft.",
   "recipe_editor_item_page__origin": "Recipe origin",
   "recipe_editor_item_page__origin_hint": "Origin or website",
@@ -558,13 +658,27 @@
   "recipe_export_item_page__export_failure": "The recipes couldn't be exported.",
   "recipe_export_item_page__export_success": "Recipes exported successfully.",
   "recipe_export_item_page__on_error": "Error while loading the exporter.",
+  "recipe_export_item_page__recipes_on_empty": "There aren't any recipes you could export yet.",
+  "recipe_export_item_page__recipes_on_error": "Recipes couldn't be loaded.",
   "recipe_export_page__description": "Choose the export target you want and export recipes out the app quickly and easily.",
   "recipe_export_page__on_empty": "There aren't any exporters yet.",
   "recipe_export_page__on_error": "Error while loading the exporters.",
   "recipe_export_page__title": "Export",
+  "recipe_import_item_page__download_failed": "The server couldn't load the website. Check the address.",
+  "recipe_import_item_page__file_too_large": "The file is too large.",
+  "recipe_import_item_page__file_type_unsupported": "Only these files can be imported: {types}",
+  "@recipe_import_item_page__file_type_unsupported": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "recipe_import_item_page__file_version_unsupported": "The file comes from a newer server. Update this server first.",
   "recipe_import_item_page__files": "Files",
   "recipe_import_item_page__import_failure": "The recipes couldn't be imported.",
   "recipe_import_item_page__import_success": "Recipes imported successfully.",
+  "recipe_import_item_page__no_recipes_found": "No recipes were found.",
   "recipe_import_item_page__on_empty": "No sources yet. Add a recipe source.",
   "recipe_import_item_page__on_error": "Error while loading the importer.",
   "recipe_import_item_page__urls": "Websites",
@@ -628,14 +742,34 @@
   "server_page__recent_servers": "Recent servers",
   "server_page__title": "Welcome",
   "server_text_field__title": "Server URL",
+  "settings_account_delete_page__books": "Books",
+  "settings_account_delete_page__content": "What will be deleted",
+  "settings_account_delete_page__description": "Your account and everything that belongs to it will be deleted permanently. This cannot be undone.",
+  "settings_account_delete_page__export": "Export your recipes first",
+  "settings_account_delete_page__export_hint": "So that you can keep them",
+  "settings_account_delete_page__failure": "Your account couldn't be deleted.",
+  "settings_account_delete_page__last_admin": "You are the last admin. The server needs at least one.",
+  "settings_account_delete_page__password": "Current password",
+  "settings_account_delete_page__recipes": "Recipes and drafts",
+  "settings_account_delete_page__recipes_hint": "Also for everyone else on this server",
+  "settings_account_delete_page__stories": "Stories",
+  "settings_account_delete_page__submit": "Delete account permanently",
+  "settings_account_delete_page__success": "Your account was deleted.",
+  "settings_account_delete_page__title": "Delete account",
   "settings_account_diet_page__description": "Select your preferred dietary preference.\nThis will determine which recipes are displayed on the home page.",
   "settings_account_diet_page__title": "Change dietary preference",
-  "settings_account_email_page__change_email_failure": "Failed to update email.",
+  "settings_account_display_name_page__description": "Everyone on this server sees this name, for example next to your recipes. You still log in with your username.",
+  "settings_account_display_name_page__display_name": "Display name",
+  "settings_account_display_name_page__success": "Display name updated successfully.",
+  "settings_account_display_name_page__title": "Change display name",
+  "settings_account_email_page__change_email_failure": "Couldn't change your email address. Check your password. The new address must not belong to another account.",
   "settings_account_email_page__change_email_success": "Email updated successfully.",
   "settings_account_email_page__current_email": "Current email address",
   "settings_account_email_page__description": "Change your email address.",
+  "settings_account_email_page__email_taken": "Another account already uses this email address.",
   "settings_account_email_page__new_email_1": "New email",
   "settings_account_email_page__new_email_2": "Repeat new email",
+  "settings_account_email_page__password": "Current password",
   "settings_account_email_page__title": "Change email",
   "settings_account_oidc_link_info_dialog__created_on": "Added on",
   "settings_account_oidc_link_info_dialog__host": "Address",
@@ -665,12 +799,16 @@
   "settings_account_page__change_diet_failure": "Failed to update dietary preference.",
   "settings_account_page__change_diet_hint": "Meat, fish, vegetarian, vegan",
   "settings_account_page__change_diet_success": "Dietary preference updated successfully.",
+  "settings_account_page__change_display_name": "Change display name",
+  "settings_account_page__change_display_name_hint": "The name others see",
   "settings_account_page__change_email": "Change email",
   "settings_account_page__change_email_hint": "Change your email address",
   "settings_account_page__change_password": "Change password",
   "settings_account_page__change_password_failure": "Failed to update password.",
   "settings_account_page__change_password_hint": "Update your password",
   "settings_account_page__change_password_success": "Password updated successfully.",
+  "settings_account_page__delete": "Delete account",
+  "settings_account_page__delete_hint": "With all recipes, books and stories",
   "settings_account_page__oidc_links": "External connections",
   "settings_account_page__oidc_links_hint": "Manage your account connections",
   "settings_account_page__on_error": "Error while loading the account.",
@@ -696,6 +834,8 @@
   "settings_account_sessions_info_dialog__revoked": "Revoked",
   "settings_account_sessions_info_dialog__title": "Information",
   "settings_account_sessions_info_dialog__version": "App version",
+  "settings_account_sessions_page__current": "This device",
+  "settings_account_sessions_page__delete_all": "End all other sessions",
   "settings_account_sessions_page__delete_all_failure": "The sessions couldn't be closed",
   "settings_account_sessions_page__delete_all_hint": "All other sessions will be closed.\n\nEach device must login again.",
   "settings_account_sessions_page__delete_all_success": "Sessions closed successfully",
@@ -745,9 +885,19 @@
   "stories_item_page__delete_success": "Story deleted successfully.",
   "stories_item_page__edit_on_error": "The story couldn't be edited.",
   "stories_item_page__on_error": "Error while loading the story.",
-  "story_editor_item_page__content": "Content",
-  "story_editor_item_page__label": "Label",
-  "story_editor_item_page__not_complete": "The draft needs more information.",
+  "story_editor_item_page__content": "Story",
+  "story_editor_item_page__label": "Title",
+  "story_editor_item_page__not_complete": "The draft needs more information: {fields}",
+  "@story_editor_item_page__not_complete": {
+    "placeholders": {
+      "fields": {
+        "example": "Title, Story",
+        "type": "String"
+      }
+    }
+  },
+  "story_editor_item_page__on_error": "Error while loading the draft.",
+  "story_editor_item_page__recipe": "Recipe",
   "story_editor_item_page__recipe_on_error": "Error while loading the recipe.",
   "story_editor_item_page__title": "Story editor",
   "story_editor_item_preview_page__on_error": "Error while loading the draft.",
@@ -758,6 +908,8 @@
   "story_editor_item_recipe_search__search_recipes": "Search for recipes",
   "story_editor_page__create_error": "Error while creating the draft.",
   "story_editor_page__delete_draft": "Delete draft?",
+  "story_editor_page__delete_error": "Error while deleting the draft.",
+  "story_editor_page__delete_success": "Draft deleted successfully.",
   "story_editor_page__on_empty": "You don't have any drafts yet.",
   "story_editor_page__on_error": "Error while loading drafts.",
   "story_editor_page__table_label": "Story",
@@ -768,7 +920,10 @@
   "story_editor_page__title": "Story editor",
   "suggestion_page__hint__bakery": "In the mood for something sweet? Here are some random baking recipes for you.",
   "suggestion_page__hint__main_dish": "What are we cooking today? Discover random main dishes.",
-  "suggestion_page__on_empty": "Suggestions couldn't be loaded.",
+  "suggestion_page__on_empty": "There aren't any matching recipes yet.",
+  "suggestion_page__on_empty_hint": "Suggestions follow your dietary preference, which you can change in your account.",
+  "suggestion_page__on_error": "Couldn't load suggestions. Check your connection and try again.",
+  "suggestion_page__refresh": "Other suggestions",
   "suggestion_page__title": "Suggestions",
   "suggestion_page__title_bakery": "Baking recipes",
   "suggestion_page__title_cooking": "Cooking recipes",
@@ -801,5 +956,5 @@
   "validator__is_equal": "The inputs don't match.",
   "validator__is_http_url": "Please enter a valid address.",
   "validator__is_number": "Please enter a number.",
-  "validator__is_secure": "At least one uppercase and lowercase letter, one special character, and one number."
+  "validator__is_secure": "At least 8 characters with an uppercase and a lowercase letter, a number, and a special character."
 }

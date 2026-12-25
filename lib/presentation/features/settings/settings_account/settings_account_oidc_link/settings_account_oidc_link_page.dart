@@ -19,11 +19,11 @@ import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_oidc/f_oidc_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/features/settings/settings_account/settings_account_oidc_link/dialogs/settings_account_oidc_link_info_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/v4.dart';
@@ -73,9 +73,9 @@ class _SettingsAccountOidcLinkPageState
         scrollController: _scrollController,
         title: context.l10n.settings_account_oidc_link_page__title,
         actions: [
-          M3EIconButton(
-            variant: .standard,
+          FSymbolButton(
             onPressed: handleFilterDialog,
+            label: context.l10n.btn_filter,
             icon: const Icon(Symbols.filter_alt_rounded),
           ),
         ],
@@ -129,9 +129,9 @@ class _SettingsAccountOidcLinkPageState
                             subLabel: link.name,
 
                             onTap: () => openInfoDialog(context, link),
-                            trailing: M3EIconButton(
-                              variant: .standard,
+                            trailing: FSymbolButton(
                               onPressed: () => deleteLink(context, ref, link),
+                              label: context.l10n.btn_delete,
                               icon: Icon(
                                 Symbols.delete_rounded,
                                 color: context.blendedColors.error,

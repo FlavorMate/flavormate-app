@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flavormate/core/apis/rest/p_http_client_adapter.dart';
 import 'package:flavormate/core/auth/providers/p_auth.dart';
 import 'package:flavormate/core/auth/providers/p_auth_header.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_current_server.dart';
@@ -23,7 +24,8 @@ class PDioPrivate extends _$PDioPrivate {
 
     final language = currentLanguage().name;
 
-    final dio = Dio();
+    final dio = Dio()
+      ..httpClientAdapter = ref.watch(pHttpClientAdapterProvider)();
     // Add base configuration
     dio.options.baseUrl = server;
     dio.options.connectTimeout = const Duration(seconds: 15);
@@ -84,7 +86,7 @@ class PDioPrivate extends _$PDioPrivate {
           }
 
           // The server keeps rejecting new tokens
-          await ref.read(pAuthProvider.notifier).logout();
+          await ref.read(pAuthProvider.notifier).expireSession();
 
           return handler.next(error);
         },

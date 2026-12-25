@@ -11,13 +11,17 @@ Select your picture on the home page to open the account dialog. From there you 
 
 ## Change your password
 
-A password needs at least 8 characters, with an uppercase letter, a lowercase letter, a number and one of these special characters: `! @ # . $ & * -`
+A password needs at least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character, for example `!` or `?`. An underscore doesn't count as one.
 
-Changing your password doesn't log out your other devices. If someone else may know the old one, also log them out under [Sessions](#sessions).
+Changing your password logs out all your other devices. They can keep access for a few minutes (5 by default).
+
+## Change your display name
+
+The display name is what others see, for example next to your recipes. You still log in with your username or email address.
 
 ## Change your email address
 
-Enter the new address twice. It applies right away, without a confirmation email, so check it for typos. The link to [reset your password](../getting-started/connect.md#reset-your-password) is sent to this address. Each address can only be used for one account.
+Enter the new address twice, and your current password. The address applies right away, without a confirmation email, so check it for typos. If registration or password recovery is enabled on your server, your old address gets an email about the change. The link to [reset your password](../getting-started/connect.md#reset-your-password) is sent to this address. Each address can only be used for one account.
 
 ## Dietary preference
 
@@ -53,4 +57,6 @@ Logging out deletes the app's [local data](local-data.md), including your theme 
 
 ## Delete your account
 
-You can't delete your account in the app. Ask an administrator to do it. If you want to keep your recipes, [export them](import-and-export.md#export) first.
+Select **Delete account** at the bottom of the account settings and confirm with your password. This permanently deletes your account and everything that belongs to it, such as your recipes, drafts, books and stories, also for everyone else on the server. It can't be undone. If you want to keep your recipes, [export them](import-and-export.md#export) first.
+
+The last administrator of a server can't delete their account. If you don't know your password, ask an administrator to delete your account.

@@ -8,6 +8,7 @@ import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_icon_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_search/f_search_no_result.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -53,16 +54,23 @@ class _RecipeSearchState extends ConsumerState<StoryEditorItemRecipeSearch> {
         icon: Symbols.search_rounded,
       ),
       viewHintText: context.l10n.story_editor_item_recipe_search__search_hint,
-      viewLeading: M3EIconButton(
-        variant: .standard,
+      viewLeading: FSymbolButton(
         onPressed: close,
+        label: MaterialLocalizations.of(context).backButtonTooltip,
         icon: const Icon(Symbols.arrow_back_rounded),
       ),
+      // Its label can't be translated, and it doesn't clear the results
+      showViewClearButton: false,
       viewTrailing: [
-        M3EIconButton(
-          variant: .standard,
-          onPressed: _reset,
-          icon: const Icon(Symbols.close_rounded),
+        ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) => _controller.text.isEmpty
+              ? const SizedBox.shrink()
+              : FSymbolButton(
+                  onPressed: _reset,
+                  label: context.l10n.btn_clear,
+                  icon: const Icon(Symbols.close_rounded),
+                ),
         ),
       ],
       viewBuilder: (_) => Consumer(
@@ -88,6 +96,8 @@ class _RecipeSearchState extends ConsumerState<StoryEditorItemRecipeSearch> {
                     title: Text(suggestion.label),
                     leading: const Icon(Symbols.book_rounded),
                     onTap: () {
+                      // Otherwise, the search covers the message if saving fails
+                      close();
                       widget.onTap(suggestion.id);
                     },
                   );

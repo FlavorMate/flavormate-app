@@ -16,12 +16,16 @@ class FLazySliverList<T> extends ConsumerStatefulWidget {
 
   final Widget Function(T data, int index, bool first, bool last) itemBuilder;
 
+  /// Shown if the list was loaded, but has no items.
+  final Widget? onEmpty;
+
   const FLazySliverList({
     required super.key,
     required this.provider,
     required this.pageProvider,
     required this.scrollController,
     required this.itemBuilder,
+    this.onEmpty,
   });
 
   @override
@@ -55,6 +59,8 @@ class _FLazySliverList<T> extends ConsumerState<FLazySliverList<T>>
             index == items.length - 1,
           ),
         ),
+        if (!loadingInProgress && items.isEmpty && widget.onEmpty != null)
+          SliverToBoxAdapter(child: widget.onEmpty),
         if (loadingInProgress)
           const SliverPadding(
             padding: .all(PADDING),

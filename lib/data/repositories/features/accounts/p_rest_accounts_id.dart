@@ -32,7 +32,7 @@ class PRestAccountsId extends _$PRestAccountsId {
       id: id,
     );
 
-    if (ref.mounted) {
+    if (ref.mounted && !response.hasError) {
       ref.invalidateSelf();
     }
 
@@ -51,7 +51,7 @@ class PRestAccountsId extends _$PRestAccountsId {
 
     final response = await client.postAccountsIdAvatar(id: id, file: file);
 
-    if (ref.mounted) {
+    if (ref.mounted && !response.hasError) {
       ref.invalidateSelf();
     }
 
@@ -68,7 +68,7 @@ class PRestAccountsId extends _$PRestAccountsId {
       form: form,
     );
 
-    if (ref.mounted) {
+    if (ref.mounted && !response.hasError) {
       ref.invalidateSelf();
     }
 

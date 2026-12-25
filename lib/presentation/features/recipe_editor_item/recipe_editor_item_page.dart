@@ -53,6 +53,7 @@ class _RecipeEditorItemPageState extends ConsumerState<RecipeEditorItemPage> {
       floatingActionButtonBuilder: (context, data) => M3EFab(
         size: .regular,
         onPressed: () => openPreview(context, data),
+        tooltip: context.l10n.btn_continue,
         icon: const Icon(Symbols.chevron_right_rounded),
       ),
       builder: (_, data) => SafeArea(
@@ -248,13 +249,29 @@ class _RecipeEditorItemPageState extends ConsumerState<RecipeEditorItemPage> {
     );
   }
 
+  /// The titles of the tiles that have to be completed before publishing.
+  List<String> getMissing(BuildContext context, RecipeDraftFullDto draft) => [
+    if (draft.commonProgress < 1) context.l10n.recipe_editor_item_page__common,
+    if (draft.servingProgress < 1)
+      context.l10n.recipe_editor_item_page__serving,
+    if (draft.durationProgress < 1)
+      context.l10n.recipe_editor_item_page__durations,
+    if (draft.ingredientsProgress < 1)
+      context.l10n.recipe_editor_item_page__ingredient_groups,
+    if (draft.instructionsProgress < 1)
+      context.l10n.recipe_editor_item_page__instruction_groups,
+    if (draft.courseProgress < 1) context.l10n.recipe_editor_item_page__course,
+    if (draft.dietProgress < 1) context.l10n.recipe_editor_item_page__diet,
+  ];
+
   Future<void> openPreview(
     BuildContext context,
     RecipeDraftFullDto draft,
   ) async {
-    if (!draft.isValid) {
+    final missing = getMissing(context, draft);
+    if (missing.isNotEmpty) {
       context.showTextSnackBar(
-        context.l10n.recipe_editor_item_page__not_complete,
+        context.l10n.recipe_editor_item_page__not_complete(missing.join(', ')),
       );
       return;
     }

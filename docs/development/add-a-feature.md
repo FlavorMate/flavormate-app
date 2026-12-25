@@ -133,6 +133,6 @@ Use it to hide everything that leads to the feature. The features are only loade
 
 ## Before you open a pull request
 
-- Run `dart format lib test` and `flutter analyze`.
+- Run `dart format lib test`, `flutter analyze` and the [flow tests](flow-tests.md).
 - If one of the [screenshots](screenshots.md) shows the page, update its test case.
 - Describe the feature in this documentation.

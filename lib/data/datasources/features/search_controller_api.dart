@@ -20,8 +20,9 @@ class SearchControllerApi extends ControllerApi {
     OrderDirection? orderDirection,
   }) async {
     final response = await get(
-      url: '$_root/${Uri.encodeComponent(searchTerm)}',
+      url: _root,
       queryParameters: {
+        'query': searchTerm,
         'language': language,
         'filter': filter.map((it) => it.name).join(','),
         'page': page,

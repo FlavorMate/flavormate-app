@@ -149,9 +149,10 @@ class _RecipesItemSaveInBookDialogState
                                       .categories_page__recipe_counter(
                                         item.recipeCount,
                                       ),
-                                  onTap: () => toggleRecipeInBook(
+                                  onTap: () => setRecipeInBook(
                                     item.id,
                                     widget.recipe.id,
+                                    inBook: data.data != true,
                                   ),
                                 ),
                               );
@@ -174,11 +175,20 @@ class _RecipesItemSaveInBookDialogState
     return await ref.read(provider.notifier).isRecipeInBook(bookId, recipeId);
   }
 
-  Future<void> toggleRecipeInBook(
+  Future<void> setRecipeInBook(
     String bookId,
-    String recipeId,
-  ) async {
-    await ref.read(provider.notifier).toggleRecipeInBook(bookId, recipeId);
+    String recipeId, {
+    required bool inBook,
+  }) async {
+    final response = await ref
+        .read(provider.notifier)
+        .setRecipeInBook(bookId, recipeId, inBook: inBook);
+
+    if (!mounted) return;
+
+    if (response.hasError) {
+      context.showErrorSnackBar(context.l10n.common__save_on_error);
+    }
 
     resetLazyList(() => ref.read(widget.pageProvider.notifier).reset());
   }

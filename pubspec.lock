@@ -386,7 +386,7 @@ packages:
     source: hosted
     version: "2.0.6"
   file_picker_platform_interface:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: file_picker_platform_interface
       sha256: "0c45fa9950b79f5c1f0a0c35e3287ebe7ec72e2ab7649ed6412a6d9e44e6fed4"
@@ -442,7 +442,7 @@ packages:
     source: hosted
     version: "0.9.5+2"
   file_selector_platform_interface:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: file_selector_platform_interface
       sha256: "35e0bd61ebcdb91a3505813b055b09b79dfdc7d0aee9c09a7ba59ae4bb13dc85"
@@ -758,7 +758,7 @@ packages:
     source: hosted
     version: "0.2.2+1"
   image_picker_platform_interface:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: image_picker_platform_interface
       sha256: "2dee4b4e3be429db71472c9c559c981498070a61af1ba82e0e4986fc5dadc042"
@@ -1546,14 +1546,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.3"
-  websocket_universal:
-    dependency: "direct main"
-    description:
-      name: websocket_universal
-      sha256: e450f6b316104f782b51a741eae818d05a0882a46fd1eab5ad19a4f1af9190f4
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.4.0"
   win32:
     dependency: transitive
     description:
@@ -1595,7 +1587,7 @@ packages:
     source: hosted
     version: "7.0.1"
   yaml:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: yaml
       sha256: f67cdd8e07d3c6329146aaef1ba043542b3134c12489f553ca9a7435d1068aea

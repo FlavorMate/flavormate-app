@@ -13,20 +13,17 @@ class PRecipeEditorItemTags extends _$PRecipeEditorItemTags {
     return ref.watch(_parentProvider.selectAsync((data) => data.tags));
   }
 
-  Future<bool> addTag(String label) async {
-    if (state.value!.any((tag) => tag == label)) return true;
-
-    final list = state.value!.toList();
-    list.add(label);
-
-    return await ref.read(_parentProvider.notifier).setForm({'tags': list});
+  Future<bool> setTags(List<String> tags) async {
+    return await ref.read(_parentProvider.notifier).setForm({
+      'tags': tags,
+    }, retry: false);
   }
 
-  Future<bool> deleteTag(String draft) async {
-    final list = state.value!.toList();
-
-    list.remove(draft);
-
-    return await ref.read(_parentProvider.notifier).setForm({'tags': list});
+  /// Completes when the tags are up to date again after saving them.
+  Future<void> waitForReload() async {
+    // This provider only notices that the draft is outdated after it was reloaded, until
+    // then its own future contains the old tags
+    await ref.read(_parentProvider.future);
+    if (ref.mounted) await future;
   }
 }

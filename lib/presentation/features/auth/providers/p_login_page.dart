@@ -9,6 +9,7 @@ import 'package:flavormate/data/models/core/auth/tokens_dto.dart';
 import 'package:flavormate/data/models/shared/models/api_response.dart';
 import 'package:flavormate/data/repositories/core/server/p_server_compatibility.dart';
 import 'package:flavormate/data/repositories/core/server/p_server_features.dart';
+import 'package:flavormate/data/repositories/core/server/p_server_version.dart';
 import 'package:flavormate/presentation/features/auth/models/login_page_wrapper.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -53,6 +54,7 @@ class PLoginPage extends _$PLoginPage {
 
   void invalidate() {
     ref.invalidate(pServerFeaturesProvider);
+    ref.invalidate(pServerVersionProvider);
     ref.invalidate(pServerCompatibilityProvider);
     ref.invalidate(pOIDCProvider);
     ref.invalidateSelf();

@@ -11,7 +11,7 @@ class FProviderPage<T> extends ConsumerWidget {
   final ProviderListenable<AsyncValue<T>> provider;
   final Widget Function(BuildContext, T) builder;
   final Widget Function(BuildContext, T)? bottomNavigationBarBuilder;
-  final Widget Function(BuildContext, T)? floatingActionButtonBuilder;
+  final Widget? Function(BuildContext, T)? floatingActionButtonBuilder;
   final FloatingActionButtonLocation? floatingActionButtonLocation;
   final PreferredSizeWidget Function(BuildContext, T)? appBarBuilder;
   final FEmptyMessage onError;

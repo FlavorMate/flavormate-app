@@ -12,6 +12,10 @@ class ApiResponse<T> with ApiResponseMappable {
 
   bool get hasError => error != null;
 
+  /// Whether the server didn't answer at all. Loading something again would fail
+  /// too and replace what is shown by an error.
+  bool get isUnreachable => error?.isUnreachable ?? false;
+
   const ApiResponse(this.data, this.error);
 
   factory ApiResponse.fromData(T? data) {

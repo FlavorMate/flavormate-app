@@ -1,7 +1,8 @@
 name: FlavorMate build workflow
+# Called by the test workflow for v* tags, so that releases and dev builds share its run
+# number, which is used as the build number
 on:
-  push:
-    tags: [ v* ]
+  workflow_call:
 
 env:
   FLUTTER_VERSION: 3.50.0
@@ -10,7 +11,34 @@ env:
   IMAGE_NAME: ${{ github.repository_owner }}/flavormate-webapp
 
 jobs:
+  # Stops the release before anything is built or published
+  check-version:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compare version with the previous release
+        run: |
+          version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' pubspec.yaml)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the version in pubspec.yaml is $version"
+            exit 1
+          fi
+
+          tags=$(git ls-remote --tags --refs origin 'v*')
+          previous=$(echo "$tags" | sed 's|.*refs/tags/v||' | grep -vxF "$version" | sort -V | tail -n 1)
+          highest=$(printf '%s\n' "$previous" "$version" | sort -V | tail -n 1)
+          if [ "$highest" != "$version" ]; then
+            echo "::error::Version $version is not higher than the previous release $previous"
+            exit 1
+          fi
+
+          echo "Version $version is higher than the previous release $previous"
+
   build-android:
+    needs:
+      - check-version
     runs-on: ubuntu-latest
 
     steps:
@@ -48,10 +76,10 @@ jobs:
         run: dart run build_runner build -d
 
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --build-number=${{ github.run_number }}
 
       - name: Build AppBundle
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --build-number=${{ github.run_number }}
 
       - name: Install ruby
         uses: ruby/setup-ruby@v1
@@ -87,6 +115,8 @@ jobs:
           rm -f android/key.properties
 
   build-ios:
+    needs:
+      - check-version
     runs-on: macos-26
 
     steps:
@@ -111,7 +141,7 @@ jobs:
         run: dart run build_runner build -d
 
       - name: Generate Flutter configs
-        run: flutter build ios --config-only
+        run: flutter build ios --config-only --build-number=${{ github.run_number }}
 
       - name: Install ruby dependencies
         working-directory: ios/
@@ -127,7 +157,9 @@ jobs:
           APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
           APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
 
-  build-macos-testflight:
+  build-macos:
+    needs:
+      - check-version
     runs-on: macos-26
 
     steps:
@@ -152,48 +184,7 @@ jobs:
         run: dart run build_runner build -d
 
       - name: Generate Flutter configs
-        run: flutter build macos --config-only
-
-      - name: Install ruby dependencies
-        working-directory: macos/
-        run: bundle install
-
-      - name: Build and deploy to Testflight
-        working-directory: macos/
-        run: bundle exec fastlane deployTestflight
-        env:
-          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
-          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
-          APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
-          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
-          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
-
-  build-macos-executable:
-    runs-on: macos-26
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set Up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: ${{ env.RUBY_VERSION }}
-          bundler-cache: true
-
-      - name: Set Up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: "stable"
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Generate sources
-        run: dart run build_runner build -d
-
-      - name: Generate Flutter configs
-        run: flutter build macos --config-only
+        run: flutter build macos --config-only --build-number=${{ github.run_number }}
 
       - name: Install ruby dependencies
         working-directory: macos/
@@ -218,7 +209,19 @@ jobs:
             macos/build/notarized_app/FlavorMate.app.zip
           retention-days: 1
 
+      - name: Build and deploy to Testflight
+        working-directory: macos/
+        run: bundle exec fastlane deployTestflight
+        env:
+          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
+          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
+          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+
   build-webapp:
+    needs:
+      - check-version
     runs-on: ubuntu-latest
 
     permissions:
@@ -249,7 +252,7 @@ jobs:
         run: dart run build_runner build -d
 
       - name: Build Web
-        run: flutter build web --wasm --release --web-content-hash --no-deprecated-js-interop
+        run: flutter build web --wasm --release --web-content-hash --no-deprecated-js-interop --build-number=${{ github.run_number }}
 
       - name: Prepare web archive
         run: |
@@ -320,6 +323,8 @@ jobs:
           package: flavormate-webapp
 
   build-windows:
+    needs:
+      - check-version
     runs-on: windows-latest
 
     steps:
@@ -344,7 +349,7 @@ jobs:
         run: dart run build_runner build -d
 
       - name: Build windows app
-        run: flutter build windows --release
+        run: flutter build windows --release --build-number=${{ github.run_number }}
 
       - name: Prepare windows Setup
         run: |
@@ -371,8 +376,7 @@ jobs:
     needs:
       - build-android
       - build-ios
-      - build-macos-testflight
-      - build-macos-executable
+      - build-macos
       - build-webapp
       - build-windows
 

@@ -1,3 +1,4 @@
+import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/settings/p_settings_image_mode.dart';
 import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
@@ -73,10 +74,14 @@ class FContentImageCard extends ConsumerWidget {
                   type: .secure,
                 ),
 
-                GestureDetector(
-                  onTap: onTap,
-                  child: const MouseRegion(
-                    cursor: SystemMouseCursors.click,
+                Semantics(
+                  button: true,
+                  label: context.l10n.common__show_picture,
+                  child: GestureDetector(
+                    onTap: onTap,
+                    child: const MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                    ),
                   ),
                 ),
 

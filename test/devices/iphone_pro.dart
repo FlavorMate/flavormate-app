@@ -60,9 +60,12 @@ class _IPhoneFrame extends StatelessWidget {
               ),
             ),
           ),
-          Image.asset(
-            'device_frames/insert/iPhone_17_Pro.png',
-            bundle: assets,
+          // Covers the whole app, so it must not catch taps
+          IgnorePointer(
+            child: Image.asset(
+              'device_frames/insert/iPhone_17_Pro.png',
+              bundle: assets,
+            ),
           ),
         ],
       ),

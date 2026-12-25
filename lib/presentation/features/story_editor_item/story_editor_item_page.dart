@@ -15,6 +15,7 @@ import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_save_state.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/features/story_editor_item/widgets/story_editor_item_recipe_search.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,6 +93,7 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
       floatingActionButtonBuilder: (_, data) => M3EFab(
         size: .regular,
         onPressed: () => showPreview(context, data),
+        tooltip: context.l10n.btn_continue,
         icon: const Icon(Symbols.arrow_forward_rounded),
       ),
       builder: (_, data) => FResponsive(
@@ -116,8 +118,7 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
                       Positioned(
                         top: 8,
                         right: 8,
-                        child: M3EIconButton(
-                          variant: .standard,
+                        child: FSymbolButton(
                           decoration: .new(
                             backgroundColor: .all(
                               context.colorScheme.primaryContainer,
@@ -127,6 +128,7 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
                             ),
                           ),
                           onPressed: () => setRecipe(null),
+                          label: context.l10n.btn_delete,
                           icon: const Icon(Symbols.delete_rounded),
                         ),
                       ),
@@ -171,16 +173,29 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
         ),
       ),
       onError: FEmptyMessage(
-        title: context.l10n.story_editor_item_page__recipe_on_error,
+        title: context.l10n.story_editor_item_page__on_error,
         icon: IconConstants.errorIcon,
       ),
     );
   }
 
+  /// The names of everything that has to be filled in before publishing.
+  List<String> getMissing(BuildContext context, StoryDraftDto draft) => [
+    if (draft.recipe == null) context.l10n.story_editor_item_page__recipe,
+    if (UValidator.isEmpty(_labelController.text))
+      context.l10n.story_editor_item_page__label,
+    if (UValidator.isEmpty(_contentController.text))
+      context.l10n.story_editor_item_page__content,
+  ];
+
   Future<void> showPreview(BuildContext context, StoryDraftDto draft) async {
-    if (draft.recipe == null || !_formKey.currentState!.validate()) {
+    // Marks the empty fields
+    _formKey.currentState!.validate();
+
+    final missing = getMissing(context, draft);
+    if (missing.isNotEmpty) {
       context.showTextSnackBar(
-        context.l10n.story_editor_item_page__not_complete,
+        context.l10n.story_editor_item_page__not_complete(missing.join(', ')),
       );
       return;
     }

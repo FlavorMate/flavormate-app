@@ -41,6 +41,7 @@ nav = [
     { "Themes and app icons" = "development/appearance.md" },
     { "Translations" = "development/translations.md" },
     { "Add a feature" = "development/add-a-feature.md" },
+    { "Flow tests" = "development/flow-tests.md" },
     { "Screenshots" = "development/screenshots.md" },
     { "Releases" = "development/releases.md" },
     { "Documentation" = "development/documentation.md" },

@@ -1,5 +1,6 @@
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/features/accounts/account_dto.dart';
+import 'package:flavormate/data/models/shared/models/api_response.dart';
 import 'package:flavormate/data/repositories/features/accounts/p_rest_accounts_id.dart';
 import 'package:flavormate/presentation/common/dialogs/avatar/dialogs/avatar_dialog.dart';
 import 'package:flavormate/presentation/common/dialogs/avatar/models/avatar_dialog_result.dart';
@@ -21,12 +22,19 @@ abstract class AvatarUtils {
       dialog: const AvatarDialog(),
     );
 
-    if (response == null) return;
+    if (response == null || !context.mounted) return;
 
     final provider = pRestAccountsIdProvider(account.id);
 
     if (response == .Delete) {
-      await ref.read(provider.notifier).deleteAvatar();
+      context.showLoadingDialog();
+
+      final result = await ref.read(provider.notifier).deleteAvatar();
+
+      if (!context.mounted) return;
+      context.pop();
+
+      _showResult(context, result);
     } else if (response == .Change) {
       final XFile? image = await ImagePicker().pickImage(
         source: ImageSource.gallery,
@@ -42,15 +50,15 @@ abstract class AvatarUtils {
       if (!context.mounted) return;
       context.pop();
 
-      if (!result.hasError) {
-        context.showTextSnackBar(
-          context.l10n.avatar_utils__change_avatar_success,
-        );
-      } else {
-        context.showTextSnackBar(
-          context.l10n.avatar_utils__change_avatar_failure,
-        );
-      }
+      _showResult(context, result);
     }
+  }
+
+  static void _showResult(BuildContext context, ApiResponse<void> result) {
+    context.showTextSnackBar(
+      result.hasError
+          ? context.l10n.avatar_utils__change_avatar_failure
+          : context.l10n.avatar_utils__change_avatar_success,
+    );
   }
 }

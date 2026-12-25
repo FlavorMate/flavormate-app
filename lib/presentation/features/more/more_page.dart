@@ -21,7 +21,11 @@ class MorePage extends ConsumerWidget {
     final storiesEnabled = ref.watch(pFeatureStoryProvider);
     final importEnabled = ref.watch(pFeatureImportProvider);
     final exportEnabled = ref.watch(pFeatureExportProvider);
-    final user = ref.watch(pRestAccountsSelfProvider).requireValue;
+
+    // Null while loading, or if loading failed
+    final user = ref.watch(pRestAccountsSelfProvider).value;
+    final canImport = importEnabled && (user?.canImport ?? false);
+    final canExport = exportEnabled && (user?.canExport ?? false);
 
     return Scaffold(
       appBar: FAppBar(
@@ -71,12 +75,11 @@ class MorePage extends ConsumerWidget {
               ],
             ),
 
-            if ((user.canExport && exportEnabled) ||
-                (user.canImport && importEnabled))
+            if (canExport || canImport)
               FTileGroup(
                 title: context.l10n.more_page__import_export__title,
                 items: [
-                  if (user.canImport && importEnabled)
+                  if (canImport)
                     FTile(
                       label:
                           context.l10n.more_page__import_export__import_title,
@@ -89,7 +92,7 @@ class MorePage extends ConsumerWidget {
                       onTap: () => context.routes.recipeImport(),
                     ),
 
-                  if (user.canExport && exportEnabled)
+                  if (canExport)
                     FTile(
                       label:
                           context.l10n.more_page__import_export__export_title,
@@ -103,7 +106,7 @@ class MorePage extends ConsumerWidget {
                     ),
                 ],
               ),
-            if (user.isAdmin == true)
+            if (user?.isAdmin ?? false)
               FTileGroup(
                 title: context.l10n.more_page__admin_title,
                 items: [

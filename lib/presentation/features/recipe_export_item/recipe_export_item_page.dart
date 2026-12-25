@@ -127,6 +127,12 @@ class _RecipeExportItemPageState extends ConsumerState<RecipeExportItemPage>
                     ),
                     pageProvider: widget.recipePageProvider,
                     scrollController: _scrollController,
+                    onEmpty: FEmptyMessage(
+                      title: context
+                          .l10n
+                          .recipe_export_item_page__recipes_on_empty,
+                      icon: IconConstants.emptyIcon,
+                    ),
                     itemBuilder: (data, index, first, last) {
                       final selected = _selected.contains(data.id);
                       return FTile.manual(
@@ -218,21 +224,34 @@ class _RecipeExportItemPageState extends ConsumerState<RecipeExportItemPage>
   void addAll() async {
     context.showLoadingDialog();
 
-    final allRecipes = await ref.read(
-      pRestRecipesProvider(
-        widget.recipePageId,
-        orderBy: orderBy,
-        orderDirection: orderDirection,
-        pageSize: -1,
-      ).future,
-    );
+    List<String>? allRecipes;
+    try {
+      final response = await ref.read(
+        pRestRecipesProvider(
+          widget.recipePageId,
+          orderBy: orderBy,
+          orderDirection: orderDirection,
+          pageSize: -1,
+        ).future,
+      );
+      allRecipes = response.data.map((it) => it.id).toList();
+    } catch (_) {
+      allRecipes = null;
+    }
 
     if (!mounted) return;
     context.pop();
 
+    if (allRecipes == null) {
+      context.showErrorSnackBar(
+        context.l10n.recipe_export_item_page__recipes_on_error,
+      );
+      return;
+    }
+
     setState(() {
       _selected.clear();
-      _selected.addAll(allRecipes.data.map((it) => it.id));
+      _selected.addAll(allRecipes!);
     });
   }
 

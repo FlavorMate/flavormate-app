@@ -18,10 +18,12 @@ import 'package:flavormate/presentation/common/widgets/f_circle_avatar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_lazy_table.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_actions_dialog.dart';
 import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_new_account_dialog.dart';
 import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_password_dialog.dart';
+import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_roles_dialog.dart';
 import 'package:flavormate/presentation/features/administration/account_management/enums/administration_account_management_actions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -69,9 +71,9 @@ class _AccountManagementPageState
         scrollController: _scrollController,
         title: context.l10n.administration_account_management_page__title,
         actions: [
-          M3EIconButton(
-            variant: .standard,
+          FSymbolButton(
             onPressed: handleFilterDialog,
+            label: context.l10n.btn_filter,
             icon: const Icon(Symbols.filter_alt_rounded),
           ),
         ],
@@ -79,6 +81,7 @@ class _AccountManagementPageState
       floatingActionButton: M3EFab(
         size: .regular,
         onPressed: createAccount,
+        tooltip: context.l10n.btn_add,
         icon: const Icon(Symbols.add_rounded),
       ),
       body: SafeArea(
@@ -238,10 +241,13 @@ class _AccountManagementPageState
         await changeAvatar(account);
         break;
       case AdministrationAccountManagementActions.Enable:
-        await toggleActiveState(account);
+        await setActiveState(account, enabled: !account.enabled);
         break;
       case AdministrationAccountManagementActions.ResetPassword:
         await setPassword(account);
+        break;
+      case AdministrationAccountManagementActions.Roles:
+        await setRoles(account, isCurrent: isCurrent);
         break;
       case AdministrationAccountManagementActions.Delete:
         await deleteAccount(account);
@@ -314,45 +320,77 @@ class _AccountManagementPageState
     }
   }
 
-  Future<void> toggleActiveState(AccountFullDto account) async {
+  Future<void> setActiveState(
+    AccountFullDto account, {
+    required bool enabled,
+  }) async {
     context.showLoadingDialog();
     final response = await ref
         .read(provider.notifier)
-        .toggleActiveState(account.id);
+        .setActiveState(account.id, enabled: enabled);
 
     if (!mounted) return;
     context.pop();
 
     if (response.hasError) {
       context.showErrorSnackBar(context.l10n.common__save_on_error);
+    } else {
+      context.showTextSnackBar(
+        enabled
+            ? context.l10n
+                  .administration_account_management_page__enable_success(
+                    account.displayName,
+                  )
+            : context.l10n
+                  .administration_account_management_page__disable_success(
+                    account.displayName,
+                  ),
+      );
+    }
+  }
+
+  Future<void> setRoles(
+    AccountFullDto account, {
+    required bool isCurrent,
+  }) async {
+    final changes = await AdministrationAccountManagementRolesDialog.openDialog(
+      context,
+      account: account,
+      isCurrent: isCurrent,
+    );
+
+    if (changes == null || changes.isEmpty || !mounted) return;
+
+    context.showLoadingDialog();
+
+    final response = await ref
+        .read(provider.notifier)
+        .setRoles(account.id, changes);
+
+    if (!mounted) return;
+    context.pop();
+
+    if (response.hasError) {
+      context.showErrorSnackBar(context.l10n.common__save_on_error);
+    } else {
+      context.showTextSnackBar(
+        context.l10n.administration_account_management_page__roles_success(
+          account.displayName,
+        ),
+      );
     }
   }
 
   Future<void> createAccount() async {
-    final form =
+    final created =
         await AdministrationAccountManagementNewAccountDialog.openDialog(
           context,
+          onSubmit: (form) => ref.read(provider.notifier).createAccount(form),
         );
 
-    if (form == null || !mounted) return;
+    if (created != true || !mounted) return;
 
-    context.showLoadingDialog();
-
-    final result = await ref.read(provider.notifier).createAccount(form);
-
-    if (result.hasError) {
-      if (!mounted) return;
-      context.pop();
-      context.showTextSnackBar(
-        context.l10n.recipes_item_page__create_failure,
-      );
-    } else {
-      if (!mounted) return;
-      context.pop();
-      context.showTextSnackBar(
-        context.l10n.recipes_item_page__create_success,
-      );
-    }
+    context.showTextSnackBar(context.l10n.recipes_item_page__create_success);
   }
 
   Future<void> openAccount(AccountFullDto account) async {

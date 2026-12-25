@@ -3,6 +3,7 @@ enum AdministrationAccountManagementActions {
   Avatar,
   Enable,
   ResetPassword,
+  Roles,
   Delete,
   Open,
 }

@@ -76,6 +76,7 @@ class FTileGroup extends StatelessWidget {
     required FTile item,
     bool disabled = false,
   }) {
+    final isDisabled = disabled || item.disabled;
     final theme = M3ETheme.of(context).listTheme.cardList;
     final single = first && last;
 
@@ -96,11 +97,11 @@ class FTileGroup extends StatelessWidget {
     return M3ECard(
       variant: .filled,
       elevation: 0,
-      color: disabled
+      color: isDisabled
           ? context.colorScheme.surfaceContainerHighest
           : backgroundColor ?? context.colorScheme.surfaceContainer,
       borderRadius: borderRadius,
-      onPressed: disabled ? null : item.onTap,
+      onPressed: isDisabled ? null : item.onTap,
       padding: const .symmetric(
         horizontal: PADDING * 0.75,
         vertical: PADDING * 0.75,

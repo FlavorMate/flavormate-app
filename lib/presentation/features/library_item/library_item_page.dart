@@ -11,13 +11,14 @@ import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/mixins/f_order_mixin.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_lazy_sliver_grid.dart';
+import 'package:flavormate/presentation/common/slivers/f_provider_state_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_content_side_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_menu_anchor.dart';
-import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
-import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
+import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/features/library_item/dialogs/edit_book_dialog.dart';
 import 'package:flavormate/presentation/features/library_item/providers/p_library_item.dart';
 import 'package:flavormate/presentation/features/library_item/widgets/library_item_info_header.dart';
@@ -62,130 +63,138 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
 
   @override
   Widget build(BuildContext context) {
-    return FProviderStruct(
+    return FProviderPage(
       provider: widget.provider,
       onError: FEmptyMessage(
         title: context.l10n.library_item_page__on_error,
         icon: IconConstants.errorIcon,
       ),
-      builder: (context, data) => Scaffold(
-        appBar: FAppBar(
-          title: data.book.label,
-          scrollController: _scrollController,
-          actions: [
-            M3EIconButton(
-              variant: .standard,
-              icon: const Icon(Symbols.filter_alt_rounded),
-              onPressed: handleFilterDialog,
-            ),
+      appBarBuilder: (context, data) => FAppBar(
+        title: data.book.label,
+        scrollController: _scrollController,
+        actions: [
+          FSymbolButton(
+            label: context.l10n.btn_filter,
+            icon: const Icon(Symbols.filter_alt_rounded),
+            onPressed: handleFilterDialog,
+          ),
 
-            if (data.isOwner || data.isAdmin)
-              FMenuAnchor(
-                children: [
-                  M3EMenuEntry(
-                    leading: const Icon(Symbols.share_rounded),
-                    label: data.book.visible
-                        ? context.l10n.library_item_page__unshare
-                        : context.l10n.library_item_page__share,
-                    onPressed: () =>
-                        toggleVisibility(context, ref, !data.book.visible),
-                  ),
-                  M3EMenuEntry(
-                    leading: const Icon(Symbols.edit_rounded),
-                    label: context.l10n.btn_edit,
-                    onPressed: () => changeLabel(context, ref, data.book.label),
-                  ),
-                  M3EMenuEntry(
-                    leading: const Icon(Symbols.delete_rounded),
-                    label: context.l10n.btn_delete,
-                    onPressed: () => deleteBook(context, ref),
-                    isDestructive: true,
-                  ),
-                ],
-              ),
-          ],
-        ),
-        floatingActionButton: data.isOwner
-            ? null
-            : M3EExtendedFab(
-                label: data.isSubscribed
-                    ? context.l10n.library_item_page__unsubscribe
-                    : context.l10n.library_item_page__subscribe,
-                icon: Icon(
-                  data.isSubscribed
-                      ? Symbols.heart_minus_rounded
-                      : Symbols.heart_plus_rounded,
+          if (data.isOwner || data.isAdmin)
+            FMenuAnchor(
+              children: [
+                M3EMenuEntry(
+                  leading: const Icon(Symbols.share_rounded),
+                  label: data.book.visible
+                      ? context.l10n.library_item_page__unshare
+                      : context.l10n.library_item_page__share,
+                  onPressed: () =>
+                      toggleVisibility(context, ref, !data.book.visible),
                 ),
-                onPressed: () => toggleSubscription(context, ref),
-              ),
-        body: SafeArea(
-          child: FProviderState(
-            onEmpty: FEmptyMessage(
-              title: context.l10n.library_item_page__recipes_on_empty,
-              icon: IconConstants.emptyIcon,
-            ),
-            onError: FEmptyMessage(
-              title: context.l10n.library_item_page__recipes_on_error,
-              icon: IconConstants.errorIcon,
-            ),
-            provider: recipeProvider,
-            child: CustomScrollView(
-              controller: _scrollController,
-              slivers: [
-                FConstrainedBoxSliver(
-                  maxWidth: FBreakpoint.mdValue,
-                  padding: const .all(PADDING),
-                  sliver: SliverMainAxisGroup(
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: LibraryItemInfoHeader(book: data.book),
-                      ),
-
-                      const FSizedBoxSliver(height: PADDING),
-
-                      FLazySliverGrid(
-                        key: orderKey,
-                        provider: recipeProvider,
-                        pageProvider: widget.pageRecipeProvider,
-                        scrollController: _scrollController,
-                        rowHeight: 96,
-                        itemBuilder:
-                            (
-                              item, {
-                              required index,
-                              required topLeft,
-                              required topRight,
-                              required bottomLeft,
-                              required bottomRight,
-                            }) => FContentSideCard(
-                              title: item.label,
-                              imageSelector: item.cover?.url,
-                              onTap: () => context.routes.recipesItem(item.id),
-                              topLeft: topLeft,
-                              topRight: topRight,
-                              bottomLeft: bottomLeft,
-                              bottomRight: bottomRight,
-                            ),
-                      ),
-
-                      // Padding to prevent fab hiding items
-                      if (!data.isOwner)
-                        const FSizedBoxSliver(height: kFabHeight + PADDING),
-                    ],
-                  ),
+                M3EMenuEntry(
+                  leading: const Icon(Symbols.edit_rounded),
+                  label: context.l10n.btn_edit,
+                  onPressed: () => changeLabel(context, ref, data.book.label),
+                ),
+                M3EMenuEntry(
+                  leading: const Icon(Symbols.delete_rounded),
+                  label: context.l10n.btn_delete,
+                  onPressed: () => deleteBook(context, ref),
+                  isDestructive: true,
                 ),
               ],
             ),
+        ],
+      ),
+      floatingActionButtonBuilder: (context, data) => data.isOwner
+          ? null
+          : M3EExtendedFab(
+              label: data.isSubscribed
+                  ? context.l10n.library_item_page__unsubscribe
+                  : context.l10n.library_item_page__subscribe,
+              icon: Icon(
+                data.isSubscribed
+                    ? Symbols.heart_minus_rounded
+                    : Symbols.heart_plus_rounded,
+              ),
+              onPressed: () => setSubscribed(context, ref, !data.isSubscribed),
+            ),
+      builder: (context, data) => CustomScrollView(
+        controller: _scrollController,
+        slivers: [
+          FConstrainedBoxSliver(
+            maxWidth: FBreakpoint.mdValue,
+            padding: const .all(PADDING),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: LibraryItemInfoHeader(book: data.book),
+                ),
+
+                const FSizedBoxSliver(height: PADDING),
+
+                FProviderStateSliver(
+                  provider: recipeProvider,
+                  onEmpty: FEmptyMessage(
+                    title: context.l10n.library_item_page__recipes_on_empty,
+                    // Only the owner can add recipes
+                    subtitle: data.isOwner
+                        ? context.l10n.library_item_page__recipes_on_empty_hint(
+                            context.l10n.f_recipe_layout__save_recipe,
+                          )
+                        : null,
+                    icon: IconConstants.emptyIcon,
+                  ),
+                  onError: FEmptyMessage(
+                    title: context.l10n.library_item_page__recipes_on_error,
+                    icon: IconConstants.errorIcon,
+                  ),
+                  child: FLazySliverGrid(
+                    key: orderKey,
+                    provider: recipeProvider,
+                    pageProvider: widget.pageRecipeProvider,
+                    scrollController: _scrollController,
+                    rowHeight: FContentSideCard.getHeight(context),
+                    itemBuilder:
+                        (
+                          item, {
+                          required index,
+                          required topLeft,
+                          required topRight,
+                          required bottomLeft,
+                          required bottomRight,
+                        }) => FContentSideCard(
+                          title: item.label,
+                          imageSelector: item.cover?.url,
+                          onTap: () => context.routes.recipesItem(item.id),
+                          topLeft: topLeft,
+                          topRight: topRight,
+                          bottomLeft: bottomLeft,
+                          bottomRight: bottomRight,
+                        ),
+                  ),
+                ),
+
+                // Padding to prevent fab hiding items
+                if (!data.isOwner)
+                  const FSizedBoxSliver(height: kFabHeight + PADDING),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  void toggleSubscription(BuildContext context, WidgetRef ref) async {
+  Future<void> setSubscribed(
+    BuildContext context,
+    WidgetRef ref,
+    bool subscribed,
+  ) async {
     context.showLoadingDialog();
 
-    final response = await ref.read(widget.provider.notifier).subscribeToBook();
+    final response = await ref
+        .read(widget.provider.notifier)
+        .setSubscribed(subscribed);
 
     if (!context.mounted) return;
     context.pop();
@@ -219,26 +228,14 @@ class _LibraryItemPageState extends ConsumerState<LibraryItemPage>
     WidgetRef ref,
     String current,
   ) async {
-    final response = await EditBookDialog.openDialog(context, label: current);
+    final renamed = await EditBookDialog.openDialog(
+      context,
+      label: current,
+      onSubmit: (label) => ref.read(widget.provider.notifier).setLabel(label),
+    );
 
-    if (!context.mounted || response == null || response == current) return;
-
-    context.showLoadingDialog();
-
-    final result = await ref.read(widget.provider.notifier).setLabel(response);
-
-    if (!context.mounted) return;
-    context.pop();
-
-    if (!result.hasError) {
-      context.showTextSnackBar(
-        context.l10n.library_item_page__edit_book_success,
-      );
-    } else {
-      context.showTextSnackBar(
-        context.l10n.library_item_page__edit_book_failure,
-      );
-    }
+    if (!context.mounted || renamed != true) return;
+    context.showTextSnackBar(context.l10n.library_item_page__edit_book_success);
   }
 
   Future<void> deleteBook(BuildContext context, WidgetRef ref) async {

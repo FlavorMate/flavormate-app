@@ -1,10 +1,13 @@
+import 'package:flavormate/core/apis/web_socket/live_connection.dart';
+import 'package:flavormate/core/apis/web_socket/u_web_socket.dart';
 import 'package:flavormate/core/auth/providers/p_auth.dart';
+import 'package:flavormate/core/auth/providers/p_auth_header.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_current_server.dart';
-import 'package:flavormate/core/utils/u_web_socket.dart';
 import 'package:flavormate/data/models/features/websockets/socket_common_type.dart';
+import 'package:flavormate/data/models/features/websockets/socket_common_updates.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:websocket_universal/websocket_universal.dart';
 
 part 'p_socket_common.g.dart';
 
@@ -13,52 +16,35 @@ class PSocketCommon extends _$PSocketCommon {
   static const _root = 'v3/websocket/common';
 
   @override
-  Stream<SocketCommonType> build() async* {
+  Stream<SocketCommonUpdates> build() {
     // Since auth in websockets is not supported in web, disable them here
-    if (kIsWeb || kIsWasm) {
-      yield .Empty;
-      return;
-    }
+    if (kIsWeb || kIsWasm) return .value(const SocketCommonUpdates());
 
     final server = ref.watch(pSPCurrentServerProvider)!;
-    final auth = ref.watch(pAuthProvider);
 
-    final wsUrl = UWebSocket.url(server, _root);
+    // Only connect again after a new login. The connection renews the token itself.
+    ref.watch(pAuthProvider.select((it) => it.sessionId));
 
-    /// 1. Create webSocket handler:
-    final textSocketHandler = IWebSocketHandler<String, String>.createClient(
-      wsUrl.toString(),
-      SocketSimpleTextProcessor(),
+    final connection = LiveConnection(
+      url: UWebSocket.url(server, _root),
+      authHeader: ref.read(pAuthHeaderProvider.notifier).authHeader,
     );
 
-    /// 3. Connect & send message:
-    await textSocketHandler.connect(
-      params: .new(headers: {'Authorization': 'Bearer ${auth.accessToken}'}),
+    ref.onDispose(connection.close);
+
+    connection.connect();
+
+    return SocketCommonUpdates.after(
+      connection.messages
+          .map(_parseMessage)
+          .where((it) => it != null)
+          .cast<SocketCommonType>(),
     );
-
-    ref.onDispose(() async {
-      await textSocketHandler.disconnect('manual disconnect');
-      textSocketHandler.close();
-    });
-
-    await for (final message in textSocketHandler.incomingMessagesStream) {
-      final parsedMessage = _parseMessage(message);
-
-      if (parsedMessage == null) continue;
-
-      yield parsedMessage;
-    }
   }
 
-  @override
-  bool updateShouldNotify(
-    AsyncValue<dynamic> previous,
-    AsyncValue<dynamic> next,
-  ) {
-    return true;
-  }
+  static SocketCommonType? _parseMessage(String? data) {
+    if (data == null) return .Reconnected;
 
-  static SocketCommonType? _parseMessage(String data) {
     try {
       return SocketCommonTypeMapper.fromValue(data);
     } catch (_) {

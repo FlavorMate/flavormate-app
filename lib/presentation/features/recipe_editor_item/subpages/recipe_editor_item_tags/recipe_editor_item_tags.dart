@@ -39,6 +39,10 @@ class _RecipeEditorItemTagsPageState
   final _formKey = GlobalKey<FormState>();
   final _tagController = TextEditingController();
 
+  /// Tags that are being saved. The provider only knows them after that.
+  List<String>? _changedTags;
+  int _saving = 0;
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -89,10 +93,15 @@ class _RecipeEditorItemTagsPageState
                           cursor: SystemMouseCursors.click,
                           child: GestureDetector(
                             onTap: addTag,
-                            child: const Icon(Symbols.add_rounded),
+                            child: Icon(
+                              Symbols.add_rounded,
+                              semanticLabel: context.l10n.btn_add,
+                            ),
                           ),
                         ),
                         onFieldSubmitted: (_) => addTag(),
+                        // Keeps the focus to add the next tag
+                        onEditingComplete: _tagController.clearComposing,
                         validators: (input) =>
                             UValidatorPresets.isNotEmpty(context, input),
                       ),
@@ -106,7 +115,7 @@ class _RecipeEditorItemTagsPageState
                       provider: widget.provider,
                       builder: (_, data) => FWrap(
                         children: [
-                          for (final tag in data)
+                          for (final tag in _changedTags ?? data)
                             M3EChip(
                               type: .input,
                               label: ('#$tag'),
@@ -129,17 +138,43 @@ class _RecipeEditorItemTagsPageState
     );
   }
 
+  List<String>? get _tags => _changedTags ?? ref.read(widget.provider).value;
+
   void addTag() {
     if (!_formKey.currentState!.validate()) return;
 
-    ref
-        .read(widget.provider.notifier)
-        .addTag(_tagController.text.toLowerCase());
+    final tags = _tags;
+    if (tags == null) return;
+
+    final tag = _tagController.text.toLowerCase();
+    if (!tags.contains(tag)) saveTags([...tags, tag]);
 
     _tagController.clear();
   }
 
-  void deleteTag(String draft) {
-    ref.read(widget.provider.notifier).deleteTag(draft);
+  void deleteTag(String tag) {
+    final tags = _tags;
+    if (tags == null) return;
+
+    saveTags(tags.where((it) => it != tag).toList());
+  }
+
+  /// If saving fails, `PSaveState` shows a message.
+  Future<void> saveTags(List<String> tags) async {
+    setState(() => _changedTags = tags);
+
+    _saving++;
+    await ref.read(widget.provider.notifier).setTags(tags);
+
+    // Wait for the reloaded draft, otherwise the old tags would appear for a moment
+    if (mounted) {
+      await ref
+          .read(widget.provider.notifier)
+          .waitForReload()
+          .onError((_, _) {});
+    }
+    _saving--;
+
+    if (mounted && _saving == 0) setState(() => _changedTags = null);
   }
 }

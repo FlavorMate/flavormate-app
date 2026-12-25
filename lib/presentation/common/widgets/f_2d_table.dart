@@ -196,33 +196,36 @@ class _FExpressiveTableViewState<T> extends State<FExpressiveTableView<T>> {
                 final absoluteRowIndex = vicinity.yIndex;
                 if (column.enableRowTap) {
                   return TableViewCell(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTapDown: (_) {
-                        if (_pressedRowIndex != absoluteRowIndex) {
-                          _safeSetState(
-                            () => _pressedRowIndex = absoluteRowIndex,
-                          );
-                        }
-                      },
-                      onTapUp: (_) {
-                        if (_pressedRowIndex != null) {
-                          _safeSetState(() => _pressedRowIndex = null);
-                        }
-                      },
-                      onTapCancel: () {
-                        if (_pressedRowIndex != null) {
-                          _safeSetState(() => _pressedRowIndex = null);
-                        }
-                      },
-                      onTap: () => widget.onRowTap?.call(rowIndex, item),
-                      child: cell,
+                    child: MergeSemantics(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapDown: (_) {
+                          if (_pressedRowIndex != absoluteRowIndex) {
+                            _safeSetState(
+                              () => _pressedRowIndex = absoluteRowIndex,
+                            );
+                          }
+                        },
+                        onTapUp: (_) {
+                          if (_pressedRowIndex != null) {
+                            _safeSetState(() => _pressedRowIndex = null);
+                          }
+                        },
+                        onTapCancel: () {
+                          if (_pressedRowIndex != null) {
+                            _safeSetState(() => _pressedRowIndex = null);
+                          }
+                        },
+                        onTap: () => widget.onRowTap?.call(rowIndex, item),
+                        child: cell,
+                      ),
                     ),
                   );
                 } else {
                   return TableViewCell(
                     child: GestureDetector(
                       onTap: () {},
+                      excludeFromSemantics: true,
                       behavior: HitTestBehavior.opaque,
                       child: cell,
                     ),

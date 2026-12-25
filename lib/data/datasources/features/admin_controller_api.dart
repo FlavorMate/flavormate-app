@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flavormate/core/constants/api_constants.dart';
 import 'package:flavormate/data/datasources/controller_api.dart';
 import 'package:flavormate/data/models/features/accounts/account_dto.dart';
 import 'package:flavormate/data/models/local/pageable_dto.dart';
+import 'package:flavormate/data/models/shared/enums/account_role.dart';
 import 'package:flavormate/data/models/shared/enums/order_by.dart';
 import 'package:flavormate/data/models/shared/enums/order_direction.dart';
 import 'package:flavormate/data/models/shared/models/account_create_form.dart';
@@ -47,7 +50,7 @@ class AdminControllerApi extends ControllerApi {
   }) async {
     return put(
       url: '$_root/account/$id',
-      data: newPassword,
+      data: jsonEncode({'password': newPassword}),
       mapper: ControllerApi.nullMapper,
     );
   }
@@ -62,9 +65,33 @@ class AdminControllerApi extends ControllerApi {
     );
   }
 
-  Future<ApiResponse<void>> toggleActiveState({required String id}) async {
+  Future<ApiResponse<void>> setActiveState({
+    required String id,
+    required bool enabled,
+  }) async {
     return await put(
       url: '$_root/account/$id/activeState',
+      data: jsonEncode({'enabled': enabled}),
+      mapper: ControllerApi.nullMapper,
+    );
+  }
+
+  Future<ApiResponse<void>> putRole({
+    required String id,
+    required AccountRole role,
+  }) async {
+    return await put(
+      url: '$_root/account/$id/roles/${role.name}',
+      mapper: ControllerApi.nullMapper,
+    );
+  }
+
+  Future<ApiResponse<void>> deleteRole({
+    required String id,
+    required AccountRole role,
+  }) async {
+    return await delete(
+      url: '$_root/account/$id/roles/${role.name}',
       mapper: ControllerApi.nullMapper,
     );
   }

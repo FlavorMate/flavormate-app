@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 extension EDateTime on DateTime {
-  DateTimeFormatterWrapper get formatter => DateTimeFormatterWrapper(this);
+  /// Formats the date in local time. The server sends all times in UTC.
+  DateTimeFormatterWrapper get formatter => DateTimeFormatterWrapper(toLocal());
 
   bool isSameDate(DateTime other) {
     return year == other.year && month == other.month && day == other.day;

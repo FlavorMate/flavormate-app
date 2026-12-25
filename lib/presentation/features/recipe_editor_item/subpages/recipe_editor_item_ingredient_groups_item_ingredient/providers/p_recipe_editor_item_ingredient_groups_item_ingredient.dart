@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flavormate/core/extensions/e_string.dart';
 import 'package:flavormate/core/utils/u_double.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_ingredient_group_dto.dart';
@@ -20,13 +21,17 @@ class PRecipeEditorItemIngredientGroupsItemIngredient
     String ingredientGroupId,
     String ingredientId,
   ) async {
-    return await ref.watch(
+    final previous = state.value;
+
+    final ingredient = await ref.watch(
       _parentProvider.selectAsync(
-        (group) => group.ingredients
-            .where((ingredient) => ingredient.id == ingredientId)
-            .first,
+        (group) =>
+            group.ingredients.firstWhereOrNull((it) => it.id == ingredientId),
       ),
     );
+
+    // After deleting the ingredient, its page is still open for a moment
+    return ingredient ?? previous ?? (throw StateError('Unknown ingredient'));
   }
 
   Future<bool> setLabel(String label) async {
@@ -68,6 +73,8 @@ class PRecipeEditorItemIngredientGroupsItemIngredient
 
     form['delete'] = true;
 
-    return await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref
+        .read(_parentProvider.notifier)
+        .updateChild(form, retry: false);
   }
 }

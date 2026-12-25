@@ -23,7 +23,8 @@ class PSearch extends _$PSearch with DebounceProvider {
     OrderBy? orderBy,
     OrderDirection? orderDirection,
   }) async {
-    if (search.isBlank) return PageableDto.empty();
+    // The server needs at least one filter
+    if (search.isBlank || filter.isEmpty) return PageableDto.empty();
 
     final page = ref.watch(pPageableStateProvider(PageableState.search.name));
 

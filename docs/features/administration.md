@@ -8,9 +8,10 @@ Select an account to see what you can do with it:
 - view or change its picture
 - enable or disable it
 - set a new password
+- change its roles
 - delete it
 
-You can't disable or delete your own account here.
+You can't disable or delete your own account here, or take away your own administrator role.
 
 ## Create an account
 
@@ -25,7 +26,17 @@ If your server allows registration, people can create accounts themselves. They 
 
 ## Set a new password
 
-Tell the person the new password yourself, because no email is sent. Devices that are already logged in stay logged in. To lock someone out, disable the account instead.
+Tell the person the new password yourself, because no email is sent. All devices of the account are logged out, within a few minutes (5 by default).
+
+## Change roles
+
+| Role          | Allows                                                                 |
+|---------------|------------------------------------------------------------------------|
+| Administrator | Managing accounts, and editing the recipes, books and stories of others |
+| Import        | [Importing recipes](import-and-export.md#import)                       |
+| Export        | [Exporting recipes](import-and-export.md#export)                       |
+
+New accounts can import and export. A change can take a few minutes to apply (5 by default) if the person is logged in.
 
 ## Disable an account
 

@@ -1,6 +1,7 @@
 import 'package:flavormate/core/constants/icon_constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/utils/u_riverpod.dart';
+import 'package:flavormate/presentation/common/dialogs/f_publish_conflict_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe.dart';
@@ -60,6 +61,7 @@ class _RecipeEditorPreviewPageState
       floatingActionButtonBuilder: (_, _) => M3EFab(
         size: .regular,
         onPressed: uploadRecipe,
+        tooltip: context.l10n.btn_publish,
         icon: const Icon(Symbols.upload_rounded),
       ),
       builder: (context, data) => FRecipe(
@@ -80,15 +82,19 @@ class _RecipeEditorPreviewPageState
     );
   }
 
-  void uploadRecipe() async {
+  Future<void> uploadRecipe({bool force = false}) async {
     context.showLoadingDialog();
 
-    final response = await ref.read(widget.provider.notifier).upload();
+    final response = await ref
+        .read(widget.provider.notifier)
+        .upload(force: force);
 
     if (!mounted) return;
     context.pop();
 
-    if (response.hasError) {
+    if (!force && response.error?.statusCode == 409) {
+      await handleConflict();
+    } else if (response.hasError) {
       context.showTextSnackBar(
         context.l10n.recipe_editor_item_preview_page__upload_failure,
       );
@@ -97,6 +103,37 @@ class _RecipeEditorPreviewPageState
       context.showTextSnackBar(
         context.l10n.recipe_editor_item_preview_page__upload_success,
       );
+    }
+  }
+
+  Future<void> handleConflict() async {
+    final action = await FPublishConflictDialog.openDialog(context);
+
+    if (!mounted) return;
+
+    switch (action) {
+      case .publishAnyway:
+        await uploadRecipe(force: true);
+      case .deleteDraft:
+        await deleteDraft();
+      case null:
+        break;
+    }
+  }
+
+  Future<void> deleteDraft() async {
+    context.showLoadingDialog();
+
+    final response = await ref.read(widget.provider.notifier).delete();
+
+    if (!mounted) return;
+    context.pop();
+
+    if (response.hasError) {
+      context.showTextSnackBar(context.l10n.recipe_editor_page__delete_error);
+    } else {
+      context.routes.home(replace: true);
+      context.showTextSnackBar(context.l10n.recipe_editor_page__delete_success);
     }
   }
 }

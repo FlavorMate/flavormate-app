@@ -37,7 +37,7 @@ class PRecipesItemPage extends _$PRecipesItemPage {
         .transferRecipe(accountId, newOwner);
   }
 
-  Future<ApiResponse<bool>> delete() async {
+  Future<ApiResponse<void>> delete() async {
     return await ref.read(pRestRecipesIdProvider(id).notifier).deleteRecipe();
   }
 

@@ -20,7 +20,7 @@ Without registration, ask an administrator to create an account for you.
 
 ## Reset your password
 
-If your server has password recovery enabled, enter your username, select **Continue** and then **Forgot password?**. Enter your email address and open the link you receive. This link is also only valid for a few minutes. If no email arrives, check your spam folder and whether you entered the address of your FlavorMate account.
+If your server has password recovery enabled, enter your username, select **Continue** and then **Forgot password?**. Enter your email address and open the link you receive. This link is also only valid for a few minutes. For security reasons, the app doesn't tell you whether an account with this address exists. If no email arrives, check your spam folder and whether you entered the address of your FlavorMate account.
 
 Otherwise, ask an administrator to [set a new password](../features/administration.md).
 
@@ -47,6 +47,6 @@ The app compares its version with the server's:
 
 | Difference      | Example           | Result |
 |-----------------|-------------------|--------|
-| Major version   | app 6.x, server 5.x | The app can't be used with this server |
-| Minor version   | app 6.3, server 6.2 | The app works, but some things may not |
-| Patch version   | app 6.3.7, server 6.3.1 | Fully compatible |
+| Major version   | app 7.x, server 6.x | The app can't be used with this server |
+| Minor version   | app 7.1, server 7.0 | The app works, but some things may not |
+| Patch version   | app 7.0.2, server 7.0.1 | Fully compatible |

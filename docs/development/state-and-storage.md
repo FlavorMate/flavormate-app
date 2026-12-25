@@ -28,6 +28,12 @@ Text fields need the stored value once, but must not be overwritten while someon
 | `ref.listenOnce(provider, …)` | Once, with the first value |
 | `URiverpod.listenManual(ref, provider, …)` | With every new value, but not while loading or after an error |
 
+## Save a draft
+
+The recipe and story editors save every change with `setForm()`, which only sends the changed fields. `PSaveState` sends the changes one after another and shows whether they are saved.
+
+If a change can't be saved, it is sent again after the next successful one, unless a newer value replaced it. This is right for text fields, which still show what was typed. Pass `retry: false` for changes that the user repeats, such as adding, deleting or moving something. Otherwise they would be done twice.
+
 ## App settings
 
 Settings are stored with [shared_preferences](https://pub.dev/packages/shared_preferences). Each one has a key in `SPKey` and a provider of its own:

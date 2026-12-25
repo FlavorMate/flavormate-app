@@ -6,12 +6,10 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_current_server.dart';
 import 'package:flavormate/data/models/core/version/version.dart';
-import 'package:flavormate/data/repositories/core/server/p_server_compatibility.dart';
-import 'package:flavormate/data/repositories/core/server/p_server_features.dart';
-import 'package:flavormate/data/repositories/features/units/p_rest_units.dart';
 import 'package:flavormate/presentation/common/widgets/f_logo.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
+import 'package:flavormate/presentation/features/splash/providers/p_splash_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/components/buttons/m3e_buttons.dart';
 import 'package:material_3_expressive/components/loading_indicator/m3e_loading_indicator.dart';
@@ -28,14 +26,9 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   @override
   void initState() {
     ref.listenManual(
-      pServerCompatibilityProvider,
+      pSplashPageProvider,
       (_, next) async => await next.when(
         data: (comparison) async {
-          if (!mounted) return;
-
-          await ref.read(pServerFeaturesProvider.future);
-          await ref.read(pRestUnitsProvider(pageSize: -1).future);
-
           if (!mounted) return;
           switch (comparison) {
             case VersionComparison.majorIncompatible:
@@ -62,7 +55,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
           if (next.isLoading) return;
           await Future.delayed(const Duration(seconds: 2));
           if (!mounted) return;
-          ref.invalidate(pServerCompatibilityProvider);
+          ref.read(pSplashPageProvider.notifier).retry();
         },
       ),
       fireImmediately: true,
@@ -77,14 +70,14 @@ class _SplashPageState extends ConsumerState<SplashPage> {
 
   @override
   Widget build(BuildContext context) {
-    final compatibilityState = ref.watch(pServerCompatibilityProvider);
+    final state = ref.watch(pSplashPageProvider);
 
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: AnimatedSwitcher(
             duration: const .new(milliseconds: 250),
-            child: compatibilityState.when(
+            child: state.when(
               data: (_) => _buildLoadingWidget(context),
               error: (error, _) => _buildErrorWidget(context, error),
               loading: () => _buildLoadingWidget(context),

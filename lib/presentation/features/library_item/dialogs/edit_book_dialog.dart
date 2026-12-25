@@ -1,29 +1,45 @@
+import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/utils/u_validator.dart';
+import 'package:flavormate/data/models/shared/models/api_response.dart';
 import 'package:flavormate/presentation/common/dialogs/f_alert_dialog.dart';
+import 'package:flavormate/presentation/common/widgets/f_error_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditBookDialog extends StatefulWidget {
   final String label;
+  final Future<ApiResponse<void>> Function(String label) onSubmit;
 
-  const EditBookDialog({super.key, required this.label});
+  const EditBookDialog({
+    super.key,
+    required this.label,
+    required this.onSubmit,
+  });
 
   @override
   State<StatefulWidget> createState() => _EditBookDialogState();
 
-  static Future<String?> openDialog(
+  /// Stays open until [onSubmit] succeeds, so that the name isn't lost. Returns
+  /// true if the book was renamed.
+  static Future<bool?> openDialog(
     BuildContext context, {
     required String label,
+    required Future<ApiResponse<void>> Function(String label) onSubmit,
   }) async {
-    return await openAlertDialog(context, dialog: EditBookDialog(label: label));
+    return await openAlertDialog(
+      context,
+      dialog: EditBookDialog(label: label, onSubmit: onSubmit),
+    );
   }
 }
 
 class _EditBookDialogState extends State<EditBookDialog> {
   final _controller = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+
+  bool _failed = false;
 
   @override
   void initState() {
@@ -44,17 +60,37 @@ class _EditBookDialogState extends State<EditBookDialog> {
       submit: submit,
       child: Form(
         key: _formKey,
-        child: FTextFormField(
-          controller: _controller,
-          label: context.l10n.edit_book_dialog__name,
-          validators: (input) => UValidatorPresets.isNotEmpty(context, input),
+        child: Column(
+          spacing: PADDING,
+          children: [
+            if (_failed)
+              FErrorText(context.l10n.library_item_page__edit_book_failure),
+            FTextFormField(
+              controller: _controller,
+              label: context.l10n.edit_book_dialog__name,
+              validators: (input) =>
+                  UValidatorPresets.isNotEmpty(context, input),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  void submit() {
+  Future<void> submit() async {
     if (!_formKey.currentState!.validate()) return;
-    context.pop(_controller.text);
+    if (_controller.text == widget.label) return context.pop();
+
+    context.showLoadingDialog();
+    final response = await widget.onSubmit(_controller.text);
+
+    if (!mounted) return;
+    context.pop();
+
+    if (response.hasError) {
+      setState(() => _failed = true);
+    } else {
+      context.pop(true);
+    }
   }
 }

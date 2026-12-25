@@ -1,4 +1,5 @@
 import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,14 +11,23 @@ class FTextFormField extends StatefulWidget {
   final String? Function(String?)? validators;
   final TextInputType? keyboardType;
   final int? maxLines;
+
+  /// For longer texts. Set [maxLines] to null to let the field grow.
+  final int? minLines;
   final bool readOnly;
   final Function(String)? onChanged;
   final Function(PointerDownEvent)? onTapOutside;
   final Function(String)? onFieldSubmitted;
+
+  /// Replaces the default, which removes the focus when the text is submitted.
+  final VoidCallback? onEditingComplete;
   final VoidCallback? clear;
   final FocusNode? focusNode;
+  final bool autofocus;
   final bool autocorrect;
   final Iterable<String>? autofillHints;
+
+  /// For passwords. They can be shown with a button.
   final bool obscureText;
   final bool expands;
 
@@ -27,14 +37,17 @@ class FTextFormField extends StatefulWidget {
     this.onChanged,
     this.onTapOutside,
     this.onFieldSubmitted,
+    this.onEditingComplete,
     this.label,
     this.suffix,
     this.prefix,
     this.validators,
     this.keyboardType,
     this.maxLines = 1,
+    this.minLines,
     this.readOnly = false,
     this.focusNode,
+    this.autofocus = false,
     this.clear,
     this.autocorrect = true,
     this.autofillHints,
@@ -48,6 +61,9 @@ class FTextFormField extends StatefulWidget {
 
 class _FTextFormFieldState extends State<FTextFormField> {
   final focusNode = FocusNode();
+
+  /// Only for passwords.
+  bool _obscured = true;
 
   FocusNode get activeFocusNode => widget.focusNode ?? focusNode;
 
@@ -74,29 +90,52 @@ class _FTextFormFieldState extends State<FTextFormField> {
     final showClear =
         activeFocusNode.hasFocus && widget.controller.text.isNotEmpty;
 
-    final suffix = widget.suffix ?? _ClearButton(clear: clearField);
+    final suffix = widget.obscureText
+        ? FSymbolButton(
+            onPressed: () => setState(() => _obscured = !_obscured),
+            label: _obscured
+                ? context.l10n.f_text_form_field__show_password
+                : context.l10n.f_text_form_field__hide_password,
+            icon: Icon(
+              _obscured
+                  ? Symbols.visibility_rounded
+                  : Symbols.visibility_off_rounded,
+            ),
+          )
+        : showClear
+        ? widget.suffix ?? _ClearButton(clear: clearField)
+        : null;
 
     return TextFormField(
       focusNode: widget.focusNode ?? focusNode,
+      autofocus: widget.autofocus,
       controller: widget.controller,
-      autocorrect: widget.autocorrect,
+      // Keyboards must not learn a password that is shown
+      autocorrect: widget.autocorrect && !widget.obscureText,
+      enableSuggestions: !widget.obscureText,
       decoration: InputDecoration(
         border: const OutlineInputBorder(),
+        errorMaxLines: 5,
         label: widget.label != null ? Text(widget.label!) : null,
-        suffixIcon: showClear ? suffix : null,
+        alignLabelWithHint: widget.minLines != null,
+        suffixIcon: suffix,
         prefixIcon: widget.prefix,
       ),
       autofillHints: widget.autofillHints,
       maxLines: widget.maxLines,
+      minLines: widget.minLines,
       expands: widget.expands,
       validator: widget.validators,
+      // Removes an error as soon as it is corrected
+      autovalidateMode: .onUserInteractionIfError,
       keyboardType: widget.keyboardType,
       readOnly: widget.readOnly,
       enabled: !widget.readOnly,
       onChanged: widget.onChanged,
       onFieldSubmitted: widget.onFieldSubmitted,
+      onEditingComplete: widget.onEditingComplete,
       onTapOutside: widget.onTapOutside,
-      obscureText: widget.obscureText,
+      obscureText: widget.obscureText && _obscured,
       textAlignVertical: TextAlignVertical.top,
     );
   }
@@ -114,11 +153,13 @@ class _ClearButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: clear,
-        child: Icon(Symbols.delete_rounded, color: context.blendedColors.error),
+    // The button is only there while the text field has the focus, so it must not
+    // take it
+    return ExcludeFocus(
+      child: FSymbolButton(
+        onPressed: clear,
+        label: context.l10n.btn_clear,
+        icon: const Icon(Symbols.close_rounded),
       ),
     );
   }

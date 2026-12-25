@@ -38,21 +38,6 @@ extension EDuration on Duration {
     return parts.join(' ');
   }
 
-  String beautify2(BuildContext context) {
-    final list = [];
-    int days = inDays;
-    int hours = inHours.remainder(24);
-    int minutes = inMinutes.remainder(60);
-    int seconds = inSeconds.remainder(60);
-
-    list.add('$days ${context.l10n.time__days_short}');
-    list.add('$hours ${context.l10n.time__hours_short}');
-    list.add('$minutes ${context.l10n.time__minutes_short}');
-    list.add('$seconds ${context.l10n.time__seconds_short}');
-
-    return list.join(' - ');
-  }
-
   String get iso8601 {
     String isoString = 'P';
 

@@ -21,7 +21,20 @@ Generated code (`*.g.dart`, `*.mapper.dart`, `lib/generated/`) is gitignored. Re
 
 ### Tests
 
-The only tests are golden screenshot tests, which produce the store/README screenshots. There are no unit tests, and CI only builds; it runs neither tests nor the analyzer.
+There are flow tests, which use the whole app with a simulated server, and golden screenshot tests, which produce the store/README screenshots. There are no unit tests. CI runs the flow tests on every push except to `main`, but neither the screenshot tests nor the analyzer.
+
+```sh
+flutter test test/flows                                       # about a minute
+flutter test test/flows --plain-name 'Deleting a draft'       # single flow
+flutter test test/flows --dart-define=flow_report=true        # pictures and UX findings in build/flow_report
+flutter test test/flows --dart-define=known_bugs=true         # also run flows skipped because of a known bug
+```
+
+- With `testing_mode`, all flow tests are skipped, because it disables the back button.
+- `test/flows/support/simulated_server.dart` replaces the connection through `pHttpClientAdapterProvider`. It checks each request and answer against `test/_resources/server/openapi.yaml`, a copy of `docs/api/openapi.yaml` in flavormate-server. Update the copy when the server API changes.
+- Don't use `pumpAndSettle`: loading indicators never stop. `FlowApp.settle()` waits for requests instead.
+
+Screenshot tests:
 
 ```sh
 # Regenerate all screenshots
@@ -80,11 +93,16 @@ Four places need to change:
 ## Conventions
 
 - Prefixes: providers `P*` in `p_*.dart` (`PRest*` REST, `PSP*` shared preferences, `PSS*` secure storage), shared widgets `F*`, extensions `E*` in `e_*.dart`, static utilities `U*` in `u_*.dart`. Notifier `PRestBooks` generates `pRestBooksProvider`.
-- Import Material from `package:material_ui/material_ui.dart`, never `package:flutter/material.dart`. Use `material_3_expressive` (`M3E*`) components, `Symbols.*` icons and the shared `F*` widgets in `presentation/common`.
+- Import Material from `package:material_ui/material_ui.dart`, never `package:flutter/material.dart`. Use `material_3_expressive` (`M3E*`) components, `Symbols.*` icons and the shared `F*` widgets in `presentation/common`. For buttons that only have a symbol, use `FSymbolButton` instead of `M3EIconButton`, which screen readers announce without a name; give every `M3EFab` a `tooltip`.
 - Always use `package:flavormate/...` imports in `lib`. The code uses Dart dot shorthands (`.authenticated`, `const .all(PADDING)`).
 - Localized strings live in `assets/l10n/app_en.arb` (template) and `app_de.arb`; add keys to both, named `<page>__<key>`, and access them via `context.l10n`.
 - Seasonal app icons are switched through the `flavormate/icon` method channel. Adding one touches `UAppIcon`, the app icon settings page, `pubspec.yaml` assets, and the native Android, iOS and macOS projects.
 
 ## Branches
 
-Work lands on `dev` and is merged into `main` by PR as a release. Pushes to any branch except `main` trigger the test builds; pushing a `v*` tag builds and deploys the release.
+Work lands on `dev` and is merged into `main` by PR as a release. Pushes to any branch except `main` run the flow tests and the test builds; Apple builds only run on `dev` or when the workflow is started by hand. Pushing a `v*` tag builds and deploys the release.
+
+If the flow tests pass, a push to `dev` also publishes to TestFlight, the internal track on Google Play, the web app's Docker tag `dev` and the GitHub pre-release `nightly`, which is replaced every time.
+
+- The run number of `test-workflow.yaml` is the build number, and the one in `pubspec.yaml` is ignored. Releases start from the same workflow, which calls `build-workflow.yaml`, so that they share the counter. Don't rename `test-workflow.yaml`: that restarts the counter, and the stores reject lower numbers.
+- Raise the version in `pubspec.yaml` on `dev` right after a release: Apple rejects builds of a version that is already in the App Store.

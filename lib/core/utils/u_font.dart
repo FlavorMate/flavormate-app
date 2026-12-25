@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 abstract class UFont {
@@ -17,4 +19,16 @@ abstract class UFont {
 
     return tp.height;
   }
+
+  /// How much larger texts are than normal, but at least 1.
+  static double getScale(BuildContext context) =>
+      max(1, MediaQuery.textScalerOf(context).scale(14) / 14);
+
+  /// The height of something that is [height] tall with normal text, of which
+  /// [textHeight] grows with the text.
+  static double scaleHeight(
+    BuildContext context, {
+    required double height,
+    required double textHeight,
+  }) => height + textHeight * (getScale(context) - 1);
 }

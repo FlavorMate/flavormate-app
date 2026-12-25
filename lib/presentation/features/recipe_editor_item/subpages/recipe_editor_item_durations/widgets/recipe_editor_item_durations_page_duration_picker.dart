@@ -82,7 +82,7 @@ class _RecipeEditorItemDurationsPageDurationPickerState
             FTextFormField(
               controller: _daysController,
               label: context.l10n.time__days_long,
-
+              keyboardType: TextInputType.number,
               validators: (input) {
                 if (EString.isNotEmpty(input) &&
                     !UValidator.isInteger(input!)) {
@@ -94,7 +94,7 @@ class _RecipeEditorItemDurationsPageDurationPickerState
             FTextFormField(
               controller: _hoursController,
               label: context.l10n.time__hours_long,
-
+              keyboardType: TextInputType.number,
               validators: (input) {
                 if (EString.isNotEmpty(input) &&
                     !UValidator.isInteger(input!)) {
@@ -106,7 +106,7 @@ class _RecipeEditorItemDurationsPageDurationPickerState
             FTextFormField(
               controller: _minutesController,
               label: context.l10n.time__minutes_long,
-
+              keyboardType: TextInputType.number,
               validators: (input) {
                 if (EString.isNotEmpty(input) &&
                     !UValidator.isInteger(input!)) {
@@ -118,7 +118,7 @@ class _RecipeEditorItemDurationsPageDurationPickerState
             FTextFormField(
               controller: _secondsController,
               label: context.l10n.time__seconds_long,
-
+              keyboardType: TextInputType.number,
               validators: (input) {
                 if (EString.isNotEmpty(input) &&
                     !UValidator.isInteger(input!)) {

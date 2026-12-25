@@ -9,13 +9,13 @@ import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/features/recipes_item/dialogs/recipes_item_change_owner_dialog.dart';
 import 'package:flavormate/presentation/features/recipes_item/dialogs/recipes_item_save_in_book_dialog.dart';
 import 'package:flavormate/presentation/features/recipes_item/providers/p_recipes_item_page.dart';
 import 'package:flavormate/presentation/features/recipes_item/widgets/recipes_item_action_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -66,9 +66,9 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
         title: data.recipe.label,
         actions: [
           if (data.isShareEnabled)
-            M3EIconButton(
-              variant: .standard,
+            FSymbolButton(
               onPressed: () => share(data.recipe),
+              label: context.l10n.btn_share,
               icon: const Icon(Symbols.share_rounded),
             ),
           if (data.isOwner || data.isAdmin)
@@ -212,7 +212,7 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
 
     final result = await ref.read(widget.provider.notifier).delete();
 
-    if (result.hasError || result.data != true) {
+    if (result.hasError) {
       if (!mounted) return;
       context.showTextSnackBar(
         context.l10n.recipes_item_page__delete_failure,

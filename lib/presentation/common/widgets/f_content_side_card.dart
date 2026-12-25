@@ -2,6 +2,7 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_object.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/settings/p_settings_image_mode.dart';
+import 'package:flavormate/core/utils/u_font.dart';
 import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
@@ -11,8 +12,20 @@ import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FContentSideCard extends ConsumerWidget {
-  static const double HEIGHT = 96;
-  static const double _imageWidth = 128;
+  static const double _height = 96;
+
+  /// Dates need a second line with large text.
+  static int _getSubtitleLines(BuildContext context) =>
+      UFont.getScale(context) >= 1.3 ? 2 : 1;
+
+  /// Has space for two lines for the title, and for the subtitle.
+  static double getHeight(BuildContext context) {
+    final scale = UFont.getScale(context);
+    if (scale == 1) return _height;
+
+    final textHeight = 2 * 24 + _getSubtitleLines(context) * 20;
+    return 2 * PADDING + textHeight * scale;
+  }
 
   final String title;
   final String? subtitle;
@@ -26,15 +39,12 @@ class FContentSideCard extends ConsumerWidget {
   final bool bottomLeft;
   final bool bottomRight;
 
-  final double height;
-
   const FContentSideCard({
     super.key,
     required this.title,
     this.subtitle,
     required this.imageSelector,
     required this.onTap,
-    this.height = HEIGHT,
     this.topLeft = false,
     this.topRight = false,
     this.bottomLeft = false,
@@ -46,6 +56,9 @@ class FContentSideCard extends ConsumerWidget {
     final theme = M3ETheme.of(context).listTheme.cardList;
 
     final imageMode = ref.watch(pSettingsImageModeProvider);
+
+    // Leaves more space for large text
+    final imageWidth = UFont.getScale(context) >= 1.3 ? 96.0 : 128.0;
 
     final borderRadius = BorderRadius.only(
       topLeft: Radius.circular(topLeft ? theme.outerRadius : theme.innerRadius),
@@ -61,14 +74,14 @@ class FContentSideCard extends ConsumerWidget {
     );
 
     return SizedBox(
-      height: height,
+      height: getHeight(context),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final resolution = UImage.getResolution(
             ref,
             context,
             imageMode,
-            _imageWidth,
+            imageWidth,
           );
 
           return M3ECard(
@@ -81,7 +94,7 @@ class FContentSideCard extends ConsumerWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: _imageWidth,
+                  width: imageWidth,
                   height: double.infinity,
                   child: FImage(
                     imageSrc: imageSelector?.call(resolution),
@@ -115,7 +128,8 @@ class FContentSideCard extends ConsumerWidget {
                             it,
                             style: .bodyMedium,
                             color: .grey,
-                            maxLines: 1,
+                            maxLines: _getSubtitleLines(context),
+                            textOverflow: .ellipsis,
                           ),
                         ),
                       ],

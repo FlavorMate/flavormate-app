@@ -35,19 +35,19 @@ class PSessions extends _$PSessions {
     return response;
   }
 
-  Future<ApiResponse<bool>> delete({required String id}) async {
+  Future<ApiResponse<void>> delete({required String id}) async {
     final dio = ref.read(pDioPrivateProvider);
 
     final client = AuthControllerApi(dio);
 
     final response = await client.deleteSession(id: id);
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }
 
-  Future<ApiResponse<bool>> deleteAllSessionsButCurrent() async {
+  Future<ApiResponse<void>> deleteAllSessionsButCurrent() async {
     final refreshToken = ref.read(pAuthProvider).refreshToken;
 
     final dio = ref.read(pDioAuthProvider(refreshToken));
@@ -56,7 +56,7 @@ class PSessions extends _$PSessions {
 
     final response = await client.deleteAllSessionsButCurrent();
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }
