@@ -11,6 +11,34 @@
 
 Every push to a branch other than `main` runs the test workflow, which runs the flow tests and builds the app for Android, web and Windows. The iOS and macOS apps are only built on `dev` or when you start the workflow by hand, because GitHub has few macOS runners. The workflow doesn't run the analyzer or the screenshot tests, so [run those yourself](build.md#contribute).
 
+## Order of the jobs
+
+Nothing is built before the flow tests or the version check have passed. GitHub shows both flows in one graph, because they share a workflow, and skips the jobs that don't belong to the current one.
+
+A push to a branch, where only `dev` runs the jobs marked with `*`:
+
+```text
+flow-tests ─┬─► build-android ─┬─► publish-android*   Google Play
+            ├─► build-webapp ──┼─► publish-webapp*    Docker
+            ├─► build-windows ─┤
+            ├─► build-macos* ──┴─► publish-nightly*   GitHub pre-release
+            └─► build-ios*
+```
+
+`build-ios` and `build-macos` upload to TestFlight themselves. `publish-nightly` waits for all builds except iOS, and also runs if the macOS build failed. If you start the workflow by hand on another branch, the iOS and macOS apps are built too, but not uploaded.
+
+A push of a `v*` tag, where the builds publish the apps themselves:
+
+```text
+check-version ─┬─► build-android ─┬─► create-release   GitHub release
+               ├─► build-ios ─────┤
+               ├─► build-macos ───┤
+               ├─► build-webapp ──┤
+               └─► build-windows ─┘
+```
+
+The flow tests don't run for tags, so check that they passed on `dev` before.
+
 ## Dev builds
 
 If the flow tests pass, a push to `dev` also publishes the apps for testing:

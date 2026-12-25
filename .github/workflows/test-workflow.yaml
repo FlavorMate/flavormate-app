@@ -58,6 +58,8 @@ jobs:
 
   build-android:
     if: startsWith(github.ref, 'refs/heads/')
+    needs:
+      - flow-tests
     runs-on: ubuntu-latest
 
     steps:
@@ -116,8 +118,7 @@ jobs:
           rm -f android/keystore.jks
           rm -f android/key.properties
 
-  # macOS runners are scarce, so Apple builds only run on dev or when started by hand.
-  # They wait for the flow tests, because they build and publish in one step.
+  # macOS runners are scarce, so Apple builds only run on dev or when started by hand
   build-ios:
     if: github.ref == 'refs/heads/dev' || github.event_name == 'workflow_dispatch'
     needs:
@@ -230,6 +231,8 @@ jobs:
 
   build-webapp:
     if: startsWith(github.ref, 'refs/heads/')
+    needs:
+      - flow-tests
     runs-on: ubuntu-latest
 
     steps:
@@ -272,6 +275,8 @@ jobs:
 
   build-windows:
     if: startsWith(github.ref, 'refs/heads/')
+    needs:
+      - flow-tests
     runs-on: windows-latest
 
     steps:
@@ -316,7 +321,6 @@ jobs:
   publish-android:
     if: github.ref == 'refs/heads/dev'
     needs:
-      - flow-tests
       - build-android
     runs-on: ubuntu-latest
 
@@ -346,7 +350,6 @@ jobs:
   publish-webapp:
     if: github.ref == 'refs/heads/dev'
     needs:
-      - flow-tests
       - build-webapp
     runs-on: ubuntu-latest
 
@@ -403,12 +406,10 @@ jobs:
     if: >-
       !cancelled()
       && github.ref == 'refs/heads/dev'
-      && needs.flow-tests.result == 'success'
       && needs.build-android.result == 'success'
       && needs.build-webapp.result == 'success'
       && needs.build-windows.result == 'success'
     needs:
-      - flow-tests
       - build-android
       - build-macos
       - build-webapp
