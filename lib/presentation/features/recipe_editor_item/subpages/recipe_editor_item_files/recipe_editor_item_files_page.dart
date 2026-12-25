@@ -16,6 +16,7 @@ import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
+import 'package:flavormate/presentation/common/widgets/f_photo_hero.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_builder.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
@@ -312,7 +313,12 @@ class _FileTile extends ConsumerWidget {
         child: Row(
           children: [
             M3EListImage(
-              child: FImage(imageSrc: file.url(resolution), type: .secure),
+              child: FPhotoHero(
+                photo: file.url(.Original),
+                preview: file.url(resolution),
+                borderRadius: .circular(PADDING / 2),
+                child: FImage(imageSrc: file.url(resolution), type: .secure),
+              ),
             ),
             SizedBox(width: itemTheme.gap),
             Expanded(

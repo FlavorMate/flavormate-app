@@ -1,5 +1,6 @@
 import 'package:flavormate/data/models/local/pageable_dto.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
+import 'package:flavormate/presentation/common/widgets/f_loading_fade.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_error.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_loading.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,16 +25,17 @@ class FProviderState<T> extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(provider);
 
-    if (state.hasError) {
-      return FError(onError: onError);
-    } else if (!state.hasValue && state.isLoading) {
-      return const FLoading();
-    } else {
-      if (state.value?.data.isEmpty ?? true) {
-        return Center(child: onEmpty);
-      } else {
-        return child;
-      }
-    }
+    final isLoading = !state.hasError && !state.hasValue && state.isLoading;
+
+    return FLoadingFade(
+      isLoading: isLoading,
+      child: isLoading
+          ? const FLoading()
+          : state.hasError
+          ? FError(onError: onError)
+          : state.value?.data.isEmpty ?? true
+          ? Center(child: onEmpty)
+          : child,
+    );
   }
 }

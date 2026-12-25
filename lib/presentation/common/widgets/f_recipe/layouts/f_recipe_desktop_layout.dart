@@ -91,6 +91,7 @@ class FRecipeDesktopLayout extends StatelessWidget {
                           data: recipe.files,
                           coverSelector: (image, resolution) =>
                               image.url(resolution),
+                          opensPhotos: true,
                           onTap: (items, index) => context.showFullscreenImage(
                             urls: items
                                 .map((it) => it.url(ImageResolution.Original))

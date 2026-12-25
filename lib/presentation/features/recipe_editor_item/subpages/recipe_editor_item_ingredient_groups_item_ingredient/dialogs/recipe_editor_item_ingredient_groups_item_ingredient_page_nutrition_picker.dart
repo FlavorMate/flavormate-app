@@ -3,6 +3,7 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_number.dart';
 import 'package:flavormate/core/extensions/e_string.dart';
+import 'package:flavormate/core/theme/models/f_spring.dart';
 import 'package:flavormate/core/utils/u_double.dart';
 import 'package:flavormate/core/utils/u_validator.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_ingredient_group_dto.dart';
@@ -148,11 +149,7 @@ class _DNutritionState
                   onSelectionChanged: (selected) {
                     setState(() {
                       _mode = selected.first;
-                      _pageController.animateToPage(
-                        selected.first,
-                        duration: const .new(milliseconds: 250),
-                        curve: Curves.ease,
-                      );
+                      _pageController.springToPage(context, selected.first);
                     });
                   },
                 ),

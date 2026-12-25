@@ -8,6 +8,7 @@ import 'package:flavormate/core/utils/u_font.dart';
 import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
+import 'package:flavormate/presentation/common/widgets/f_photo_hero.dart';
 import 'package:flavormate/presentation/common/widgets/f_tap_overlay.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +25,9 @@ class FImageCard extends ConsumerWidget {
   final FImageType imageType;
   final BorderRadius borderRadius;
 
+  /// The photo that [onTap] opens on the full screen, if it does that.
+  final String? photo;
+
   const FImageCard({
     super.key,
     required this.label,
@@ -33,6 +37,7 @@ class FImageCard extends ConsumerWidget {
     this.onTap,
     this.subLabel,
     this.borderRadius = const .all(.circular(BORDER_RADIUS)),
+    this.photo,
   });
 
   static SizedBox maximized({
@@ -91,7 +96,7 @@ class FImageCard extends ConsumerWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              FImage(imageSrc: coverSelector.call(resolution), type: imageType),
+              _buildImage(coverSelector.call(resolution)),
               if (label != null || subLabel != null)
                 Opacity(
                   opacity: opacity,
@@ -169,6 +174,18 @@ class FImageCard extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildImage(String? url) {
+    final image = FImage(imageSrc: url, type: imageType);
+    if (photo == null || url == null) return image;
+
+    return FPhotoHero(
+      photo: photo!,
+      preview: url,
+      borderRadius: borderRadius,
+      child: image,
     );
   }
 

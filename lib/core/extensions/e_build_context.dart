@@ -4,6 +4,7 @@ import 'package:flavormate/data/models/shared/enums/course.dart';
 import 'package:flavormate/generated/l10n/l10n.dart';
 import 'package:flavormate/presentation/common/dialogs/f_loading_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_fullscreen_image.dart';
+import 'package:flavormate/presentation/common/widgets/f_photo_hero.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,10 +47,16 @@ extension EBuildContext on BuildContext {
     required List<String> urls,
     required int index,
   }) {
-    return showDialog(
-      context: this,
-      useSafeArea: false,
-      builder: (_) => FFullscreenImage(urls: urls, index: index),
+    return Navigator.of(this, rootNavigator: true).push(
+      FFullscreenImageRoute(
+        urls: urls,
+        index: index,
+        preview: FPhotoHero.findPreview(this, urls[index]),
+        tags: [for (final url in urls) FPhotoHero.getTag(this, url)],
+        barrierLabel: MaterialLocalizations.of(
+          this,
+        ).modalBarrierDismissLabel,
+      ),
     );
   }
 

@@ -1,7 +1,9 @@
 import 'package:flavormate/core/constants/constants.dart';
+import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
-import 'package:flavormate/presentation/common/widgets/f_states/f_error_page.dart';
-import 'package:flavormate/presentation/common/widgets/f_states/f_loading_page.dart';
+import 'package:flavormate/presentation/common/widgets/f_loading_fade.dart';
+import 'package:flavormate/presentation/common/widgets/f_states/f_error.dart';
+import 'package:flavormate/presentation/common/widgets/f_states/f_loading.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -31,23 +33,33 @@ class FProviderPage<T> extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(provider);
-    return switch (state) {
-      AsyncData(value: final value) => Scaffold(
-        appBar: appBarBuilder?.call(context, value),
-        body: SafeArea(child: builder(context, value)),
-        bottomNavigationBar: getBottomNavigationBar(context, value),
-        floatingActionButtonLocation: floatingActionButtonLocation,
-        floatingActionButton: floatingActionButtonBuilder?.call(
-          context,
-          value,
-        ),
+    final content = state is AsyncData<T> ? state : null;
+
+    // The same scaffold for all states, so that only the content fades in
+    return Scaffold(
+      appBar: content != null
+          ? appBarBuilder?.call(context, content.value)
+          : loadingShowAppBar
+          ? const FAppBar(title: '', scrollController: null)
+          : null,
+      body: FLoadingFade(
+        isLoading: state is AsyncLoading,
+        child: switch (state) {
+          AsyncData(value: final value) => SafeArea(
+            child: builder(context, value),
+          ),
+          AsyncError() => FError(onError: onError),
+          _ => const FLoading(),
+        },
       ),
-      AsyncError() => FErrorPage(
-        onError: onError,
-        showAppBar: loadingShowAppBar,
-      ),
-      _ => FLoadingPage(showAppBar: loadingShowAppBar),
-    };
+      bottomNavigationBar: content != null
+          ? getBottomNavigationBar(context, content.value)
+          : null,
+      floatingActionButtonLocation: floatingActionButtonLocation,
+      floatingActionButton: content != null
+          ? floatingActionButtonBuilder?.call(context, content.value)
+          : null,
+    );
   }
 
   Widget? getBottomNavigationBar(BuildContext context, T value) {
