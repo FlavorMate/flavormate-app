@@ -56,8 +56,9 @@ jobs:
       - name: Run flow tests
         run: flutter test test/flows
 
+  # Dependabot doesn't get the keys that are needed to sign the app
   build-android:
-    if: startsWith(github.ref, 'refs/heads/')
+    if: startsWith(github.ref, 'refs/heads/') && github.actor != 'dependabot[bot]'
     needs:
       - flow-tests
     runs-on: ubuntu-latest
