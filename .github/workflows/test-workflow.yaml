@@ -193,6 +193,7 @@ jobs:
         run: flutter build macos --config-only --build-number=${{ github.run_number }}
 
       - name: Install ruby dependencies
+        id: ruby-dependencies
         working-directory: macos/
         run: bundle install
 
@@ -215,7 +216,9 @@ jobs:
             macos/build/notarized_app/FlavorMate.app.zip
           retention-days: 1
 
+      # Also runs if the notarization failed, because it doesn't depend on it
       - name: Build and deploy to Testflight on dev
+        if: ${{ !cancelled() && steps.ruby-dependencies.outcome == 'success' }}
         working-directory: macos/
         run: bundle exec fastlane ${{ github.ref == 'refs/heads/dev' && 'deployTestflight' || 'buildTestBuild' }}
         env:
