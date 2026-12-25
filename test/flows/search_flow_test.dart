@@ -1,7 +1,9 @@
 import 'package:flavormate/presentation/common/widgets/f_chip.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
+import 'package:flavormate/presentation/features/home/widgets/home_app_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -259,11 +261,106 @@ void main() {
       expect(find.text('Berry cake').hitTestable(), findsNothing);
     },
   );
+
+  testFlow(
+    'The search bar of the home page',
+    looks: Look.values,
+    prepare: (server) {
+      for (var i = 0; i < 12; i++) {
+        final recipe = server.addRecipe('Recipe $i', photo: true);
+        if (i < 3) server.addStory('Story $i', recipe);
+        server.highlights.add(recipe);
+      }
+    },
+    (app) async {
+      final bar = find.byType(HomeAppBar);
+      Color? color(Finder parent) => app.tester
+          .widget<Material>(
+            find.descendant(of: parent, matching: find.byType(Material)).first,
+          )
+          .color;
+      final field = find.byType(M3ESearchBar);
+      final scheme = Theme.of(app.tester.element(field)).colorScheme;
+
+      expect(color(find.byType(AppBar)), scheme.surface);
+      final fieldColor = color(field);
+      await app.step('At the top');
+
+      await app.tester.drag(
+        find.byType(CustomScrollView).first,
+        const Offset(0, -150),
+      );
+      await app.settle();
+      expect(color(find.byType(AppBar)), scheme.surfaceContainer);
+      expect(color(field), isNot(fieldColor));
+      expect(color(field), isNot(scheme.surfaceContainer));
+      expect(bar, findsOneWidget);
+      await app.step('Scrolled');
+
+      // Opens out of the bar
+      await app.tester.tap(field);
+      await app.tester.pump();
+      await app.tester.pump(const Duration(milliseconds: 60));
+      await app.picture('Opening');
+      await app.settle();
+      await app.step('Open');
+      await app.tap(Symbols.arrow_back_rounded);
+      await app.step('Closed');
+    },
+  );
+
+  testFlow('Opening the search with the keyboard and a screen reader', (
+    app,
+  ) async {
+    final field = find.byType(M3ESearchBar);
+    final hint = app.tester.widget<M3ESearchBar>(field).hintText!;
+    final nodes = find.semantics.byLabel(RegExp(RegExp.escape(hint)));
+    expect(nodes, findsOne);
+    expect(nodes, isSemantics(isButton: true, hasTapAction: true));
+    expect(
+      find.semantics.byPredicate((it) => it.flagsCollection.isTextField),
+      findsNothing,
+    );
+
+    await app.focus(
+      find.descendant(of: field, matching: find.byType(EditableText)),
+    );
+    await app.step('Focused');
+    await app.press(LogicalKeyboardKey.enter);
+    await app.enter('cake');
+    await app.submit();
+    expect(app.location, '/search');
+  });
+
+  testFlow(
+    'Going back to the search field of a long list',
+    looks: const [Look.phone, Look.smallPhoneLargeText, Look.tablet],
+    prepare: (server) {
+      for (var i = 10; i < 60; i++) {
+        server.addRecipe('Berry cake $i', photo: true);
+      }
+    },
+    (app) async {
+      await app.search('berry');
+      final list = find.byType(CustomScrollView).last;
+      // More results are loaded while scrolling
+      for (var i = 0; i < 6; i++) {
+        await app.tester.drag(list, const Offset(0, -500));
+        await app.settle();
+      }
+      app.seesNot(find.byType(SearchBar));
+
+      // It reappears right away, and not only at the top
+      await app.drag(list, const Offset(0, 120));
+      app.sees(find.byType(SearchBar));
+      await app.step('Search field');
+    },
+  );
 }
 
 extension on FlowApp {
   Future<void> openSearch() async {
-    await tap(find.byType(SearchBar));
+    await tap(find.byType(M3ESearchBar));
   }
 
   Future<void> enter(String text) async {

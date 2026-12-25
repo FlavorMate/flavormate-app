@@ -22,10 +22,7 @@ class HomePage extends ConsumerWidget {
 
     return CustomScrollView(
       slivers: [
-        FConstrainedBoxSliver(
-          maxWidth: FBreakpoint.mdValue,
-          sliver: HomeAppBar(account: account.value),
-        ),
+        HomeAppBar(account: account.value),
         const FSizedBoxSliver(height: PADDING),
         SliverPadding(
           padding: const .only(left: PADDING, right: PADDING, bottom: PADDING),
