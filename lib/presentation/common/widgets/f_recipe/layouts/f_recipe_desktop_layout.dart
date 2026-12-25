@@ -18,6 +18,7 @@ import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_tags.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_title.dart';
 import 'package:flavormate/presentation/common/widgets/f_wrap.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -163,7 +164,7 @@ class FRecipeDesktopLayout extends StatelessWidget {
               ),
             ),
 
-            const Divider(),
+            const M3EDivider(),
             IntrinsicHeight(
               child: Row(
                 spacing: PADDING,
@@ -191,14 +192,14 @@ class FRecipeDesktopLayout extends StatelessWidget {
               ),
             ),
             if (nutrition != null) ...[
-              const Divider(),
+              const M3EDivider(),
               FRecipeNutritionDesktopLayout(
                 nutrition: nutrition,
                 amount: newAmount,
                 servingLabel: recipe.serving.label,
               ),
             ],
-            const Divider(),
+            const M3EDivider(),
             IntrinsicHeight(
               child: Row(
                 children: [
@@ -221,7 +222,7 @@ class FRecipeDesktopLayout extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(),
+            const M3EDivider(),
             IntrinsicHeight(
               child: Row(
                 children: [

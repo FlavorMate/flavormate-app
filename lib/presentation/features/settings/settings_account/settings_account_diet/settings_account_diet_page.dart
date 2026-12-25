@@ -9,7 +9,6 @@ import 'package:flavormate/presentation/common/widgets/f_page_introduction.dart'
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_group.dart';
-import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -65,15 +64,9 @@ class _SettingsAccountDietPageState
                 FTileGroup(
                   items: List.generate(Diet.values.length, (index) {
                     final item = Diet.values[index];
-                    return FTile(
+                    return FTile.radio(
                       label: item.getName(context),
-                      subLabel: null,
-                      leading: FTileIcon(
-                        iconBackgroundColor: Colors.transparent,
-                        icon: currentDiet == item
-                            ? Symbols.check_circle_rounded
-                            : Symbols.circle_rounded,
-                      ),
+                      selected: currentDiet == item,
                       onTap: () => updateValue(item),
                     );
                   }),

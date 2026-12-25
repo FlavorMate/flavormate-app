@@ -5,7 +5,7 @@ class FTable extends StatefulWidget {
   final List<List<Widget>> rows;
   final List<TextAlign>? cellTextAlign;
   final List<TextAlign>? headerTextAlign;
-  final List<double>? distributions;
+  final List<TableColumnWidth>? distributions;
 
   FTable({
     required this.header,
@@ -62,7 +62,7 @@ class FTable extends StatefulWidget {
 }
 
 class _FTableState extends State<FTable> {
-  late Map<int, FlexColumnWidth> _columnWidth;
+  late Map<int, TableColumnWidth> _columnWidth;
 
   @override
   void initState() {
@@ -77,7 +77,7 @@ class _FTableState extends State<FTable> {
       // according to corresponding item from the distributions property.
       _columnWidth = {
         for (var (index, distribution) in widget.distributions!.indexed)
-          index: FlexColumnWidth(distribution),
+          index: distribution,
       };
     }
 

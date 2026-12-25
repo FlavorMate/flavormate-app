@@ -1,6 +1,7 @@
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/local/destination.dart';
 import 'package:flavormate/presentation/common/layouts/main_layout.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,20 +56,23 @@ class MainTestLayoutState extends State<MainTestLayout> {
         child: Row(
           children: [
             if (wideScreen)
-              SizedBox(
-                width: _drawerWidth,
-                child: NavigationDrawer(
-                  onDestinationSelected: (_) {},
-                  selectedIndex: widget.activeIndex,
-                  children: [
-                    const SizedBox(height: 12),
-                    for (var destination in destinations)
-                      NavigationDrawerDestination(
-                        icon: Icon(destination.icon),
-                        label: Text(destination.label),
-                      ),
-                  ],
-                ),
+              M3ENavigationRail(
+                background: context.colorScheme.surfaceContainerLow,
+                type: .alwaysExpand,
+                onDestinationSelected: (_) {},
+                selectedIndex: widget.activeIndex,
+                sections: [
+                  M3ENavigationRailSection(
+                    destinations: [
+                      for (var destination in destinations)
+                        M3ENavigationRailDestination(
+                          icon: Icon(destination.icon),
+                          selectedIcon: Icon(destination.icon, fill: 1),
+                          label: destination.label,
+                        ),
+                    ],
+                  ),
+                ],
               ),
             Expanded(child: widget.child),
           ],
@@ -76,14 +80,15 @@ class MainTestLayoutState extends State<MainTestLayout> {
       ),
       bottomNavigationBar: wideScreen
           ? null
-          : NavigationBar(
+          : M3ENavigationBar(
+              size: .small,
               selectedIndex: widget.activeIndex,
-              labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
               destinations: [
                 for (var destination in destinations)
-                  NavigationDestination(
+                  M3ENavigationBarDestination(
                     label: destination.label,
                     icon: Icon(destination.icon),
+                    selectedIcon: Icon(destination.icon, fill: 1),
                   ),
               ],
               onDestinationSelected: (_) {},

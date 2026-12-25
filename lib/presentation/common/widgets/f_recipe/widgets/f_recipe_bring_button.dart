@@ -30,13 +30,14 @@ class FRecipeBringButton extends StatelessWidget {
           minimumSize: .fromHeight(height),
         ),
         child: Row(
+          mainAxisSize: .min,
           spacing: PADDING / 2,
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: Assets.icons.bring.image(height: 18),
             ),
-            Expanded(
+            Flexible(
               child: Text(
                 context.l10n.f_recipe_bring_button__title,
                 textAlign: TextAlign.center,

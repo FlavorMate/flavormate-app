@@ -349,7 +349,7 @@ class _DNutritionState
             validators: validate,
             prefix: Icon(NutritionType.energyKcal.icon),
           ),
-          const SizedBox(width: BUTTON_WIDTH, child: Divider()),
+          const SizedBox(width: BUTTON_WIDTH, child: M3EDivider()),
           FTextFormField(
             controller: _carbohydratesController,
             label: '${context.l10n.nutrition__carbohydrates} (g)',
@@ -366,7 +366,7 @@ class _DNutritionState
             validators: validate,
             prefix: Icon(NutritionType.sugars.icon),
           ),
-          const SizedBox(width: BUTTON_WIDTH, child: Divider()),
+          const SizedBox(width: BUTTON_WIDTH, child: M3EDivider()),
           FTextFormField(
             controller: _fatController,
             label: '${context.l10n.nutrition__fats} (g)',
@@ -383,7 +383,7 @@ class _DNutritionState
             validators: validate,
             prefix: Icon(NutritionType.saturatedFat.icon),
           ),
-          const SizedBox(width: BUTTON_WIDTH, child: Divider()),
+          const SizedBox(width: BUTTON_WIDTH, child: M3EDivider()),
           FTextFormField(
             controller: _fiberController,
             label: '${context.l10n.nutrition__fibers} (g)',

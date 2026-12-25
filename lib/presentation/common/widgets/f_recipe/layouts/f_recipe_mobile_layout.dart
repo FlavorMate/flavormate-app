@@ -17,6 +17,7 @@ import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_ratings.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_tags.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_title.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -93,7 +94,7 @@ class FRecipeMobileLayout extends StatelessWidget {
             if (recipe.description != null)
               FRecipeDescription(description: recipe.description!),
 
-            const Divider(),
+            const M3EDivider(),
 
             Column(
               spacing: PADDING / 2,
@@ -131,7 +132,7 @@ class FRecipeMobileLayout extends StatelessWidget {
               ],
             ),
 
-            const Divider(),
+            const M3EDivider(),
             FRecipeDurations(
               prepTime: recipe.prepTime,
               cookTime: recipe.cookTime,
@@ -139,7 +140,7 @@ class FRecipeMobileLayout extends StatelessWidget {
             ),
 
             if (nutrition != null) ...[
-              const Divider(),
+              const M3EDivider(),
               FRecipeNutritionMobileLayout(
                 nutrition: nutrition,
                 amount: newAmount,
@@ -147,7 +148,7 @@ class FRecipeMobileLayout extends StatelessWidget {
               ),
             ],
 
-            const Divider(),
+            const M3EDivider(),
             FRecipeIngredientGroupList(
               ingredientGroups: recipe.ingredientGroups,
               decreaseServing: decreaseServing,
@@ -157,14 +158,14 @@ class FRecipeMobileLayout extends StatelessWidget {
               servingLabel: recipe.serving.label,
             ),
 
-            const Divider(),
+            const M3EDivider(),
             FRecipeInstructionGroupList(
               instructionGroups: recipe.instructionGroups,
               amountFactor: amountFactor,
             ),
 
             ...[
-              const Divider(),
+              const M3EDivider(),
               FRecipeCategories(
                 course: recipe.course,
                 diet: recipe.diet,
@@ -173,20 +174,20 @@ class FRecipeMobileLayout extends StatelessWidget {
               ),
             ],
             if (recipe.tags.isNotEmpty) ...[
-              const Divider(),
+              const M3EDivider(),
               FRecipeTags(
                 readOnly: readOnly,
                 tags: recipe.tags,
               ),
             ],
             if (enableReview && setRating != null) ...[
-              const Divider(),
+              const M3EDivider(),
               FRecipeRatings(
                 recipeId: recipe.id,
                 onRatingTap: setRating!,
               ),
             ],
-            const Divider(),
+            const M3EDivider(),
             FRecipePublished(
               account: recipe.ownedBy,
               readOnly: readOnly,

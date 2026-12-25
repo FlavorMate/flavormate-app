@@ -4,6 +4,7 @@ import 'package:flavormate/core/extensions/e_date_time.dart';
 import 'package:flavormate/data/models/core/auth/oidc/oidc_link_dto.dart';
 import 'package:flavormate/presentation/common/dialogs/f_alert_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsAccountOidcLinkInfoDialog extends StatelessWidget {
@@ -35,38 +36,38 @@ class SettingsAccountOidcLinkInfoDialog extends StatelessWidget {
         padding: const .all(PADDING),
         child: Column(
           mainAxisSize: .min,
-          spacing: PADDING / 4,
+          spacing: PADDING / 2,
           children: [
             _buildRow(
               context.l10n.settings_account_oidc_link_info_dialog__name,
               link.providerName,
             ),
-            const Divider(),
+            const M3EDivider(),
             _buildRow(
               context.l10n.settings_account_oidc_link_info_dialog__id,
               link.providerId,
             ),
-            const Divider(),
+            const M3EDivider(),
             _buildRow(
               context.l10n.settings_account_oidc_link_info_dialog__host,
               link.host,
             ),
-            const Divider(),
+            const M3EDivider(),
             _buildRow(
               context.l10n.settings_account_oidc_link_info_dialog__issuer,
               link.issuer,
             ),
-            const Divider(),
+            const M3EDivider(),
             _buildRow(
               context.l10n.settings_account_oidc_link_info_dialog__subject,
               link.subject,
             ),
-            const Divider(),
+            const M3EDivider(),
             _buildRow(
               context.l10n.settings_account_oidc_link_info_dialog__user,
               link.name,
             ),
-            const Divider(),
+            const M3EDivider(),
             _buildRow(
               context.l10n.settings_account_oidc_link_info_dialog__created_on,
               link.createdOn.formatter.dateTime.yyMMddHHmm(context),

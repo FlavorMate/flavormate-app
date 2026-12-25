@@ -68,7 +68,7 @@ class FTileGroup extends StatelessWidget {
     );
   }
 
-  static M3ECard buildTile({
+  static Widget buildTile({
     required BuildContext context,
     required bool first,
     required bool last,
@@ -94,7 +94,7 @@ class FTileGroup extends StatelessWidget {
       innerRadius: theme.innerRadius,
     );
 
-    return M3ECard(
+    final card = M3ECard(
       variant: .filled,
       elevation: 0,
       color: isDisabled
@@ -107,6 +107,16 @@ class FTileGroup extends StatelessWidget {
         vertical: PADDING * 0.75,
       ),
       child: item,
+    );
+
+    if (item.selected == null) return card;
+
+    return MergeSemantics(
+      child: Semantics(
+        checked: item.selected,
+        inMutuallyExclusiveGroup: item.isExclusive,
+        child: card,
+      ),
     );
   }
 }

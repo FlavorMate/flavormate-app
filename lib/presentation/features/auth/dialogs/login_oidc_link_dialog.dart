@@ -6,6 +6,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_duration.dart';
 import 'package:flavormate/data/models/core/auth/oidc/oidc_provider.dart';
 import 'package:flavormate/presentation/common/layouts/f_bottom_navigation_back_bar.dart';
+import 'package:flavormate/presentation/common/widgets/f_chip.dart';
 import 'package:flavormate/presentation/common/widgets/f_oidc/f_oidc_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
@@ -93,7 +94,7 @@ class _LoginOIDCLinkDialogState extends ConsumerState<LoginOIDCLinkDialog> {
         appBar: AppBar(
           automaticallyImplyLeading: false,
           actionsPadding: const .only(right: PADDING),
-          actions: [Chip(label: Text(_expiresIn.beautify(context)))],
+          actions: [FChip(label: _expiresIn.beautify(context))],
         ),
         body: SafeArea(
           child: Center(

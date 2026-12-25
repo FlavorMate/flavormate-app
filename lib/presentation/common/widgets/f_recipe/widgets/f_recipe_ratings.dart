@@ -6,6 +6,7 @@ import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -97,7 +98,7 @@ class FRecipeRatings extends StatelessWidget {
                             style: .bodyMedium,
                           ),
                         ),
-                        const Divider(),
+                        const M3EDivider(),
                       ],
                       FText(
                         context.l10n.f_recipe_ratings__your_rating,

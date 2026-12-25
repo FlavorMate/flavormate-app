@@ -8,6 +8,7 @@ import 'package:flavormate/data/repositories/features/accounts/p_rest_accounts_s
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_page_introduction.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
+import 'package:flavormate/presentation/common/widgets/f_status_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,7 +103,7 @@ class _SettingsAccountPasswordPageState
                         return null;
                       },
                     ),
-                    const Divider(),
+                    const M3EDivider(),
 
                     Column(
                       spacing: PADDING / 2,
@@ -271,7 +272,7 @@ class _RequirementCard extends StatelessWidget {
     return Row(
       spacing: PADDING / 2,
       children: [
-        Icon(selected ? Symbols.check_circle_rounded : Symbols.circle_rounded),
+        FStatusIcon(active: selected),
         FText(
           label,
           style: .bodyMedium,

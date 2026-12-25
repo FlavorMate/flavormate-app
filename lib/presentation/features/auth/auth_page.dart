@@ -150,9 +150,9 @@ class _LoginPageState extends ConsumerState<AuthPage> {
               Row(
                 spacing: PADDING / 4,
                 children: [
-                  const Expanded(child: Divider()),
+                  const Expanded(child: M3EDivider()),
                   Text(context.l10n.auth_page__or),
-                  const Expanded(child: Divider()),
+                  const Expanded(child: M3EDivider()),
                 ],
               ),
               const SizedBox(height: PADDING),

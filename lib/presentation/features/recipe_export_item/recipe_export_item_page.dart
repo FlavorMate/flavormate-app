@@ -21,7 +21,6 @@ import 'package:flavormate/presentation/common/widgets/f_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
-import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_icon.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -139,16 +138,9 @@ class _RecipeExportItemPageState extends ConsumerState<RecipeExportItemPage>
                         first: first,
                         last: last,
                         context: context,
-                        tile: FTile(
-                          leading: FTileIcon(
-                            icon: selected
-                                ? Symbols.check_circle_rounded
-                                : Symbols.circle_rounded,
-                            iconBackgroundColor: Colors.transparent,
-                            iconForegroundColor: context.colorScheme.primary,
-                          ),
+                        tile: FTile.checkbox(
+                          selected: selected,
                           label: data.label,
-                          subLabel: null,
                           onTap: () {
                             setState(() {
                               if (!_selected.remove(data.id)) {

@@ -1,3 +1,4 @@
+import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/route_constants.dart';
 import 'package:flavormate/data/models/features/search/search_dto.dart';
 import 'package:flavormate/data/models/shared/enums/course.dart';
@@ -16,6 +17,14 @@ extension EBuildContext on BuildContext {
   Routes get routes => Routes(this);
 
   // Snackbar
+  static const double _snackBarWidth = 600;
+
+  /// Null on phones, where messages are as wide as the screen.
+  double? get snackBarWidth =>
+      MediaQuery.sizeOf(this).width > _snackBarWidth + 2 * PADDING
+      ? _snackBarWidth
+      : null;
+
   /// Replaces the current message, as it may be outdated.
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showTextSnackBar(
     String text, {
@@ -27,7 +36,7 @@ extension EBuildContext on BuildContext {
 
     return messenger.showSnackBar(
       SnackBar(
-        behavior: SnackBarBehavior.fixed,
+        width: snackBarWidth,
         backgroundColor: backgroundColor,
         duration: duration,
         content: Text(text, style: TextStyle(color: foregroundColor)),

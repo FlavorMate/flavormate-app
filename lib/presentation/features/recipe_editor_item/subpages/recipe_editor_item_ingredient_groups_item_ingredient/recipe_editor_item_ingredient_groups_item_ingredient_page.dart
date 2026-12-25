@@ -10,6 +10,7 @@ import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
+import 'package:flavormate/presentation/common/widgets/f_status_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_ingredient_groups_item_ingredient/dialogs/recipe_editor_item_ingredient_groups_item_ingredient_page_nutrition_picker.dart';
@@ -162,11 +163,7 @@ class _RecipeEditorIngredientPageState
 
                   M3EButton.icon(
                     onPressed: openNutrition,
-                    icon: Icon(
-                      (_nutrition?.exists ?? false)
-                          ? Symbols.check_circle_rounded
-                          : Symbols.circle_rounded,
-                    ),
+                    icon: FStatusIcon(active: _nutrition?.exists ?? false),
                     label: Text(
                       context
                           .l10n

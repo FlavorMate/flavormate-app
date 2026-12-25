@@ -3,6 +3,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/shared/enums/order_by.dart';
 import 'package:flavormate/data/models/shared/enums/order_direction.dart';
 import 'package:flavormate/presentation/common/dialogs/f_alert_dialog.dart';
+import 'package:flavormate/presentation/common/widgets/f_chip.dart';
 import 'package:flavormate/presentation/common/widgets/f_wrap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -77,26 +78,22 @@ class _FFilterDialogState extends State<FFilterDialog> {
           FWrap(
             children: [
               for (final orderDirection in OrderDirection.values)
-                ChoiceChip(
-                  // avatar: Icon(orderDirection.icon),
-                  label: Text(
-                    orderDirection.getName(context),
-                  ),
+                FChip.filter(
+                  label: orderDirection.getName(context),
                   selected: this.orderDirection == orderDirection,
-                  onSelected: (_) =>
+                  onPressed: () =>
                       setState(() => this.orderDirection = orderDirection),
                 ),
             ],
           ),
-          const Divider(),
+          const M3EDivider(),
           FWrap(
             children: [
               for (final orderBy in widget.allowedOrderBys)
-                ChoiceChip(
-                  // avatar: Icon(orderBy.icon),
-                  label: Text(orderBy.getName(context)),
+                FChip.filter(
+                  label: orderBy.getName(context),
                   selected: this.orderBy == orderBy,
-                  onSelected: (_) => setState(() => this.orderBy = orderBy),
+                  onPressed: () => setState(() => this.orderBy = orderBy),
                 ),
             ],
           ),

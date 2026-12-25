@@ -17,6 +17,7 @@ import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AccountsItemPage extends ConsumerStatefulWidget {
@@ -94,7 +95,7 @@ class _AccountsItemPageState extends ConsumerState<AccountsItemPage> {
               ),
             ),
 
-            const Divider(),
+            const M3EDivider(),
 
             if (storyData?.data.isNotEmpty ?? true)
               FCarousel<StoryPreviewDto>(

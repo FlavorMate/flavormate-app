@@ -18,6 +18,7 @@ import 'package:flavormate/presentation/common/widgets/f_circle_avatar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_lazy_table.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
+import 'package:flavormate/presentation/common/widgets/f_status_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_actions_dialog.dart';
@@ -158,11 +159,8 @@ class _AccountManagementPageState
                       .l10n
                       .administration_account_management_page__account_enabled,
                 ),
-                cellBuilder: (context, item, rowIndex) => Icon(
-                  item.enabled
-                      ? Symbols.check_circle_rounded
-                      : Symbols.circle_rounded,
-                ),
+                cellBuilder: (context, item, rowIndex) =>
+                    FStatusIcon(active: item.enabled),
               ),
               FExpressiveTableColumn(
                 fixedWidth: 128,
@@ -172,11 +170,8 @@ class _AccountManagementPageState
                       .l10n
                       .administration_account_management_page__account_verified,
                 ),
-                cellBuilder: (context, item, rowIndex) => Icon(
-                  item.verified
-                      ? Symbols.check_circle_rounded
-                      : Symbols.circle_rounded,
-                ),
+                cellBuilder: (context, item, rowIndex) =>
+                    FStatusIcon(active: item.verified),
               ),
               FExpressiveTableColumn(
                 fixedWidth: 192,

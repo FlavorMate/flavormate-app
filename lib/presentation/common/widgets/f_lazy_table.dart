@@ -3,6 +3,7 @@ import 'package:flavormate/core/riverpod/pageable_state/p_pageable_state.dart';
 import 'package:flavormate/data/models/local/pageable_dto.dart';
 import 'package:flavormate/presentation/common/mixins/f_lazy_pages_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_2d_table.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -77,7 +78,7 @@ class _FLazyList<T> extends ConsumerState<FLazyTable<T>>
         if (loadingInProgress)
           const Padding(
             padding: EdgeInsets.all(PADDING),
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: M3ELoadingIndicator()),
           ),
         const SizedBox(height: PADDING),
         const SizedBox(height: kFabHeight),

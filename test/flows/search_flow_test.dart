@@ -1,3 +1,4 @@
+import 'package:flavormate/presentation/common/widgets/f_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -251,5 +252,5 @@ extension on FlowApp {
     expect(location, '/search');
   }
 
-  Finder chip(String label) => find.widgetWithText(ChoiceChip, label);
+  Finder chip(String label) => find.widgetWithText(FChip, label);
 }

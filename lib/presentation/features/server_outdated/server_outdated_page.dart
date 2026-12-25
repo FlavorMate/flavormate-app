@@ -13,6 +13,7 @@ import 'package:flavormate/presentation/common/widgets/f_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_page_introduction.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -87,7 +88,7 @@ class _ServerOutdatedPageState extends ConsumerState<ServerOutdatedPage> {
                             ),
                           ],
                         ),
-                        const Divider(),
+                        const M3EDivider(),
                         Row(
                           mainAxisAlignment: .spaceBetween,
                           children: [
