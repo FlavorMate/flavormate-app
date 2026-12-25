@@ -614,6 +614,7 @@ class _FakeFilePicker extends FilePickerPlatform {
     List<String>? allowedExtensions,
     dynamic Function(FilePickerStatus)? onFileSaving,
     WindowsOptions windowsOptions = const WindowsOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
     LinuxOptions linuxOptions = const LinuxOptions(),
     WebOptions webOptions = const WebOptions(),
   }) async {

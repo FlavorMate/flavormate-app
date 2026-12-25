@@ -1,9 +1,20 @@
 name: FlavorMate test workflow
+
+# The run number of this workflow is the build number of the apps, because the stores only
+# accept numbers that are higher than the previous ones. Don't rename or move this file:
+# that would restart the numbers at 1.
 on:
   push:
     branches-ignore:
       - main
+    tags:
+      - v*
   workflow_dispatch:
+
+# A new push replaces the run of an older one, whose builds could otherwise be published last
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   FLUTTER_VERSION: 3.50.0
@@ -12,7 +23,18 @@ env:
   IMAGE_NAME: ${{ github.repository_owner }}/flavormate-webapp
 
 jobs:
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/build-workflow.yaml
+    secrets: inherit
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+
   flow-tests:
+    if: startsWith(github.ref, 'refs/heads/')
     runs-on: ubuntu-latest
 
     steps:
@@ -34,7 +56,11 @@ jobs:
       - name: Run flow tests
         run: flutter test test/flows
 
+  # Dependabot doesn't get the keys that are needed to sign the app
   build-android:
+    if: startsWith(github.ref, 'refs/heads/') && github.actor != 'dependabot[bot]'
+    needs:
+      - flow-tests
     runs-on: ubuntu-latest
 
     steps:
@@ -72,10 +98,20 @@ jobs:
         run: dart run build_runner build -d
 
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --build-number=${{ github.run_number }}
 
       - name: Build AppBundle
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --build-number=${{ github.run_number }}
+
+      - name: Cache Android Files
+        if: github.ref == 'refs/heads/dev'
+        uses: actions/upload-artifact@v7
+        with:
+          name: flavormate-android
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
+          retention-days: 1
 
       - name: Delete Android keys
         if: always() # Ensure this runs regardless of job success or failure
@@ -83,7 +119,11 @@ jobs:
           rm -f android/keystore.jks
           rm -f android/key.properties
 
+  # macOS runners are scarce, so Apple builds only run on dev or when started by hand
   build-ios:
+    if: github.ref == 'refs/heads/dev' || github.event_name == 'workflow_dispatch'
+    needs:
+      - flow-tests
     runs-on: macos-26
 
     steps:
@@ -108,15 +148,15 @@ jobs:
         run: dart run build_runner build -d
 
       - name: Generate Flutter configs
-        run: flutter build ios --config-only
+        run: flutter build ios --config-only --build-number=${{ github.run_number }}
 
       - name: Install ruby dependencies
         working-directory: ios/
         run: bundle install
 
-      - name: Build test build
+      - name: Build and deploy to Testflight on dev
         working-directory: ios/
-        run: bundle exec fastlane buildTestBuild
+        run: bundle exec fastlane ${{ github.ref == 'refs/heads/dev' && 'deployTestflight' || 'buildTestBuild' }}
         env:
           MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
@@ -124,7 +164,10 @@ jobs:
           APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
           APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
 
-  build-macos-testflight:
+  build-macos:
+    if: github.ref == 'refs/heads/dev' || github.event_name == 'workflow_dispatch'
+    needs:
+      - flow-tests
     runs-on: macos-26
 
     steps:
@@ -149,50 +192,10 @@ jobs:
         run: dart run build_runner build -d
 
       - name: Generate Flutter configs
-        run: flutter build macos --config-only
+        run: flutter build macos --config-only --build-number=${{ github.run_number }}
 
       - name: Install ruby dependencies
-        working-directory: macos/
-        run: bundle install
-
-      - name: Build test build
-        working-directory: macos/
-        run: bundle exec fastlane buildTestBuild
-        env:
-          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
-          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
-          APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
-          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
-          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
-
-  build-macos-executable:
-    runs-on: macos-26
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set Up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: ${{ env.RUBY_VERSION }}
-          bundler-cache: true
-
-      - name: Set Up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: "stable"
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Generate sources
-        run: dart run build_runner build -d
-
-      - name: Generate Flutter configs
-        run: flutter build macos --config-only
-
-      - name: Install ruby dependencies
+        id: ruby-dependencies
         working-directory: macos/
         run: bundle install
 
@@ -206,7 +209,31 @@ jobs:
           APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
           APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
 
+      - name: Cache macOS File
+        if: github.ref == 'refs/heads/dev'
+        uses: actions/upload-artifact@v7
+        with:
+          name: flavormate-macos
+          path: |
+            macos/build/notarized_app/FlavorMate.app.zip
+          retention-days: 1
+
+      # Also runs if the notarization failed, because it doesn't depend on it
+      - name: Build and deploy to Testflight on dev
+        if: ${{ !cancelled() && steps.ruby-dependencies.outcome == 'success' }}
+        working-directory: macos/
+        run: bundle exec fastlane ${{ github.ref == 'refs/heads/dev' && 'deployTestflight' || 'buildTestBuild' }}
+        env:
+          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
+          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
+          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
+
   build-webapp:
+    if: startsWith(github.ref, 'refs/heads/')
+    needs:
+      - flow-tests
     runs-on: ubuntu-latest
 
     steps:
@@ -225,7 +252,7 @@ jobs:
         run: dart run build_runner build -d
 
       - name: Build Web
-        run: flutter build web --wasm --release --web-content-hash --no-deprecated-js-interop
+        run: flutter build web --wasm --release --web-content-hash --no-deprecated-js-interop --build-number=${{ github.run_number }}
 
       - name: Prepare web archive
         run: |
@@ -238,7 +265,19 @@ jobs:
           cd build
           tar -czf web_build.tar.gz web
 
+      - name: Cache web File
+        if: github.ref == 'refs/heads/dev'
+        uses: actions/upload-artifact@v7
+        with:
+          name: flavormate-web
+          path: |
+            build/web_build.tar.gz
+          retention-days: 1
+
   build-windows:
+    if: startsWith(github.ref, 'refs/heads/')
+    needs:
+      - flow-tests
     runs-on: windows-latest
 
     steps:
@@ -257,7 +296,7 @@ jobs:
         run: dart run build_runner build -d
 
       - name: Build windows app
-        run: flutter build windows --release
+        run: flutter build windows --release --build-number=${{ github.run_number }}
 
       - name: Prepare windows Setup
         run: |
@@ -270,3 +309,157 @@ jobs:
         with:
           path: build_assets/windows/setup_builder.iss
           options: /O+
+
+      - name: Cache Windows Setup
+        if: github.ref == 'refs/heads/dev'
+        uses: actions/upload-artifact@v7
+        with:
+          name: flavormate-windows
+          path: |
+            build/windows/x64/runner/Release/flavormate-setup.exe
+          retention-days: 1
+
+  publish-android:
+    if: github.ref == 'refs/heads/dev'
+    needs:
+      - build-android
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set Up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ env.RUBY_VERSION }}
+          bundler-cache: true
+          working-directory: android/
+
+      - name: Download android archive
+        uses: actions/download-artifact@v8
+        with:
+          name: flavormate-android
+          path: build/app/outputs
+
+      - name: Deploy to Google Play Console
+        working-directory: android/
+        run: bundle exec fastlane deployGooglePlayConsole
+        env:
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.ANDROID_CONSOLE_JSON }}
+
+  # Publishes the current state of dev for testing, with the tag "dev" like the server
+  publish-webapp:
+    if: github.ref == 'refs/heads/dev'
+    needs:
+      - build-webapp
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download web archive
+        uses: actions/download-artifact@v8
+        with:
+          name: flavormate-web
+          path: build
+
+      - name: Extract web archive
+        run: tar -xzf build/web_build.tar.gz -C build
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata (tags, labels) for Docker
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          flavor: latest=false
+          tags: type=raw,value=dev
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: build_assets/docker/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  # Replaces the pre-release "nightly". It is also published without the macOS app,
+  # because GitHub doesn't always have a macOS runner available.
+  publish-nightly:
+    if: >-
+      !cancelled()
+      && github.ref == 'refs/heads/dev'
+      && needs.build-android.result == 'success'
+      && needs.build-webapp.result == 'success'
+      && needs.build-windows.result == 'success'
+    needs:
+      - build-android
+      - build-macos
+      - build-webapp
+      - build-windows
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download archives
+        uses: actions/download-artifact@v8
+        with:
+          pattern: flavormate-*
+          merge-multiple: true
+          path: build
+
+      - name: Collect files
+        run: |
+          mkdir release
+          mv build/flutter-apk/app-release.apk build/web_build.tar.gz build/flavormate-setup.exe release/
+          if [ -f build/FlavorMate.app.zip ]; then
+            mv build/FlavorMate.app.zip release/
+          else
+            echo "::warning::The macOS app is missing in this pre-release"
+          fi
+
+      # The release action only creates tags, but doesn't move them
+      - name: Move tag
+        run: |
+          git tag --force nightly
+          git push --force origin refs/tags/nightly
+
+      - name: Update pre-release
+        uses: ncipollo/release-action@v1
+        with:
+          tag: nightly
+          name: Nightly build ${{ github.run_number }}
+          body: |
+            The current state of `dev` (${{ github.sha }}), for testing only. Every push to `dev` replaces it.
+
+            It needs a server with the same major version, usually `ghcr.io/flavormate/flavormate-server:dev`, and replaces an installed release of FlavorMate.
+          prerelease: true
+          makeLatest: false
+          allowUpdates: true
+          updateOnlyUnreleased: true
+          artifacts: "release/*"
+          artifactErrorsFailBuild: true
+          removeArtifacts: true
+          replacesArtifacts: true
