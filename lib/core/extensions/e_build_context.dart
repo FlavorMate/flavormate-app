@@ -37,6 +37,8 @@ extension EBuildContext on BuildContext {
     return messenger.showSnackBar(
       SnackBar(
         width: snackBarWidth,
+        // Otherwise the shadow is cut off at the sides
+        clipBehavior: .none,
         backgroundColor: backgroundColor,
         duration: duration,
         content: Text(text, style: TextStyle(color: foregroundColor)),

@@ -7,6 +7,7 @@ import 'support/flow_app.dart';
 const _recipes = 'GET /v3/recipes';
 const _stories = 'GET /v3/stories';
 const _highlights = 'GET /v3/highlights';
+const _ratings = 'GET /v3/ratings/{recipeId}';
 
 void main() {
   setUpFlows();
@@ -26,7 +27,46 @@ void main() {
       await _expectLoaded(app, .NewHighlights, {_highlights});
       // The same message again
       await _expectLoaded(app, .NewHighlights, {_highlights});
+      await _expectLoaded(app, .NewRatings, {});
       await _expectLoaded(app, .Reconnected, {_recipes, _stories, _highlights});
+    },
+  );
+
+  testFlow(
+    'Somebody else rates an open recipe',
+    prepare: (server) {
+      server.addAccount('ben', 'Ben Example', 'Correct-Horse-2');
+      server.addRecipe('Pancakes');
+    },
+    (app) async {
+      final l10n = app.l10n;
+      final recipeId = app.server.recipes.single['id'] as String;
+      final ben = app.server.accounts.last['id'] as String;
+      await app.tap('Pancakes');
+      await app.finds(l10n.f_recipe_ratings__your_rating);
+      expect(app.server.sent(_ratings), hasLength(1));
+
+      app.server.ratings[recipeId] = {ben: 5};
+      await app.sendLiveUpdate(.NewRatings);
+      await app.finds(l10n.f_recipe_ratings__rating(1));
+      expect(app.server.sent(_ratings), hasLength(2));
+
+      // The current ratings stay visible while the new ones are loaded
+      app.server.ratings[recipeId] = {ben: 4, 'somebody': 5};
+      await app.sendLiveUpdate(.NewRatings, wait: false);
+      var loadingSteps = 0;
+      for (var i = 0; i < 30; i++) {
+        if (app.server.pending > 0) loadingSteps++;
+        expect(find.text(l10n.f_recipe_ratings__your_rating), findsOneWidget);
+        expect(find.byType(M3ELoadingIndicator), findsNothing);
+        await app.tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(loadingSteps, greaterThan(0));
+      await app.finds(l10n.f_recipe_ratings__rating(2));
+
+      // Messages may have been missed
+      await app.sendLiveUpdate(.Reconnected);
+      expect(app.server.sent(_ratings), hasLength(4));
     },
   );
 

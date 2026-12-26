@@ -55,6 +55,23 @@ void main() {
     },
   );
 
+  testFlow('Importing a single recipe opens its draft', (app) async {
+    final l10n = app.l10n;
+    await app.openImport();
+    await app.tap('FlavorMate Plugin');
+    app.files.next = ['backup.zip'];
+    await app.tap(l10n.btn_file);
+    await app.tap(l10n.btn_import);
+
+    app.sees(l10n.recipe_import_item_page__import_success);
+    expect(
+      app.location,
+      '/recipe-editor/${app.server.drafts.single['id']}',
+    );
+    await app.back();
+    expect(app.location, '/more');
+  });
+
   testFlow(
     'Importing recipes fails',
     prepare: (server) {

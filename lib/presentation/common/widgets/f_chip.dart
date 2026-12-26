@@ -1,6 +1,8 @@
 import 'dart:math';
 
+import 'package:flavormate/presentation/common/widgets/f_click_cursor.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// An [M3EChip] that can also just show something.
@@ -31,6 +33,7 @@ class FChip extends StatelessWidget {
   }) : type = .assist,
        selected = false;
 
+  /// Without [leading], a check mark shows whether it is [selected].
   const FChip.filter({
     super.key,
     required this.label,
@@ -49,7 +52,8 @@ class FChip extends StatelessWidget {
       data: theme.copyWith(chipTheme: theme.chipTheme.copyWith(height: height)),
       child: M3EChip(
         label: label,
-        leading: leading,
+        leading:
+            leading ?? (selected ? const Icon(Symbols.check_rounded) : null),
         type: type,
         selected: selected,
         onPressed: onPressed ?? () {},
@@ -71,13 +75,15 @@ class FChip extends StatelessWidget {
       );
     }
 
-    return GestureDetector(
-      behavior: .opaque,
-      excludeFromSemantics: true,
-      onTap: onPressed,
-      child: Padding(
-        padding: .symmetric(vertical: max(0, (_tapHeight - height) / 2)),
-        child: chip,
+    return FClickCursor(
+      child: GestureDetector(
+        behavior: .opaque,
+        excludeFromSemantics: true,
+        onTap: onPressed,
+        child: Padding(
+          padding: .symmetric(vertical: max(0, (_tapHeight - height) / 2)),
+          child: chip,
+        ),
       ),
     );
   }

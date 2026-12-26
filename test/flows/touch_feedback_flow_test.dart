@@ -1,4 +1,7 @@
+import 'package:flavormate/presentation/common/widgets/f_chip.dart';
 import 'package:flavormate/presentation/common/widgets/f_tap_overlay.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -53,6 +56,42 @@ void main() {
       await app.step('Open photo');
       await app.press(LogicalKeyboardKey.escape);
       app.sees('Pancakes');
+    },
+  );
+
+  testFlow(
+    'The mouse shows what can be clicked',
+    looks: const [.tablet],
+    prepare: (server) =>
+        server.addRecipe('Pancakes', photo: true, tags: ['family']),
+    (app) async {
+      final mouse = await app.tester.createGesture(kind: .mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+
+      Future<void> expectHand(Finder target) async {
+        await app.finds(target);
+        await mouse.moveTo(app.tester.getCenter(target.first));
+        await app.tester.pump();
+        expect(
+          RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+          SystemMouseCursors.click,
+          reason: '$target',
+        );
+      }
+
+      await expectHand(find.byType(FTapOverlay));
+      await app.tap('Pancakes');
+      await expectHand(find.byType(FTapOverlay));
+      final chips = find.byWidgetPredicate(
+        (it) => it is FChip && it.onPressed != null,
+      );
+      await expectHand(chips);
+
+      // They still react to clicks
+      final location = app.location;
+      await app.tap(chips.first);
+      expect(app.location, isNot(location));
     },
   );
 

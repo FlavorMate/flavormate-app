@@ -134,11 +134,9 @@ void main() {
       await _tapTwice(app, Symbols.save_rounded, 'PUT /v3/accounts/{id}');
       app.sees(l10n.settings_account_display_name_page__success);
 
-      // The page can be used again right away
-      await app.press(LogicalKeyboardKey.enter);
-      expect(app.server.sent('PUT /v3/accounts/{id}'), hasLength(2));
-      await app.back();
+      // Only this page closes, although the button was tapped twice
       expect(app.location, isNot(location));
+      app.sees(l10n.settings_account_page__change_display_name);
     },
   );
 

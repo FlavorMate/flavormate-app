@@ -160,8 +160,10 @@ void main() {
       app.sees(l10n.settings_account_display_name_page__success);
       expect(account['displayName'], 'Anna Baker');
       await app.step('Changed');
-      await app.back();
-      app.sees('Anna Baker');
+      // The page closes by itself
+      app
+        ..seesNot(label)
+        ..sees('Anna Baker');
     },
   );
 

@@ -11,6 +11,7 @@ import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_ico
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -119,6 +120,7 @@ class _SettingsAccountDisplayNamePageState
       context.showTextSnackBar(
         context.l10n.settings_account_display_name_page__success,
       );
+      context.pop();
     }
   }
 }
