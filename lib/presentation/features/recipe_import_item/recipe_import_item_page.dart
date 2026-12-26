@@ -251,7 +251,13 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
 
       context.pop();
       context.pop();
-      context.routes.recipeEditor();
+
+      final drafts = response.data ?? const [];
+      if (drafts.length == 1) {
+        context.routes.recipeEditorItem(drafts.single);
+      } else {
+        context.routes.recipeEditor();
+      }
     }
   }
 

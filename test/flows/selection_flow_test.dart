@@ -154,6 +154,21 @@ void main() {
       expect(area.left, greaterThan(0));
       expect(area.center.dx, closeTo(screen.width / 2, 1));
       expect(area.bottom, lessThan(screen.height));
+      // The shadow is outside of the message
+      expect(
+        app.tester
+            .widgetList<ClipRect>(
+              find.ancestor(
+                of: message.first,
+                matching: find.descendant(
+                  of: find.byType(SnackBar),
+                  matching: find.byType(ClipRect),
+                ),
+              ),
+            )
+            .where((it) => it.clipBehavior != Clip.none),
+        isEmpty,
+      );
       await app.step('Message');
     },
   );

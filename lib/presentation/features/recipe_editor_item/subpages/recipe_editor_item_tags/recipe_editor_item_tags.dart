@@ -8,6 +8,7 @@ import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.
 import 'package:flavormate/presentation/common/slivers/f_page_introduction_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
+import 'package:flavormate/presentation/common/widgets/f_click_cursor.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
@@ -116,10 +117,12 @@ class _RecipeEditorItemTagsPageState
                       builder: (_, data) => FWrap(
                         children: [
                           for (final tag in _changedTags ?? data)
-                            M3EChip(
-                              type: .input,
-                              label: ('#$tag'),
-                              onDeleted: () => deleteTag(tag),
+                            FClickCursor(
+                              child: M3EChip(
+                                type: .input,
+                                label: ('#$tag'),
+                                onDeleted: () => deleteTag(tag),
+                              ),
                             ),
                         ],
                       ),

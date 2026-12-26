@@ -67,15 +67,22 @@ class _SearchPageFilterDialogState extends State<SearchPageFilterDialog> {
   Widget _buildChip(BuildContext context, SearchDtoSource source) {
     final isSelected = filters.contains(source);
     return FChip.filter(
-      leading: isSelected
-          ? const Icon(Symbols.check_rounded)
-          : M3EShapeContainer(
-              kind: source.shape,
-              width: 18,
-              height: 18,
-              color: context.colorScheme.primary,
-              child: const SizedBox.expand(),
-            ),
+      leading: M3EShapeContainer(
+        kind: source.shape,
+        width: 20,
+        height: 20,
+        color: isSelected
+            ? context.colorScheme.onSecondaryContainer
+            : context.colorScheme.primary,
+        child: isSelected
+            ? Icon(
+                Symbols.check_rounded,
+                size: 14,
+                weight: 700,
+                color: context.colorScheme.secondaryContainer,
+              )
+            : const SizedBox.expand(),
+      ),
       label: source.getName(context),
       selected: isSelected,
       onPressed: () => _toggleItem(source),

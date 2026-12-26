@@ -196,7 +196,9 @@ class _SettingsAccountDeletePageState
       await ref.read(pAuthProvider.notifier).endSession();
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(width: width, content: Text(success)));
+        ..showSnackBar(
+          SnackBar(width: width, clipBehavior: .none, content: Text(success)),
+        );
       return;
     }
 
