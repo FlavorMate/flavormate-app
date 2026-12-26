@@ -7,6 +7,7 @@ enum SocketCommonType {
   NewHighlights,
   NewStories,
   NewRecipes,
+  NewRatings,
 
   /// Not sent by the server: messages may have been missed, so reload everything
   Reconnected,
