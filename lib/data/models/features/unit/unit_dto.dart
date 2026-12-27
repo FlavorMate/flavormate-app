@@ -12,31 +12,35 @@ class UnitRefDto with UnitRefDtoMappable {
 
   const UnitRefDto({required this.id, required this.description});
 
-  static final _convertable = [
+  /// The weight of one unit in grams. Volumes count as water, so 1 ml is 1 g.
+  static const _grams = <String, double>{
     // fluids
-    'teaspoon',
-    'tablespoon',
-    'smooth tablespoon',
-    'heaped tablespoon',
-    'level teaspoon',
-    'heaped teaspoon',
-    'cup',
-    'pint',
-    'quart',
-    'gallon',
-    'centiliter',
-    'deciliter',
-    'milliliter',
-    'liter',
+    'teaspoon': 4.92892,
+    'level teaspoon': 4.92892,
+    'heaped teaspoon': 7.39338,
+    'tablespoon': 14.7868,
+    'smooth tablespoon': 14.7868,
+    'heaped tablespoon': 22.1802,
+    'cup': 236.588,
+    'pint': 473.176,
+    'quart': 946.353,
+    'gallon': 3785.41,
+    'milliliter': 1,
+    'centiliter': 10,
+    'deciliter': 100,
+    'liter': 1000,
     // weights
-    'ounce',
-    'pound',
-    'gram',
-    'kilogram',
-    'milligram',
-  ];
+    'milligram': 0.001,
+    'gram': 1,
+    'kilogram': 1000,
+    'ounce': 28.3495,
+    'pound': 453.592,
+  };
 
-  bool get isConvertable => _convertable.contains(description);
+  /// The weight of one unit in grams, or null if it can't be converted.
+  double? get grams => _grams[description];
+
+  bool get isConvertable => grams != null;
 }
 
 @immutable

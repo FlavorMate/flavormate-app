@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flavormate/core/extensions/e_string.dart';
 import 'package:flavormate/core/utils/u_double.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_ingredient_group_dto.dart';
@@ -20,54 +21,60 @@ class PRecipeEditorItemIngredientGroupsItemIngredient
     String ingredientGroupId,
     String ingredientId,
   ) async {
-    return await ref.watch(
+    final previous = state.value;
+
+    final ingredient = await ref.watch(
       _parentProvider.selectAsync(
-        (group) => group.ingredients
-            .where((ingredient) => ingredient.id == ingredientId)
-            .first,
+        (group) =>
+            group.ingredients.firstWhereOrNull((it) => it.id == ingredientId),
       ),
     );
+
+    // After deleting the ingredient, its page is still open for a moment
+    return ingredient ?? previous ?? (throw StateError('Unknown ingredient'));
   }
 
-  Future<void> setLabel(String label) async {
+  Future<bool> setLabel(String label) async {
     final form = _baseForm;
 
     form['label'] = label.trimToNull;
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref.read(_parentProvider.notifier).updateChild(form);
   }
 
-  Future<void> setAmount(String amount) async {
+  Future<bool> setAmount(String amount) async {
     final form = _baseForm;
 
     form['amount'] = UDouble.tryParsePositive(amount);
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref.read(_parentProvider.notifier).updateChild(form);
   }
 
-  Future<void> setUnit(String? id) async {
+  Future<bool> setUnit(String? id) async {
     final form = _baseForm;
 
     form['unit'] = id.trimToNull;
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref.read(_parentProvider.notifier).updateChild(form);
   }
 
-  Future<void> setNutrition(
+  Future<bool> setNutrition(
     RecipeDraftIngredientGroupItemNutritionDto nutrition,
   ) async {
     final form = _baseForm;
 
     form['nutrition'] = nutrition.toMap();
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref.read(_parentProvider.notifier).updateChild(form);
   }
 
-  Future<void> delete() async {
+  Future<bool> delete() async {
     final form = _baseForm;
 
     form['delete'] = true;
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref
+        .read(_parentProvider.notifier)
+        .updateChild(form, retry: false);
   }
 }

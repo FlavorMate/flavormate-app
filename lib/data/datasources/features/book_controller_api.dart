@@ -111,13 +111,20 @@ class BookControllerApi extends ControllerApi {
     required String bookId,
     required String recipeId,
   }) async {
-    final response = await put(
+    return await put(
       url: '$_root/$bookId/recipes/$recipeId',
-
       mapper: ControllerApi.nullMapper,
     );
+  }
 
-    return response;
+  Future<ApiResponse<void>> deleteBooksIdRecipe({
+    required String bookId,
+    required String recipeId,
+  }) async {
+    return await delete(
+      url: '$_root/$bookId/recipes/$recipeId',
+      mapper: ControllerApi.nullMapper,
+    );
   }
 
   Future<PageableDto<BookDto>> getBooksSearch({
@@ -145,14 +152,12 @@ class BookControllerApi extends ControllerApi {
     return response.data!;
   }
 
-  Future<String> postBooks({required String label}) async {
-    final response = await post<String>(
+  Future<ApiResponse<String>> postBooks({required String label}) async {
+    return await post(
       url: '$_root/',
       data: jsonEncode({'label': label}),
       mapper: (data) => data,
     );
-
-    return response.data!;
   }
 
   Future<ApiResponse<void>> deleteBooksId({
@@ -174,6 +179,15 @@ class BookControllerApi extends ControllerApi {
 
   Future<ApiResponse<void>> putBooksIdSubscriber({required String id}) async {
     return put(url: '$_root/$id/subscriber', mapper: ControllerApi.nullMapper);
+  }
+
+  Future<ApiResponse<void>> deleteBooksIdSubscriber({
+    required String id,
+  }) async {
+    return delete(
+      url: '$_root/$id/subscriber',
+      mapper: ControllerApi.nullMapper,
+    );
   }
 
   Future<PageableDto<AccountPreviewDto>> getBooksIdSubscribers({

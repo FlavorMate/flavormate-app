@@ -1,4 +1,5 @@
 import 'package:flavormate/core/constants/constants.dart';
+import 'package:flavormate/core/theme/models/f_spring.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FGuideCardCarousel extends StatelessWidget {
@@ -16,16 +17,16 @@ class FGuideCardCarousel extends StatelessWidget {
   final Widget child;
 
   static const _distance = 1.1;
-  static const _duration = Duration(milliseconds: 300);
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: height,
       child: AnimatedSwitcher(
-        duration: _duration,
-        switchInCurve: Curves.linear,
-        switchOutCurve: Curves.linear,
+        duration: FSpring.spatial.duration,
+        switchInCurve: FSpring.spatial,
+        // Both cards move together
+        switchOutCurve: FSpring.spatial.flipped,
         transitionBuilder: (child, animation) {
           final isCurrentChild = child.key == currentKey;
 

@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flavormate/core/extensions/e_number.dart';
+import 'package:flavormate/core/utils/u_double.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_nutrition.dart';
 import 'package:flavormate/data/models/shared/enums/nutrition_type.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,14 +107,16 @@ class _FRecipeNutritionChartState extends State<FRecipeNutritionChart> {
         radius: widget.size / 4,
         titleStyle: textStyle,
       ),
-      PieChartSectionData(
-        color: NutritionType.sodium.getColor(context),
-        value: widget.nutrition.sodiumPercent,
-        showTitle: widget.showLabels,
-        title: '${widget.nutrition.sodiumPercent.beautify}%',
-        radius: widget.size / 4,
-        titleStyle: textStyle,
-      ),
+      // Salt contains the sodium
+      if (!UDouble.isPositive(widget.nutrition.salt))
+        PieChartSectionData(
+          color: NutritionType.sodium.getColor(context),
+          value: widget.nutrition.sodiumPercent,
+          showTitle: widget.showLabels,
+          title: '${widget.nutrition.sodiumPercent.beautify}%',
+          radius: widget.size / 4,
+          titleStyle: textStyle,
+        ),
     ];
   }
 }

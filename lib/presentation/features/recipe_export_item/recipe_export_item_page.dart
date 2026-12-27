@@ -21,7 +21,7 @@ import 'package:flavormate/presentation/common/widgets/f_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
-import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_icon.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -126,22 +126,21 @@ class _RecipeExportItemPageState extends ConsumerState<RecipeExportItemPage>
                     ),
                     pageProvider: widget.recipePageProvider,
                     scrollController: _scrollController,
+                    onEmpty: FEmptyMessage(
+                      title: context
+                          .l10n
+                          .recipe_export_item_page__recipes_on_empty,
+                      icon: IconConstants.emptyIcon,
+                    ),
                     itemBuilder: (data, index, first, last) {
                       final selected = _selected.contains(data.id);
                       return FTile.manual(
                         first: first,
                         last: last,
                         context: context,
-                        tile: FTile(
-                          leading: FTileIcon(
-                            icon: selected
-                                ? Symbols.check_circle_rounded
-                                : Symbols.circle_rounded,
-                            iconBackgroundColor: Colors.transparent,
-                            iconForegroundColor: context.colorScheme.primary,
-                          ),
+                        tile: FTile.checkbox(
+                          selected: selected,
                           label: data.label,
-                          subLabel: null,
                           onTap: () {
                             setState(() {
                               if (!_selected.remove(data.id)) {
@@ -178,7 +177,7 @@ class _RecipeExportItemPageState extends ConsumerState<RecipeExportItemPage>
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_export_item_page__export_failure,
       );
       return;
@@ -186,10 +185,14 @@ class _RecipeExportItemPageState extends ConsumerState<RecipeExportItemPage>
 
     bool shareResult;
     try {
-      await FilePicker.saveFile(
+      final path = await FilePicker.saveFile(
         fileName: response.data!.fileName,
         bytes: response.data!.bytes,
       );
+
+      // The user cancelled. In the browser, there is never a path
+      if (path == null && !kIsWeb) return;
+
       shareResult = true;
     } catch (e) {
       shareResult = false;
@@ -197,7 +200,7 @@ class _RecipeExportItemPageState extends ConsumerState<RecipeExportItemPage>
 
     if (!mounted) return;
     if (!shareResult) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_export_item_page__export_failure,
       );
     } else {
@@ -213,21 +216,34 @@ class _RecipeExportItemPageState extends ConsumerState<RecipeExportItemPage>
   void addAll() async {
     context.showLoadingDialog();
 
-    final allRecipes = await ref.read(
-      pRestRecipesProvider(
-        widget.recipePageId,
-        orderBy: orderBy,
-        orderDirection: orderDirection,
-        pageSize: -1,
-      ).future,
-    );
+    List<String>? allRecipes;
+    try {
+      final response = await ref.read(
+        pRestRecipesProvider(
+          widget.recipePageId,
+          orderBy: orderBy,
+          orderDirection: orderDirection,
+          pageSize: -1,
+        ).future,
+      );
+      allRecipes = response.data.map((it) => it.id).toList();
+    } catch (_) {
+      allRecipes = null;
+    }
 
     if (!mounted) return;
     context.pop();
 
+    if (allRecipes == null) {
+      context.showErrorSnackBar(
+        context.l10n.recipe_export_item_page__recipes_on_error,
+      );
+      return;
+    }
+
     setState(() {
       _selected.clear();
-      _selected.addAll(allRecipes.data.map((it) => it.id));
+      _selected.addAll(allRecipes!);
     });
   }
 

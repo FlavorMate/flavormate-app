@@ -5,6 +5,7 @@ import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_curren
 import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_recent_servers.dart';
 import 'package:flavormate/presentation/common/dialogs/f_alert_dialog.dart';
 import 'package:flavormate/presentation/common/layouts/auth_page_template.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_group.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_icon.dart';
@@ -60,9 +61,9 @@ class _ServerPageState extends ConsumerState<ServerPage> {
           mainAxisAlignment: .spaceBetween,
           children: [
             if (recentServers.isNotEmpty)
-              M3EIconButton(
-                variant: .standard,
+              FSymbolButton(
                 onPressed: () => pickServer(recentServers),
+                label: context.l10n.server_page__recent_servers,
                 icon: const Icon(Symbols.history_rounded),
               ),
             const SizedBox.shrink(),

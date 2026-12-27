@@ -8,6 +8,8 @@ import 'package:flavormate/core/utils/u_font.dart';
 import 'package:flavormate/core/utils/u_image.dart';
 import 'package:flavormate/data/models/shared/enums/image_resolution.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
+import 'package:flavormate/presentation/common/widgets/f_photo_hero.dart';
+import 'package:flavormate/presentation/common/widgets/f_tap_overlay.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +23,10 @@ class FImageCard extends ConsumerWidget {
   final String? Function(ImageResolution) coverSelector;
   final String? subLabel;
   final FImageType imageType;
-  final BorderRadiusGeometry? borderRadius;
+  final BorderRadius borderRadius;
+
+  /// The photo that [onTap] opens on the full screen, if it does that.
+  final String? photo;
 
   const FImageCard({
     super.key,
@@ -31,7 +36,8 @@ class FImageCard extends ConsumerWidget {
     this.imageType = FImageType.secure,
     this.onTap,
     this.subLabel,
-    this.borderRadius,
+    this.borderRadius = const .all(.circular(BORDER_RADIUS)),
+    this.photo,
   });
 
   static SizedBox maximized({
@@ -42,7 +48,7 @@ class FImageCard extends ConsumerWidget {
     FImageType imageType = FImageType.secure,
     VoidCallback? onTap,
     String? subLabel,
-    BorderRadiusGeometry? borderRadius,
+    BorderRadius borderRadius = const .all(.circular(BORDER_RADIUS)),
   }) {
     return SizedBox(
       height: height,
@@ -86,11 +92,11 @@ class FImageCard extends ConsumerWidget {
         final opacity = calculateOpacity(constraints.maxWidth);
 
         return ClipRRect(
-          borderRadius: borderRadius ?? .circular(BORDER_RADIUS),
+          borderRadius: borderRadius,
           child: Stack(
             fit: StackFit.expand,
             children: [
-              FImage(imageSrc: coverSelector.call(resolution), type: imageType),
+              _buildImage(coverSelector.call(resolution)),
               if (label != null || subLabel != null)
                 Opacity(
                   opacity: opacity,
@@ -112,55 +118,74 @@ class FImageCard extends ConsumerWidget {
                   ),
                 ),
               if (label != null || subLabel != null)
-                OverflowBox(
-                  alignment: Alignment.bottomLeft,
-                  minWidth: contentWidth,
-                  maxWidth: contentWidth,
-                  child: Padding(
-                    padding: const EdgeInsets.all(PADDING),
-                    child: Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Opacity(
-                        opacity: opacity,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (label != null)
-                              FText(
-                                label!,
-                                style: FTextStyle.titleLarge,
-                                fontSize: 20,
-                                maxLines: overflown ? 3 : 4,
-                                fontWeight: FontWeight.w600,
-                                textOverflow: TextOverflow.ellipsis,
-                                color: FTextColor.white,
-                              ),
-                            if (subLabel != null)
-                              FText(
-                                subLabel!,
-                                style: FTextStyle.bodyMedium,
-                                maxLines: overflown ? 1 : 2,
-                                textOverflow: TextOverflow.ellipsis,
-                                color: FTextColor.white,
-                              ),
-                          ],
+                // A card that can be tapped is read as one button
+                ExcludeSemantics(
+                  excluding: onTap != null,
+                  child: OverflowBox(
+                    alignment: Alignment.bottomLeft,
+                    minWidth: contentWidth,
+                    maxWidth: contentWidth,
+                    child: Padding(
+                      padding: const EdgeInsets.all(PADDING),
+                      child: Align(
+                        alignment: Alignment.bottomLeft,
+                        child: Opacity(
+                          // Without space for the text, screen readers still need it
+                          alwaysIncludeSemantics: true,
+                          opacity: opacity,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (label != null)
+                                FText(
+                                  label!,
+                                  style: FTextStyle.titleLarge,
+                                  fontSize: 20,
+                                  maxLines: overflown ? 3 : 4,
+                                  fontWeight: FontWeight.w600,
+                                  textOverflow: TextOverflow.ellipsis,
+                                  color: FTextColor.white,
+                                ),
+                              if (subLabel != null)
+                                FText(
+                                  subLabel!,
+                                  style: FTextStyle.bodyMedium,
+                                  maxLines: overflown ? 1 : 2,
+                                  textOverflow: TextOverflow.ellipsis,
+                                  color: FTextColor.white,
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               if (onTap != null)
-                GestureDetector(
-                  onTap: onTap,
-                  child: const MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                  ),
+                FTapOverlay(
+                  onTap: onTap!,
+                  label: label == null && subLabel == null
+                      ? context.l10n.common__show_picture
+                      : [label, subLabel].nonNulls.join(', '),
+                  borderRadius: borderRadius,
                 ),
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _buildImage(String? url) {
+    final image = FImage(imageSrc: url, type: imageType);
+    if (photo == null || url == null) return image;
+
+    return FPhotoHero(
+      photo: photo!,
+      preview: url,
+      borderRadius: borderRadius,
+      child: image,
     );
   }
 

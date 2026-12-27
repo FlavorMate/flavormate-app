@@ -95,9 +95,15 @@ class RecipeDraftControllerApi extends ControllerApi {
     return await post<String>(url: _root, mapper: (val) => val);
   }
 
-  Future<ApiResponse<void>> postRecipeDraftsId(String id) async {
+  /// Answers with 409 if somebody else changed the recipe since the draft was
+  /// created. [force] replaces their changes.
+  Future<ApiResponse<void>> postRecipeDraftsId(
+    String id, {
+    bool force = false,
+  }) async {
     return await post<void>(
       url: '$_root/$id',
+      queryParameters: {'force': force},
       mapper: ControllerApi.nullMapper,
     );
   }

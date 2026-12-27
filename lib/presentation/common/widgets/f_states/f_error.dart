@@ -1,4 +1,5 @@
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
+import 'package:flavormate/presentation/common/widgets/f_states/f_centered_message.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FError extends StatelessWidget {
@@ -8,6 +9,6 @@ class FError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: onError);
+    return FCenteredMessage(message: onError);
   }
 }

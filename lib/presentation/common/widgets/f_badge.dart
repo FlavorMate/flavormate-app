@@ -29,7 +29,19 @@ class _FBadgeState extends State<FBadge> with SingleTickerProviderStateMixin {
     _controller = AnimationController(
       duration: Duration(seconds: widget.speed),
       vsync: this,
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    // `repeat` ignores this setting of the device
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

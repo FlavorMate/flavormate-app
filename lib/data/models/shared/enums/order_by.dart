@@ -18,7 +18,7 @@ enum OrderBy {
   Username(Symbols.person_rounded),
 
   // Only used for AccountEntity (Admin view)
-  EMail(Symbols.email),
+  EMail(Symbols.email_rounded),
   LastActivity(Symbols.nest_clock_farsight_analog_rounded),
 
   // Only used for TokenEntity

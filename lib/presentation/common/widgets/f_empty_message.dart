@@ -25,35 +25,38 @@ class FEmptyMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      spacing: PADDING,
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icon != null) Icon(icon, size: 56),
-        FText(
-          title,
-          style: FTextStyle.bodyLarge,
-          textAlign: TextAlign.center,
-          fontRoundness: 100,
-        ),
-        if (subtitle != null)
+    return Padding(
+      padding: const .symmetric(horizontal: PADDING),
+      child: Column(
+        spacing: PADDING,
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) Icon(icon, size: 56),
           FText(
-            subtitle!,
-            style: FTextStyle.bodyMedium,
+            title,
+            style: FTextStyle.bodyLarge,
             textAlign: TextAlign.center,
+            fontRoundness: 100,
           ),
-        if (showLogoutButton)
-          Consumer(
-            builder: (context, ref, child) {
-              return FButton(
-                width: BUTTON_WIDTH,
-                label: context.l10n.btn_logout,
-                onPressed: () => logout(context, ref),
-              );
-            },
-          ),
-      ],
+          if (subtitle != null)
+            FText(
+              subtitle!,
+              style: FTextStyle.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+          if (showLogoutButton)
+            Consumer(
+              builder: (context, ref, child) {
+                return FButton(
+                  width: BUTTON_WIDTH,
+                  label: context.l10n.btn_logout,
+                  onPressed: () => logout(context, ref),
+                );
+              },
+            ),
+        ],
+      ),
     );
   }
 

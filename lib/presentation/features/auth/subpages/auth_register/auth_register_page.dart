@@ -1,10 +1,14 @@
+import 'package:dio/dio.dart';
 import 'package:flavormate/core/apis/rest/p_dio_public.dart';
 import 'package:flavormate/core/constants/api_constants.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_dio.dart';
 import 'package:flavormate/core/utils/u_validator.dart';
+import 'package:flavormate/data/datasources/controller_api.dart';
+import 'package:flavormate/data/models/shared/models/api_error.dart';
 import 'package:flavormate/presentation/common/layouts/auth_page_template.dart';
+import 'package:flavormate/presentation/common/widgets/f_error_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,6 +30,8 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
   final _passwordController = TextEditingController();
 
   final _form = GlobalKey<FormState>();
+
+  String? _error;
 
   @override
   void dispose() {
@@ -92,17 +98,11 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
                   return null;
                 },
               ),
-              TextFormField(
+              FTextFormField(
                 controller: _passwordController,
-                decoration: InputDecoration(
-                  label: Text(
-                    context.l10n.auth_register_page__password,
-                  ),
-                  border: const OutlineInputBorder(),
-                ),
-                autocorrect: false,
+                label: context.l10n.auth_register_page__password,
                 obscureText: true,
-                validator: (input) {
+                validators: (input) {
                   if (UValidator.isEmpty(input)) {
                     return context.l10n.validator__is_empty;
                   }
@@ -117,6 +117,7 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
             ],
           ),
         ),
+        if (_error != null) FErrorText(_error!),
         Align(
           alignment: .centerRight,
           child: M3EButton(
@@ -131,9 +132,11 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
   void createUser() async {
     if (!_form.currentState!.validate()) return;
 
+    setState(() => _error = null);
     context.showLoadingDialog();
 
     bool isOK = false;
+    ApiError? error;
     try {
       final response = await ref
           .read(pDioPublicProvider)
@@ -142,14 +145,14 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
             data: {
               'displayName': _displayNameController.text,
               'username': _usernameController.text,
-              'email': _mailController.text,
+              'email': _mailController.text.trim(),
               'password': _passwordController.text,
             },
           );
 
       isOK = response.isOK;
-    } catch (_) {
-      isOK = false;
+    } on DioException catch (e) {
+      error = ControllerApi.toError(e);
     }
 
     if (!mounted) return;
@@ -159,7 +162,14 @@ class _AuthRegisterPageState extends ConsumerState<AuthRegisterPage> {
       context.pop();
       context.showTextSnackBar(context.l10n.auth_register_page__success);
     } else {
-      context.showTextSnackBar(context.l10n.auth_register_page__failure);
+      setState(() => _error = getErrorMessage(error));
     }
   }
+
+  String getErrorMessage(ApiError? error) => switch (error?.code) {
+    ApiErrorCode.accountExists =>
+      context.l10n.auth_register_page__account_exists,
+    _ when error?.isUnreachable ?? false => context.l10n.common__no_connection,
+    _ => context.l10n.auth_register_page__failure,
+  };
 }

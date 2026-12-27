@@ -63,3 +63,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Documentation (Zensical)
+/site/
+/.cache/
+/.venv/
+
+# Local bug notes
+/BUGS.md
+/TODO.md

@@ -10,9 +10,9 @@ import 'package:flavormate/presentation/common/slivers/f_page_introduction_slive
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
-import 'package:flavormate/presentation/common/widgets/f_states/f_loading_page.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_origin/providers/p_recipe_editor_item_origin.dart';
+import 'package:flavormate/presentation/features/recipe_editor_item/widgets/recipe_editor_item_loading_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,6 +36,7 @@ class _RecipeEditorItemOriginPageState
   final _scrollController = ScrollController();
 
   bool _ready = false;
+  bool _closing = false;
 
   final _originController = TextEditingController();
   final _originDebouncer = UDebouncer();
@@ -52,6 +53,14 @@ class _RecipeEditorItemOriginPageState
   }
 
   @override
+  void deactivate() {
+    // Save what was typed just before leaving. In dispose, it's too late to use ref.
+    _closing = true;
+    _originDebouncer.flush();
+    super.deactivate();
+  }
+
+  @override
   void dispose() {
     _scrollController.dispose();
     _originController.dispose();
@@ -61,9 +70,9 @@ class _RecipeEditorItemOriginPageState
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(widget.provider);
+    final state = ref.watch(widget.provider);
     if (!_ready) {
-      return const FLoadingPage();
+      return RecipeEditorItemLoadingPage(state: state);
     } else {
       return Scaffold(
         appBar: FAppBar(
@@ -106,13 +115,9 @@ class _RecipeEditorItemOriginPageState
                               .recipe_editor_item_origin_page__label,
                           onChanged: setOrigin,
                           clear: () => setOrigin(''),
-                          validators: (val) {
-                            if (val == null || val.isEmpty) return null;
-                            if (!UValidator.isHttpUrl(val)) {
-                              return context.l10n.validator__is_http_url;
-                            }
-                            return null;
-                          },
+                          validators: (val) => _isValid(val)
+                              ? null
+                              : context.l10n.validator__is_http_url,
                         ),
                       ),
                     ),
@@ -128,8 +133,13 @@ class _RecipeEditorItemOriginPageState
 
   void setOrigin(String input) {
     _originDebouncer.run(() {
-      if (!_key.currentState!.validate()) return;
+      // Show the error, unless the page is already closing
+      if (!_closing) _key.currentState!.validate();
+      if (!_isValid(input)) return;
       ref.read(widget.provider.notifier).set(input);
     });
   }
+
+  bool _isValid(String? input) =>
+      input == null || input.isEmpty || UValidator.isHttpUrl(input);
 }

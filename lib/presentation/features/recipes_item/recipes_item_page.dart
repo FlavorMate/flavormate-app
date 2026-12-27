@@ -5,17 +5,18 @@ import 'package:flavormate/core/utils/u_riverpod.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_recipe.dart';
 import 'package:flavormate/data/repositories/extension/bring/p_bring.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/features/recipes_item/dialogs/recipes_item_change_owner_dialog.dart';
 import 'package:flavormate/presentation/features/recipes_item/dialogs/recipes_item_save_in_book_dialog.dart';
 import 'package:flavormate/presentation/features/recipes_item/providers/p_recipes_item_page.dart';
 import 'package:flavormate/presentation/features/recipes_item/widgets/recipes_item_action_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -32,7 +33,8 @@ class RecipesItemPage extends ConsumerStatefulWidget {
   PRecipesItemPageProvider get provider => pRecipesItemPageProvider(id);
 }
 
-class _RecipePageState extends ConsumerState<RecipesItemPage> {
+class _RecipePageState extends ConsumerState<RecipesItemPage>
+    with FProgressMixin {
   double defaultAmount = -1;
   double newAmount = -1;
 
@@ -66,15 +68,19 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
         title: data.recipe.label,
         actions: [
           if (data.isShareEnabled)
-            M3EIconButton(
-              variant: .standard,
+            FSymbolButton(
               onPressed: () => share(data.recipe),
-              icon: const Icon(Symbols.share_rounded),
+              label: context.l10n.btn_share,
+              icon: FProgressIcon(
+                isRunning: isRunning('share'),
+                icon: const Icon(Symbols.share_rounded),
+              ),
             ),
           if (data.isOwner || data.isAdmin)
             RecipesItemActionButton(
               isAdmin: data.isAdmin,
               isOwner: data.isOwner,
+              isRunning: isRunning('menu'),
               edit: edit,
               delete: delete,
               transfer: transfer,
@@ -86,9 +92,10 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
         enableBookmark: true,
         enableBring: data.isBringEnabled,
         enableReview: ratingsEnabled,
+        isAddingToBring: isRunning('bring'),
         addToBring: addToBring,
         addBookmark: () => addToBook(data.recipe),
-        setRating: (val) => setRating(val),
+        setRating: setRating,
         showAllFiles: () => context.routes.recipesItemFiles(data.recipe.id),
         readOnly: false,
         controller: _scrollController,
@@ -101,17 +108,17 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
   }
 
   Future<void> addToBring() async {
-    context.showLoadingDialog();
+    final opened = await runWithProgress('bring', () async {
+      final uri = await ref.read(pBringProvider(widget.id).future);
 
-    final uri = await ref.read(pBringProvider(widget.id).future);
+      return uri != null &&
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+    });
 
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || opened == null) return;
 
-    if (uri == null ||
-        !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      if (!mounted) return;
-      context.showTextSnackBar(
+    if (!opened) {
+      context.showErrorSnackBar(
         context.l10n.recipes_item_page__bring_on_error,
       );
     }
@@ -121,13 +128,20 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
     await RecipesItemSaveInBookDialog.openDialog(context, recipe: recipe);
   }
 
-  Future<void> setRating(double? val) async {
-    context.showLoadingDialog();
+  /// Returns whether it was saved.
+  Future<bool> setRating(double? val) async {
+    final response = await runWithProgress(
+      'rating',
+      () => ref.read(widget.provider.notifier).setRating(val),
+    );
 
-    await ref.read(widget.provider.notifier).setRating(val);
+    if (!mounted || response == null) return false;
 
-    if (!mounted) return;
-    context.pop();
+    if (response.hasError) {
+      context.showErrorSnackBar(context.l10n.common__save_on_error);
+    }
+
+    return !response.hasError;
   }
 
   void decreaseFactor() {
@@ -139,15 +153,17 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
   }
 
   Future<void> share(CommonRecipe recipe) async {
-    context.showLoadingDialog();
+    final url = await runWithProgress(
+      'share',
+      () => ref.read(widget.provider.notifier).shareRecipe(),
+    );
 
-    final url = await ref.read(widget.provider.notifier).shareRecipe();
-
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || url == null) return;
 
     if (url.hasError) {
-      context.showTextSnackBar("Couldn't share recipe");
+      context.showErrorSnackBar(
+        context.l10n.recipes_item_page__share_on_error,
+      );
       return;
     }
 
@@ -160,15 +176,15 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
   }
 
   Future<void> edit() async {
-    context.showLoadingDialog();
+    final response = await runWithProgress(
+      'menu',
+      () => ref.read(widget.provider.notifier).editRecipe(),
+    );
 
-    final response = await ref.read(widget.provider.notifier).editRecipe();
-
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || response == null) return;
 
     if (response.hasError || !response.hasData) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipes_item_page__edit_on_error,
       );
     } else {
@@ -178,20 +194,22 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
 
   Future<void> transfer() async {
     final account = await RecipesItemChangeOwnerDialog.openDialog(context);
-    if (account == null) return;
+    if (account == null || !mounted) return;
 
-    final response = await ref
-        .read(widget.provider.notifier)
-        .transferRecipe(widget.id, account);
+    final response = await runWithProgress(
+      'menu',
+      () =>
+          ref.read(widget.provider.notifier).transferRecipe(widget.id, account),
+    );
 
-    if (!mounted) return;
+    if (!mounted || response == null) return;
 
     if (!response.hasError) {
       context.showTextSnackBar(
         context.l10n.recipes_item_page__transfer_success,
       );
     } else {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipes_item_page__transfer_error,
       );
     }
@@ -202,17 +220,20 @@ class _RecipePageState extends ConsumerState<RecipesItemPage> {
       context,
       title: context.l10n.recipes_item_page__delete_title,
     );
-    if (response != true) return;
+    if (response != true || !mounted) return;
 
-    final result = await ref.read(widget.provider.notifier).delete();
+    final result = await runWithProgress(
+      'menu',
+      () => ref.read(widget.provider.notifier).delete(),
+    );
 
-    if (result.hasError || result.data != true) {
-      if (!mounted) return;
-      context.showTextSnackBar(
+    if (!mounted || result == null) return;
+
+    if (result.hasError) {
+      context.showErrorSnackBar(
         context.l10n.recipes_item_page__delete_failure,
       );
     } else {
-      if (!mounted) return;
       context.showTextSnackBar(
         context.l10n.recipes_item_page__delete_success,
       );

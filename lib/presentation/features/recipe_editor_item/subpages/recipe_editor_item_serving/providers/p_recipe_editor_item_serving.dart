@@ -18,18 +18,18 @@ class PRecipeEditorItemServing extends _$PRecipeEditorItemServing {
     );
   }
 
-  Future<void> setAmount(String input) async {
+  Future<bool> setAmount(String input) async {
     final amount = UDouble.tryParsePositive(input);
 
-    await ref.read(_parentProvider.notifier).setForm({
+    return await ref.read(_parentProvider.notifier).setForm({
       'serving': {'amount': amount},
     });
   }
 
-  Future<void> setLabel(String input) async {
+  Future<bool> setLabel(String input) async {
     final label = input.trimToNull;
 
-    await ref.read(_parentProvider.notifier).setForm({
+    return await ref.read(_parentProvider.notifier).setForm({
       'serving': {'label': label},
     });
   }

@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:golden_screenshot/golden_screenshot.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'test_cases/tc_00_recipe_item_page.dart';
@@ -26,6 +27,9 @@ void main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   final assets = await DiskAssetBundle.loadFromPath('test/_resources/');
+
+  // Otherwise the first screenshot of a run is laid out with the wrong font
+  await loadAppFonts();
 
   group('Screenshot ENG:', () {
     const locale = Locale('en');

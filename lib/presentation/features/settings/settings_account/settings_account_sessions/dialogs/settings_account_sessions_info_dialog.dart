@@ -4,6 +4,7 @@ import 'package:flavormate/core/extensions/e_date_time.dart';
 import 'package:flavormate/data/models/core/auth/session_dto.dart';
 import 'package:flavormate/presentation/common/dialogs/f_alert_dialog.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsAccountSessionsInfoDialog extends StatelessWidget {
@@ -35,46 +36,46 @@ class SettingsAccountSessionsInfoDialog extends StatelessWidget {
         padding: const .all(PADDING),
         child: Column(
           mainAxisSize: .min,
-          spacing: PADDING / 4,
+          spacing: PADDING / 2,
           children: [
             _buildRow(
               context.l10n.settings_account_sessions_info_dialog__id,
               session.id,
             ),
-            const Divider(),
+            const M3EDivider(),
             _buildRow(
               context.l10n.settings_account_sessions_info_dialog__created_at,
               session.createdAt.formatter.dateTime.yyMMddHHmm(context),
             ),
-            const Divider(),
+            const M3EDivider(),
             _buildRow(
               context
                   .l10n
                   .settings_account_sessions_info_dialog__last_modified_at,
               session.lastModifiedAt.formatter.dateTime.yyMMddHHmm(context),
             ),
-            const Divider(),
+            const M3EDivider(),
             _buildRow(
               context.l10n.settings_account_sessions_info_dialog__expires_at,
               session.expiresAt.formatter.dateTime.yyMMddHHmm(context),
             ),
-            const Divider(),
+            const M3EDivider(),
             _buildRow(
               context.l10n.settings_account_sessions_info_dialog__revoked,
               session.revoked ? context.l10n.btn_yes : context.l10n.btn_no,
             ),
             if (session.userAgent != null) ...[
-              const Divider(),
+              const M3EDivider(),
               _buildRow(
                 context.l10n.settings_account_sessions_info_dialog__device,
                 session.userAgent!.device,
               ),
-              const Divider(),
+              const M3EDivider(),
               _buildRow(
                 context.l10n.settings_account_sessions_info_dialog__os,
                 session.userAgent!.os,
               ),
-              const Divider(),
+              const M3EDivider(),
               _buildRow(
                 context.l10n.settings_account_sessions_info_dialog__version,
                 session.userAgent!.version,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:golden_screenshot/golden_screenshot.dart';
 
 import 'device.dart';
+import 'status_bar.dart';
 
 Device iPadProM513InchBuilder(AssetBundle assets) => Device(
   label: 'iPad Pro M5 (13")',
@@ -46,23 +47,24 @@ class _IPadFrame extends StatelessWidget {
             height: 2064 / pixelRatio,
             child: ClipRRect(
               borderRadius: .circular(16),
-              child: Scaffold(
-                appBar: PreferredSize(
-                  preferredSize: .new(2752 / pixelRatio, 64 / pixelRatio),
-                  child: Image.asset(
-                    Theme.brightnessOf(context) == .light
-                        ? 'device_frames/iPad_topbar_light.png'
-                        : 'device_frames/iPad_topbar_dark.png',
-                    bundle: assets,
-                  ),
+              child: StatusBar(
+                height: 64 / pixelRatio,
+                image: Image.asset(
+                  Theme.brightnessOf(context) == .light
+                      ? 'device_frames/iPad_topbar_light.png'
+                      : 'device_frames/iPad_topbar_dark.png',
+                  bundle: assets,
                 ),
-                body: child,
+                child: child,
               ),
             ),
           ),
-          Image.asset(
-            'device_frames/insert/iPad_Pro_M5_13.png',
-            bundle: assets,
+          // Covers the whole app, so it must not catch taps
+          IgnorePointer(
+            child: Image.asset(
+              'device_frames/insert/iPad_Pro_M5_13.png',
+              bundle: assets,
+            ),
           ),
         ],
       ),

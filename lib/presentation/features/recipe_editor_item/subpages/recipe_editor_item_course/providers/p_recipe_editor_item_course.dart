@@ -14,7 +14,7 @@ class PRecipeEditorItemCourse extends _$PRecipeEditorItemCourse {
     return await ref.watch(_parentProvider.selectAsync((it) => it.course));
   }
 
-  Future<void> set(Course input) async {
+  Future<bool> set(Course input) async {
     return await ref.read(_parentProvider.notifier).setCourse(input);
   }
 }

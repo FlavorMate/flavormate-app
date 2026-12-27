@@ -1,8 +1,7 @@
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/icon_constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
-import 'package:flavormate/core/riverpod/timer/p_timer.dart';
-import 'package:flavormate/core/riverpod/timer/timer_state.dart';
+import 'package:flavormate/core/riverpod/save_state/p_save_state.dart';
 import 'package:flavormate/core/utils/u_debouncer.dart';
 import 'package:flavormate/core/utils/u_riverpod.dart';
 import 'package:flavormate/core/utils/u_validator.dart';
@@ -16,6 +15,7 @@ import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_save_state.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/features/story_editor_item/widgets/story_editor_item_recipe_search.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,8 +31,7 @@ class StoryEditorItemPage extends ConsumerStatefulWidget {
   PRestStoryDraftsIdProvider get provider =>
       pRestStoryDraftsIdProvider(storyDraftId: id);
 
-  PTimerProvider get autosaveProvider =>
-      pTimerProvider(TimerState.storyEditor.getId(id));
+  PSaveStateProvider get saveStateProvider => pSaveStateProvider(id);
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() =>
@@ -75,10 +74,10 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
   }
 
   @override
-  void deactivate() async {
-    if (ref.read(widget.autosaveProvider) != null) {
-      // await ref.read(widget.provider.notifier).save();
-    }
+  void deactivate() {
+    // Save what was typed just before leaving. In dispose, it's too late to use ref.
+    _contentDebouncer.flush();
+    _labelDebouncer.flush();
     super.deactivate();
   }
 
@@ -89,11 +88,12 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
       appBarBuilder: (_, _) => FAppBar(
         scrollController: _scrollController,
         title: context.l10n.story_editor_item_page__title,
-        actions: [FSaveState(provider: widget.autosaveProvider)],
+        actions: [FSaveState(provider: widget.saveStateProvider)],
       ),
       floatingActionButtonBuilder: (_, data) => M3EFab(
         size: .regular,
         onPressed: () => showPreview(context, data),
+        tooltip: context.l10n.btn_continue,
         icon: const Icon(Symbols.arrow_forward_rounded),
       ),
       builder: (_, data) => FResponsive(
@@ -118,8 +118,7 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
                       Positioned(
                         top: 8,
                         right: 8,
-                        child: M3EIconButton(
-                          variant: .standard,
+                        child: FSymbolButton(
                           decoration: .new(
                             backgroundColor: .all(
                               context.colorScheme.primaryContainer,
@@ -129,6 +128,7 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
                             ),
                           ),
                           onPressed: () => setRecipe(null),
+                          label: context.l10n.btn_delete,
                           icon: const Icon(Symbols.delete_rounded),
                         ),
                       ),
@@ -173,20 +173,37 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
         ),
       ),
       onError: FEmptyMessage(
-        title: context.l10n.story_editor_item_page__recipe_on_error,
+        title: context.l10n.story_editor_item_page__on_error,
         icon: IconConstants.errorIcon,
       ),
     );
   }
 
+  /// The names of everything that has to be filled in before publishing.
+  List<String> getMissing(BuildContext context, StoryDraftDto draft) => [
+    if (draft.recipe == null) context.l10n.story_editor_item_page__recipe,
+    if (UValidator.isEmpty(_labelController.text))
+      context.l10n.story_editor_item_page__label,
+    if (UValidator.isEmpty(_contentController.text))
+      context.l10n.story_editor_item_page__content,
+  ];
+
   Future<void> showPreview(BuildContext context, StoryDraftDto draft) async {
-    if (draft.recipe == null || !_formKey.currentState!.validate()) {
+    // Marks the empty fields
+    _formKey.currentState!.validate();
+
+    final missing = getMissing(context, draft);
+    if (missing.isNotEmpty) {
       context.showTextSnackBar(
-        context.l10n.story_editor_item_page__not_complete,
+        context.l10n.story_editor_item_page__not_complete(missing.join(', ')),
       );
       return;
     }
 
+    // The preview shows and publishes the saved draft
+    await Future.wait([_contentDebouncer.flush(), _labelDebouncer.flush()]);
+
+    if (!context.mounted) return;
     await context.routes.storyEditorItemPreview(widget.id);
   }
 
@@ -195,14 +212,14 @@ class _StoryEditorPageState extends ConsumerState<StoryEditorItemPage> {
   }
 
   void setContent(String content) {
-    _contentDebouncer.run(() {
-      ref.read(widget.provider.notifier).setContent(content);
-    });
+    _contentDebouncer.run(
+      () => ref.read(widget.provider.notifier).setContent(content),
+    );
   }
 
   void setLabel(String label) {
-    _labelDebouncer.run(() {
-      ref.read(widget.provider.notifier).setLabel(label);
-    });
+    _labelDebouncer.run(
+      () => ref.read(widget.provider.notifier).setLabel(label),
+    );
   }
 }

@@ -10,13 +10,21 @@ class FMessageGroup extends StatelessWidget {
   final AccountDto account;
   final List<FMessage> messages;
 
-  final double borderRadius = 24;
-
   const FMessageGroup({
     super.key,
     required this.account,
     required this.messages,
   });
+
+  static BorderRadius getRadius({
+    required bool isFirst,
+    required bool isLast,
+  }) => .only(
+    topLeft: .circular(isFirst ? 24 : 4),
+    topRight: const .circular(24),
+    bottomLeft: .circular(isLast ? 24 : 4),
+    bottomRight: const .circular(24),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -25,17 +33,8 @@ class FMessageGroup extends StatelessWidget {
       final isLast = index == messages.length - 1;
       final item = messages[index];
 
-      final topLeft = isFirst ? borderRadius : 4.0;
-      final topRight = borderRadius;
-      final bottomLeft = isLast ? borderRadius : 4.0;
-      final bottomRight = borderRadius;
       return ClipRRect(
-        borderRadius: .only(
-          topLeft: .circular(topLeft),
-          topRight: .circular(topRight),
-          bottomLeft: .circular(bottomLeft),
-          bottomRight: .circular(bottomRight),
-        ),
+        borderRadius: getRadius(isFirst: isFirst, isLast: isLast),
         child: item,
       );
     });

@@ -26,14 +26,14 @@ class PRestBooksId extends _$PRestBooksId {
     return await client.getBooksId(bookId: bookId);
   }
 
-  Future<ApiResponse<void>> subscribeToBook() async {
+  Future<ApiResponse<void>> setSubscribed(bool subscribed) async {
     final dio = ref.read(pDioPrivateProvider);
 
     final client = BookControllerApi(dio);
 
-    final response = await client.putBooksIdSubscriber(
-      id: bookId,
-    );
+    final response = subscribed
+        ? await client.putBooksIdSubscriber(id: bookId)
+        : await client.deleteBooksIdSubscriber(id: bookId);
 
     if (!response.hasError) {
       ref.invalidateSelf();

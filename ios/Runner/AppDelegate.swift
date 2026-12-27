@@ -26,7 +26,7 @@ import UIKit
             name: "flavormate/icon", binaryMessenger: registry!.messenger())
 
         iconChannel.setMethodCallHandler({
-            (call: FlutterMethodCall, result: FlutterResult) -> Void in
+            (call: FlutterMethodCall, result: @escaping FlutterResult) -> Void in
 
             guard call.method == "changeIcon" else {
                 result(false)
@@ -43,10 +43,9 @@ import UIKit
 
             let icon = (iconName! == "AppIcon") ? nil : iconName!
 
-            print(icon)
-
-            UIApplication.shared.setAlternateIconName(icon)
-            result(true)
+            UIApplication.shared.setAlternateIconName(icon) { error in
+                DispatchQueue.main.async { result(error == nil) }
+            }
         })
     }
 }

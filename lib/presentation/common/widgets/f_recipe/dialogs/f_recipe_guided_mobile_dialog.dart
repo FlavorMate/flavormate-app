@@ -2,14 +2,15 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/data/models/local/common_recipe/common_recipe.dart';
 import 'package:flavormate/presentation/common/widgets/f_card.dart';
+import 'package:flavormate/presentation/common/widgets/f_chip.dart';
 import 'package:flavormate/presentation/common/widgets/f_guide_card/f_guide_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_guide_card/f_guide_card_carousel.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/dialogs/f_recipe_guided_dialog_action_row.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_durations_table.dart';
 import 'package:flavormate/presentation/common/widgets/f_recipe/widgets/f_recipe_ingredient_group_list.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_wrap.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sliding_panel_kit/sliding_panel_kit.dart';
@@ -102,24 +103,20 @@ class FRecipeGuidedMobileDialog extends StatelessWidget {
                             FWrap(
                               children: [
                                 if (!durationCardActive)
-                                  ActionChip(
-                                    mouseCursor: SystemMouseCursors.click,
-                                    avatar: const Icon(
+                                  FChip(
+                                    leading: const Icon(
                                       Symbols
                                           .nest_clock_farsight_analog_rounded,
                                     ),
-                                    label: Text(
-                                      context.l10n.f_recipe_durations,
-                                    ),
+                                    label: context.l10n.f_recipe_durations,
                                     onPressed: onDurationCard,
                                   ),
                                 if (!ingredientCardActive)
-                                  ActionChip(
-                                    mouseCursor: SystemMouseCursors.click,
-                                    avatar: const Icon(Symbols.grocery_rounded),
-                                    label: Text(
-                                      context.l10n.f_recipe_ingredients,
+                                  FChip(
+                                    leading: const Icon(
+                                      Symbols.grocery_rounded,
                                     ),
+                                    label: context.l10n.f_recipe_ingredients,
                                     onPressed: onIngredientCard,
                                   ),
                               ],
@@ -138,9 +135,9 @@ class FRecipeGuidedMobileDialog extends StatelessWidget {
                                           context.l10n.f_recipe_durations,
                                           style: .titleLarge,
                                         ),
-                                        M3EIconButton(
-                                          variant: .standard,
+                                        FSymbolButton(
                                           onPressed: onDurationCard,
+                                          label: context.l10n.btn_close,
                                           icon: const Icon(
                                             Symbols.close_rounded,
                                           ),
@@ -167,9 +164,9 @@ class FRecipeGuidedMobileDialog extends StatelessWidget {
                                           context.l10n.f_recipe_ingredients,
                                           style: .titleLarge,
                                         ),
-                                        M3EIconButton(
-                                          variant: .standard,
+                                        FSymbolButton(
                                           onPressed: onIngredientCard,
+                                          label: context.l10n.btn_close,
                                           icon: const Icon(
                                             Symbols.close_rounded,
                                           ),

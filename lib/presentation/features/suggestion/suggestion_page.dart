@@ -15,6 +15,8 @@ import 'package:flavormate/presentation/common/slivers/f_sliver_grid.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_content_side_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
+import 'package:flavormate/presentation/common/widgets/f_states/f_error.dart';
+import 'package:flavormate/presentation/common/widgets/f_states/f_loading.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -32,8 +34,6 @@ class SuggestionPage extends ConsumerStatefulWidget {
 
 class _SuggestionPageState extends ConsumerState<SuggestionPage> {
   final ScrollController _scrollController = ScrollController();
-
-  Diet get _diet => ref.read(pRestAccountsSelfProvider).requireValue.diet;
 
   String get _title => switch (widget.course) {
     Course.MainDish => context.l10n.suggestion_page__title_cooking,
@@ -53,8 +53,10 @@ class _SuggestionPageState extends ConsumerState<SuggestionPage> {
     _ => Symbols.fastfood_rounded,
   };
 
-  PRestRecipesRandomProvider get provider => pRestRecipesRandomProvider(
-    diet: _diet,
+  PRestRecipesRandomProvider getProvider(
+    Diet diet,
+  ) => pRestRecipesRandomProvider(
+    diet: diet,
     course: widget.course,
     pageProviderId: PageableState.unused.name,
   );
@@ -67,6 +69,13 @@ class _SuggestionPageState extends ConsumerState<SuggestionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final account = ref.watch(pRestAccountsSelfProvider);
+
+    final onError = FEmptyMessage(
+      title: context.l10n.suggestion_page__on_error,
+      icon: IconConstants.errorIcon,
+    );
+
     return Scaffold(
       appBar: FAppBar(
         scrollController: _scrollController,
@@ -74,70 +83,89 @@ class _SuggestionPageState extends ConsumerState<SuggestionPage> {
       ),
       floatingActionButton: M3EFab(
         size: .regular,
-        onPressed: () => reset(ref),
+        onPressed: () => reset(account.value?.diet),
+        tooltip: context.l10n.suggestion_page__refresh,
         icon: const Icon(Symbols.refresh_rounded),
       ),
       body: SafeArea(
-        child: FProviderState(
-          provider: provider,
-          onEmpty: FEmptyMessage(
-            title: context.l10n.suggestion_page__on_empty,
-            icon: IconConstants.emptyIcon,
+        child: switch (account) {
+          AsyncValue(:final value?) => _buildSuggestions(
+            context,
+            getProvider(value.diet),
+            onError,
           ),
-          onError: FEmptyMessage(
-            title: context.l10n.suggestion_page__on_empty,
-            icon: IconConstants.errorIcon,
-          ),
-          child: CustomScrollView(
-            controller: _scrollController,
-            slivers: [
-              FConstrainedBoxSliver(
-                maxWidth: FBreakpoint.mdValue,
-                padding: const .all(PADDING),
-                sliver: SliverMainAxisGroup(
-                  slivers: [
-                    FPageIntroductionSliver(
-                      shape: ShapeConstants.search,
-                      icon: _icon,
-                      description: _description,
-                    ),
-
-                    const FSizedBoxSliver(height: PADDING),
-
-                    FSliverGrid(
-                      provider: provider,
-                      rowHeight: FContentSideCard.HEIGHT,
-                      itemBuilder:
-                          (
-                            item, {
-                            required index,
-                            required topLeft,
-                            required topRight,
-                            required bottomLeft,
-                            required bottomRight,
-                          }) => FContentSideCard(
-                            title: item.label,
-                            imageSelector: item.cover?.url,
-                            onTap: () => context.routes.recipesItem(item.id),
-                            topLeft: topLeft,
-                            topRight: topRight,
-                            bottomLeft: bottomLeft,
-                            bottomRight: bottomRight,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              // Add some space so content doesn't overlap with FAB
-              const FSizedBoxSliver(height: kFabHeight),
-            ],
-          ),
-        ),
+          AsyncError() => FError(onError: onError),
+          _ => const FLoading(),
+        },
       ),
     );
   }
 
-  void reset(WidgetRef ref) {
-    ref.invalidate(provider);
+  Widget _buildSuggestions(
+    BuildContext context,
+    PRestRecipesRandomProvider provider,
+    FEmptyMessage onError,
+  ) {
+    return FProviderState(
+      provider: provider,
+      onEmpty: FEmptyMessage(
+        title: context.l10n.suggestion_page__on_empty,
+        subtitle: context.l10n.suggestion_page__on_empty_hint,
+        icon: IconConstants.emptyIcon,
+      ),
+      onError: onError,
+      child: CustomScrollView(
+        controller: _scrollController,
+        slivers: [
+          FConstrainedBoxSliver(
+            maxWidth: FBreakpoint.mdValue,
+            padding: const .all(PADDING),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                FPageIntroductionSliver(
+                  shape: ShapeConstants.search,
+                  icon: _icon,
+                  description: _description,
+                ),
+
+                const FSizedBoxSliver(height: PADDING),
+
+                FSliverGrid(
+                  provider: provider,
+                  rowHeight: FContentSideCard.getHeight(context),
+                  itemBuilder:
+                      (
+                        item, {
+                        required index,
+                        required topLeft,
+                        required topRight,
+                        required bottomLeft,
+                        required bottomRight,
+                      }) => FContentSideCard(
+                        title: item.label,
+                        imageSelector: item.cover?.url,
+                        onTap: () => context.routes.recipesItem(item.id),
+                        topLeft: topLeft,
+                        topRight: topRight,
+                        bottomLeft: bottomLeft,
+                        bottomRight: bottomRight,
+                      ),
+                ),
+              ],
+            ),
+          ),
+          // Add some space so content doesn't overlap with FAB
+          const FSizedBoxSliver(height: kFabHeight),
+        ],
+      ),
+    );
+  }
+
+  void reset(Diet? diet) {
+    if (diet == null) {
+      ref.invalidate(pRestAccountsSelfProvider);
+    } else {
+      ref.invalidate(getProvider(diet));
+    }
   }
 }

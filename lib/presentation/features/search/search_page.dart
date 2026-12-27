@@ -15,10 +15,10 @@ import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_content_search_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/features/home/widgets/search/providers/p_search_bar_value.dart';
 import 'package:flavormate/presentation/features/search/dialogs/search_page_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -107,9 +107,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                                 context.l10n.search_page__text_field_label,
                             onChanged: _onSearchChange,
                             trailing: [
-                              M3EIconButton(
-                                variant: .standard,
+                              FSymbolButton(
                                 onPressed: _openFilterDialog,
+                                label: context.l10n.btn_filter,
                                 icon: const Icon(Symbols.filter_alt_rounded),
                               ),
                             ],
@@ -142,28 +142,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                             first: first,
                             last: last,
                             searchDto: item,
-                            onTap: () {
-                              switch (item.source) {
-                                case .Account:
-                                  context.routes.accountsItem(item.id);
-                                  return;
-                                case .Book:
-                                  context.routes.libraryItem(item.id);
-                                  return;
-                                case .Category:
-                                  context.routes.categoriesItem(item.id);
-                                  return;
-                                case .Recipe:
-                                  context.routes.recipesItem(item.id);
-                                  return;
-                                case .Story:
-                                  context.routes.storiesItem(item.id);
-                                  return;
-                                case .Tag:
-                                  context.routes.tagsItem(item.id);
-                                  return;
-                              }
-                            },
+                            onTap: () => context.routes.searchResult(item),
                           );
                         },
                       ),

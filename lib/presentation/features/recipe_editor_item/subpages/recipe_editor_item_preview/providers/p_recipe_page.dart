@@ -17,7 +17,11 @@ class PRecipeEditorPreviewPage extends _$PRecipeEditorPreviewPage {
     return CommonRecipe.fromDraft(draft);
   }
 
-  Future<ApiResponse<void>> upload() async {
-    return await ref.read(_parentProvider.notifier).upload();
+  Future<ApiResponse<void>> upload({bool force = false}) async {
+    return await ref.read(_parentProvider.notifier).upload(force: force);
+  }
+
+  Future<ApiResponse<void>> delete() async {
+    return await ref.read(_parentProvider.notifier).delete();
   }
 }

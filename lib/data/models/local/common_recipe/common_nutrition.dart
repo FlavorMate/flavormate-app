@@ -80,30 +80,33 @@ class CommonNutrition with CommonNutritionMappable {
     );
   }
 
+  /// The weight of all nutrients. Some contain others, for example salt contains
+  /// sodium, so these only count once.
   double get sum =>
       0.0 +
       (carbohydrates ?? sugars ?? 0) +
       (fat ?? saturatedFat ?? 0) +
       (fiber ?? 0) +
       (proteins ?? 0) +
-      (salt ?? 0) +
-      (sodium ?? 0);
+      (salt ?? sodium ?? 0);
 
-  double get carbohydratesPercent => 100 / sum * (carbohydrates ?? sugars ?? 0);
+  double _percent(double? value) => sum == 0 ? 0 : 100 / sum * (value ?? 0);
 
-  double get sugarsPercent => 100 / sum * (sugars ?? 0);
+  double get carbohydratesPercent => _percent(carbohydrates ?? sugars);
 
-  double get fatPercent => 100 / sum * (fat ?? saturatedFat ?? 0);
+  double get sugarsPercent => _percent(sugars);
 
-  double get saturatedFatPercent => 100 / sum * (saturatedFat ?? 0);
+  double get fatPercent => _percent(fat ?? saturatedFat);
 
-  double get fiberPercent => 100 / sum * (fiber ?? 0);
+  double get saturatedFatPercent => _percent(saturatedFat);
 
-  double get proteinsPercent => 100 / sum * (proteins ?? 0);
+  double get fiberPercent => _percent(fiber);
 
-  double get saltPercent => 100 / sum * (salt ?? 0);
+  double get proteinsPercent => _percent(proteins);
 
-  double get sodiumPercent => 100 / sum * (sodium ?? 0);
+  double get saltPercent => _percent(salt);
+
+  double get sodiumPercent => _percent(sodium);
 
   CommonNutrition add(CommonNutrition other) {
     return CommonNutrition(

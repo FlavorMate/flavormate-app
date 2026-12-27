@@ -11,9 +11,9 @@ import 'package:flavormate/presentation/common/slivers/f_page_introduction_slive
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
-import 'package:flavormate/presentation/common/widgets/f_states/f_loading_page.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_serving/providers/p_recipe_editor_item_serving.dart';
+import 'package:flavormate/presentation/features/recipe_editor_item/widgets/recipe_editor_item_loading_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,6 +58,14 @@ class _RecipeEditorItemServingPageState
   }
 
   @override
+  void deactivate() {
+    // Save what was typed just before leaving. In dispose, it's too late to use ref.
+    _amountDebouncer.flush();
+    _labelDebouncer.flush();
+    super.deactivate();
+  }
+
+  @override
   void dispose() {
     _scrollController.dispose();
     _amountController.dispose();
@@ -69,10 +77,10 @@ class _RecipeEditorItemServingPageState
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(widget.provider);
+    final state = ref.watch(widget.provider);
 
     if (!_ready) {
-      return const FLoadingPage();
+      return RecipeEditorItemLoadingPage(state: state);
     } else {
       return Scaffold(
         appBar: FAppBar(
@@ -114,6 +122,9 @@ class _RecipeEditorItemServingPageState
                             label: context
                                 .l10n
                                 .recipe_editor_item_serving_page__amount,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
                             onChanged: setAmount,
                             clear: () => setAmount(''),
                           ),

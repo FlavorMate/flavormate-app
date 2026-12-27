@@ -9,6 +9,7 @@ import 'package:flavormate/core/riverpod/pageable_state/pageable_state.dart';
 import 'package:flavormate/data/models/extensions/importExport/ie_import_type.dart';
 import 'package:flavormate/data/models/extensions/importExport/ie_import_wrapper.dart';
 import 'package:flavormate/data/models/extensions/importExport/ie_metadata.dart';
+import 'package:flavormate/data/models/shared/models/api_error.dart';
 import 'package:flavormate/data/repositories/extension/import_export/p_ie_importers_item.dart';
 import 'package:flavormate/data/repositories/features/recipe_drafts/p_rest_recipe_drafts.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
@@ -17,6 +18,7 @@ import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_page_introduction.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_page.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_group.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_icon.dart';
@@ -134,15 +136,10 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
                           icon: Symbols.language_rounded,
                         ),
                         onTap: null,
-                        trailing: Padding(
-                          padding: const .only(right: 8.0),
-                          child: MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            child: GestureDetector(
-                              onTap: () => removeUrl(index),
-                              child: const Icon(Symbols.close_rounded),
-                            ),
-                          ),
+                        trailing: FSymbolButton(
+                          onPressed: () => removeUrl(index),
+                          label: context.l10n.btn_remove,
+                          icon: const Icon(Symbols.close_rounded),
                         ),
                       ),
                   ],
@@ -156,15 +153,10 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
                         label: file.name,
                         onTap: null,
                         leading: const FTileIcon(icon: Symbols.draft_rounded),
-                        trailing: Padding(
-                          padding: const .only(right: 8),
-                          child: MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            child: GestureDetector(
-                              onTap: () => removeFile(index),
-                              child: const Icon(Symbols.close_rounded),
-                            ),
-                          ),
+                        trailing: FSymbolButton(
+                          onPressed: () => removeFile(index),
+                          label: context.l10n.btn_remove,
+                          icon: const Icon(Symbols.close_rounded),
                         ),
                       ),
                   ],
@@ -189,14 +181,27 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
       acceptedTypeGroups: [typeGroup],
     );
 
-    setState(() {
-      final allowedItems = selectedFiles.where(
-        (it) => importer.importExtensions
-            .map((it) => it.toLowerCase())
-            .contains(path.extension(it.path).substring(1).toLowerCase()),
+    if (!mounted) return;
+
+    final allowedItems = selectedFiles
+        .where(
+          (it) => importer.importExtensions
+              .map((it) => it.toLowerCase())
+              .contains(
+                path.extension(it.name).replaceFirst('.', '').toLowerCase(),
+              ),
+        )
+        .toList();
+
+    setState(() => files.addAll(allowedItems));
+
+    if (allowedItems.length < selectedFiles.length) {
+      context.showErrorSnackBar(
+        context.l10n.recipe_import_item_page__file_type_unsupported(
+          importer.importExtensions.map((it) => '.$it').join(', '),
+        ),
       );
-      files.addAll(allowedItems);
-    });
+    }
   }
 
   void removeFile(int index) {
@@ -238,9 +243,7 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(
-        context.l10n.recipe_import_item_page__import_failure,
-      );
+      context.showErrorSnackBar(getErrorMessage(response.error!));
     } else {
       context.showTextSnackBar(
         context.l10n.recipe_import_item_page__import_success,
@@ -248,7 +251,26 @@ class _RecipeImportItemPageState extends ConsumerState<RecipeImportItemPage> {
 
       context.pop();
       context.pop();
-      context.routes.recipeEditor();
+
+      final drafts = response.data ?? const [];
+      if (drafts.length == 1) {
+        context.routes.recipeEditorItem(drafts.single);
+      } else {
+        context.routes.recipeEditor();
+      }
     }
   }
+
+  String getErrorMessage(ApiError error) => switch (error.code) {
+    ApiErrorCode.noRecipesFound =>
+      context.l10n.recipe_import_item_page__no_recipes_found,
+    ApiErrorCode.downloadFailed || ApiErrorCode.urlInvalid =>
+      context.l10n.recipe_import_item_page__download_failed,
+    ApiErrorCode.fileTooLarge =>
+      context.l10n.recipe_import_item_page__file_too_large,
+    ApiErrorCode.fileVersionUnsupported =>
+      context.l10n.recipe_import_item_page__file_version_unsupported,
+    _ when error.isUnreachable => context.l10n.common__no_connection,
+    _ => context.l10n.recipe_import_item_page__import_failure,
+  };
 }

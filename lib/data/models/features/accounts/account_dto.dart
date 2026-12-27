@@ -1,5 +1,6 @@
 import 'package:dart_mappable/dart_mappable.dart';
 import 'package:flavormate/data/models/features/accounts/account_file_dto.dart';
+import 'package:flavormate/data/models/shared/enums/account_role.dart';
 import 'package:flavormate/data/models/shared/enums/diet.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,9 +58,11 @@ class AccountFullDto extends AccountDto with AccountFullDtoMappable {
     required this.roles,
   });
 
-  bool get isAdmin => roles.contains('Admin');
+  bool hasRole(AccountRole role) => roles.contains(role.name);
 
-  bool get canImport => roles.contains('Import');
+  bool get isAdmin => hasRole(.Admin);
 
-  bool get canExport => roles.contains('Export');
+  bool get canImport => hasRole(.Import);
+
+  bool get canExport => hasRole(.Export);
 }

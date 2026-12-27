@@ -68,9 +68,11 @@ class _RecipeExportPageState extends ConsumerState<RecipeExportPage> {
                       const FSizedBoxSliver(height: PADDING),
 
                       if (data.isEmpty)
-                        FEmptyMessage(
-                          title: context.l10n.recipe_export_page__on_empty,
-                          icon: IconConstants.emptyIcon,
+                        SliverToBoxAdapter(
+                          child: FEmptyMessage(
+                            title: context.l10n.recipe_export_page__on_empty,
+                            icon: IconConstants.emptyIcon,
+                          ),
                         )
                       else
                         SliverList.separated(

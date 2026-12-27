@@ -40,15 +40,11 @@ class FText extends StatelessWidget {
     super.key,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    final s = style.geFTextStyle(context);
-    final c = color?.getThemeColor(context);
-    return Text(
-      label,
-      textAlign: textAlign,
-      style: s?.copyWith(
-        color: c,
+  /// To measure the text.
+  TextStyle? getStyle(BuildContext context) => style
+      .geFTextStyle(context)
+      ?.copyWith(
+        color: color?.getThemeColor(context),
         height: textHeight,
         fontFamily: fontFamily?.geFTextFontFamily(),
         fontWeight: fontWeight,
@@ -58,7 +54,14 @@ class FText extends StatelessWidget {
           ?fontWidth?.let(FontVariation.width),
           FontVariation('ROND', clampDouble(fontRoundness, 0, 100)),
         ],
-      ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label,
+      textAlign: textAlign,
+      style: getStyle(context),
       overflow: textOverflow,
       maxLines: maxLines,
     );

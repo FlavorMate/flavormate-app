@@ -3,8 +3,8 @@ import 'package:flavormate/core/storage/shared_preferences/enums/image_mode.dart
 import 'package:flavormate/presentation/common/widgets/f_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
 import 'package:flavormate/presentation/common/widgets/f_image_card.dart';
+import 'package:flavormate/presentation/common/widgets/f_selection_mark.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsAppImageModeExample extends StatelessWidget {
@@ -25,42 +25,45 @@ class SettingsAppImageModeExample extends StatelessWidget {
     required this.onTap,
   });
 
-  IconData get _icon =>
-      state ? Symbols.check_circle_rounded : Symbols.circle_rounded;
-
   @override
   Widget build(BuildContext context) {
-    return FCard(
-      onTap: () => onTap(value),
-      child: Column(
-        spacing: PADDING,
-        children: [
-          Row(
+    return MergeSemantics(
+      child: Semantics(
+        checked: state,
+        inMutuallyExclusiveGroup: true,
+        child: FCard(
+          onTap: () => onTap(value),
+          child: Column(
+            spacing: PADDING,
             children: [
-              Expanded(
-                child: Align(
-                  alignment: .centerLeft,
-                  child: Icon(_icon),
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: .centerLeft,
+                      child: FSelectionMark.radio(selected: state),
+                    ),
+                  ),
+                  FText(
+                    label,
+                    style: .titleLarge,
+                  ),
+                  const Spacer(),
+                ],
               ),
               FText(
-                label,
-                style: .titleLarge,
+                hint,
+                style: .bodyLarge,
+                textAlign: .start,
               ),
-              const Spacer(),
+              FImageCard.maximized(
+                coverSelector: (_) => image,
+                imageType: FImageType.asset,
+                width: 400,
+              ),
             ],
           ),
-          FText(
-            hint,
-            style: .bodyLarge,
-            textAlign: .start,
-          ),
-          FImageCard.maximized(
-            coverSelector: (_) => image,
-            imageType: FImageType.asset,
-            width: 400,
-          ),
-        ],
+        ),
       ),
     );
   }

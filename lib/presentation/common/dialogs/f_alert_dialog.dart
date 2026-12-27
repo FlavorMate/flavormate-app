@@ -1,4 +1,5 @@
 import 'package:flavormate/core/extensions/e_build_context.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_label.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,9 @@ class FAlertDialog extends StatelessWidget {
 
   final VoidCallback? submit;
 
+  /// Whether [submit] is still running.
+  final bool isRunning;
+
   final String? negativeLabel;
   final String? positiveLabel;
 
@@ -27,6 +31,7 @@ class FAlertDialog extends StatelessWidget {
     this.width = 450,
     this.height,
     this.submit,
+    this.isRunning = false,
     this.negativeLabel,
     this.positiveLabel,
   });
@@ -49,7 +54,10 @@ class FAlertDialog extends StatelessWidget {
           if (submit != null)
             M3EButton(
               onPressed: submit,
-              child: Text(positiveLabel ?? context.l10n.btn_save),
+              child: FProgressLabel(
+                isRunning: isRunning,
+                label: positiveLabel ?? context.l10n.btn_save,
+              ),
             ),
         ],
       ),

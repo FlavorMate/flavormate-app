@@ -45,12 +45,10 @@ class SettingsAccountPage extends ConsumerWidget {
                       account: data,
                       radius: 35,
                     ),
-                    SizedBox(
-                      height: 70,
+                    Expanded(
                       child: Column(
-                        mainAxisSize: .max,
                         crossAxisAlignment: .start,
-                        mainAxisAlignment: .spaceEvenly,
+                        spacing: PADDING / 4,
                         children: [
                           FText(
                             data.displayName,
@@ -78,6 +76,17 @@ class SettingsAccountPage extends ConsumerWidget {
                 ),
                 FTileGroup(
                   items: [
+                    FTile(
+                      label: context
+                          .l10n
+                          .settings_account_page__change_display_name,
+                      subLabel: context
+                          .l10n
+                          .settings_account_page__change_display_name_hint,
+
+                      leading: const FTileIcon(icon: Symbols.badge_rounded),
+                      onTap: () => manageDisplayName(context),
+                    ),
                     FTile(
                       label: context.l10n.settings_account_page__change_email,
                       subLabel:
@@ -122,6 +131,21 @@ class SettingsAccountPage extends ConsumerWidget {
                     ),
                   ],
                 ),
+                FTileGroup(
+                  items: [
+                    FTile(
+                      label: context.l10n.settings_account_page__delete,
+                      subLabel: context.l10n.settings_account_page__delete_hint,
+                      leading: FTileIcon(
+                        icon: Symbols.person_remove_rounded,
+                        iconBackgroundColor: context.colorScheme.errorContainer,
+                        iconForegroundColor:
+                            context.colorScheme.onErrorContainer,
+                      ),
+                      onTap: () => deleteAccount(context),
+                    ),
+                  ],
+                ),
               ],
             ),
           );
@@ -130,8 +154,16 @@ class SettingsAccountPage extends ConsumerWidget {
     );
   }
 
+  void deleteAccount(BuildContext context) {
+    context.routes.settingsAccountDelete();
+  }
+
   void manageDiet(BuildContext context) {
     context.routes.settingsAccountDiet();
+  }
+
+  void manageDisplayName(BuildContext context) {
+    context.routes.settingsAccountDisplayName();
   }
 
   void manageEmail(BuildContext context) {

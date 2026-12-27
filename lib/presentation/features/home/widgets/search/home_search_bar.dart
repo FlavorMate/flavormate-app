@@ -7,9 +7,13 @@ import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_search
 import 'package:flavormate/data/models/features/search/search_dto.dart';
 import 'package:flavormate/data/repositories/features/search/p_search.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
+import 'package:flavormate/presentation/common/widgets/f_search/f_search_list.dart';
 import 'package:flavormate/presentation/common/widgets/f_search/f_search_no_result.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
+import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/features/home/widgets/search/providers/p_search_bar_value.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -17,9 +21,10 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeSearchBar extends ConsumerStatefulWidget {
-  final double elevation;
+  /// Whether the page is scrolled, so that the bar around it has another color.
+  final bool isScrolledUnder;
 
-  const HomeSearchBar({super.key, this.elevation = 6.0});
+  const HomeSearchBar({super.key, required this.isScrolledUnder});
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() => _HomeSearchBarState();
@@ -41,31 +46,69 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final searchHint = _randomSearchHint(context);
+    // Screenshots have to look the same every time
+    final searchHint = kIsTest
+        ? context.l10n.home_search_bar__search_recipes
+        : _randomSearchHint(context);
+
+    final theme = M3ETheme.of(context);
 
     return M3ESearchAnchor(
       keyboardType: TextInputType.visiblePassword,
       searchController: _controller,
-      builder: (_, controller) => SearchBar(
-        elevation: .all(widget.elevation),
-        readOnly: true,
-        leading: const Icon(Symbols.search_rounded),
-        padding: .all(const .symmetric(horizontal: PADDING)),
-        hintText: searchHint,
+      // Only opens the search. Otherwise, screen readers find two text fields and read
+      // the hint three times.
+      builder: (_, controller) => Semantics(
+        container: true,
+        excludeSemantics: true,
+        button: true,
+        label: searchHint,
         onTap: controller.openView,
+        child: CallbackShortcuts(
+          bindings: {
+            for (final key in const [
+              LogicalKeyboardKey.enter,
+              LogicalKeyboardKey.numpadEnter,
+              LogicalKeyboardKey.space,
+            ])
+              SingleActivator(key): controller.openView,
+          },
+          child: M3ESearchBar(
+            readOnly: true,
+            expandOnFocus: false,
+            // As wide as the content below, even on large screens
+            constraints: .new(minHeight: theme.searchBarTheme.minHeight),
+            backgroundColor: .all(
+              theme.appBarTheme.searchFieldColor(
+                theme.colorScheme,
+                scrolledUnder: widget.isScrolledUnder,
+              ),
+            ),
+            leading: const Icon(Symbols.search_rounded),
+            hintText: searchHint,
+            onTap: controller.openView,
+          ),
+        ),
       ),
-      viewOnSubmitted: _openSuggestion,
+      viewOnSubmitted: _search,
       viewHintText: context.l10n.home_search_bar__search_hint,
-      viewLeading: M3EIconButton(
-        variant: .standard,
+      viewLeading: FSymbolButton(
         onPressed: _close,
+        label: MaterialLocalizations.of(context).backButtonTooltip,
         icon: const Icon(Symbols.arrow_back_rounded),
       ),
+      // Its label can't be translated, and it doesn't clear the results
+      showViewClearButton: false,
       viewTrailing: [
-        M3EIconButton(
-          variant: .standard,
-          onPressed: _reset,
-          icon: const Icon(Symbols.close_rounded),
+        ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) => _controller.text.isEmpty
+              ? const SizedBox.shrink()
+              : FSymbolButton(
+                  onPressed: _reset,
+                  label: context.l10n.btn_clear,
+                  icon: const Icon(Symbols.close_rounded),
+                ),
         ),
       ],
       viewBuilder: (_) => Consumer(
@@ -83,14 +126,15 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
               if (data.data.isEmpty) {
                 return const FSearchNoResult();
               } else {
-                return ListView.builder(
+                return FSearchList(
                   itemCount: data.data.length,
-                  itemBuilder: (_, index) {
+                  itemBuilder: (index) {
                     final suggestion = data.data[index];
-                    return ListTile(
-                      leading: const Icon(Symbols.search_rounded),
-                      title: Text(suggestion.label),
-                      onTap: () => _openSuggestion(suggestion.label),
+                    return FTile(
+                      leading: Icon(suggestion.source.icon, size: 24),
+                      label: suggestion.label,
+                      subLabel: suggestion.source.getName(context),
+                      onTap: () => _openSuggestion(suggestion),
                     );
                   },
                 );
@@ -112,43 +156,48 @@ class _HomeSearchBarState extends ConsumerState<HomeSearchBar> {
     );
   }
 
-  ListView _buildRecentSearches(
+  Widget _buildRecentSearches(
     BuildContext context,
     WidgetRef ref,
     List<String> searchHistory,
   ) {
-    return ListView.builder(
+    return FSearchList(
       itemCount: searchHistory.length,
-      itemBuilder: (_, index) {
+      itemBuilder: (index) {
         final historyItem = searchHistory[searchHistory.length - index - 1];
 
-        return ListTile(
-          title: Text(historyItem),
-          trailing: M3EIconButton(
-            variant: .standard,
+        return FTile(
+          leading: const Icon(Symbols.history_rounded, size: 24),
+          label: historyItem,
+          trailing: FSymbolButton(
             onPressed: () {
               ref.read(pSPSearchHistoryProvider.notifier).remove(historyItem);
             },
+            label: context.l10n.btn_delete,
             icon: Icon(
               Symbols.delete_rounded,
-              color: context.blendedColors.error,
+              color: context.colorScheme.error,
             ),
           ),
-          onTap: () {
-            _openSuggestion(historyItem);
-          },
+          onTap: () => _search(historyItem),
         );
       },
     );
   }
 
-  void _openSuggestion(String value) {
+  void _search(String value) {
     _controller.clear();
     ref.read(pSPSearchHistoryProvider.notifier).add(value);
     ref.read(pSearchBarValueProvider.notifier).set(value);
     context.pop();
     context.routes.search();
-    return;
+  }
+
+  void _openSuggestion(SearchDto suggestion) {
+    ref.read(pSPSearchHistoryProvider.notifier).add(suggestion.label);
+    _reset();
+    context.pop();
+    context.routes.searchResult(suggestion);
   }
 
   String _randomSearchHint(BuildContext context) => [

@@ -5,7 +5,6 @@ part 'session_dto.mapper.dart';
 @MappableClass()
 class SessionDto with SessionDtoMappable {
   final String id;
-  final String tokenHash;
   final DateTime createdAt;
   final DateTime lastModifiedAt;
   final DateTime expiresAt;
@@ -14,7 +13,6 @@ class SessionDto with SessionDtoMappable {
 
   const SessionDto(
     this.id,
-    this.tokenHash,
     this.createdAt,
     this.lastModifiedAt,
     this.expiresAt,

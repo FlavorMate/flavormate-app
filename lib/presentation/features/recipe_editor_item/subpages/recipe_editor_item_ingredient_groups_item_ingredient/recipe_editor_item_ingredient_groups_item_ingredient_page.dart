@@ -7,14 +7,19 @@ import 'package:flavormate/core/utils/u_riverpod.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_ingredient_group_dto.dart';
 import 'package:flavormate/data/models/features/unit/unit_dto.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
+import 'package:flavormate/presentation/common/dialogs/f_full_screen_dialog.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
-import 'package:flavormate/presentation/common/widgets/f_states/f_loading_page.dart';
+import 'package:flavormate/presentation/common/widgets/f_status_icon.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_ingredient_groups_item_ingredient/dialogs/recipe_editor_item_ingredient_groups_item_ingredient_page_nutrition_picker.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_ingredient_groups_item_ingredient/providers/p_recipe_editor_item_ingredient_groups_item_ingredient.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_ingredient_groups_item_ingredient/widgets/recipe_editor_item_ingredient_groups_item_ingredient_page_unit_picker.dart';
+import 'package:flavormate/presentation/features/recipe_editor_item/widgets/recipe_editor_item_loading_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
@@ -47,7 +52,8 @@ class RecipeEditorItemIngredientGroupsItemIngredientPage
 }
 
 class _RecipeEditorIngredientPageState
-    extends ConsumerState<RecipeEditorItemIngredientGroupsItemIngredientPage> {
+    extends ConsumerState<RecipeEditorItemIngredientGroupsItemIngredientPage>
+    with FProgressMixin {
   final _scrollController = ScrollController();
 
   bool _ready = false;
@@ -79,6 +85,14 @@ class _RecipeEditorIngredientPageState
   }
 
   @override
+  void deactivate() {
+    // Save what was typed just before leaving. In dispose, it's too late to use ref.
+    _amountDebouncer.flush();
+    _labelDebouncer.flush();
+    super.deactivate();
+  }
+
+  @override
   void dispose() {
     _scrollController.dispose();
     _amountController.dispose();
@@ -90,9 +104,9 @@ class _RecipeEditorIngredientPageState
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(widget.provider);
+    final state = ref.watch(widget.provider);
     if (!_ready) {
-      return const FLoadingPage();
+      return RecipeEditorItemLoadingPage(state: state);
     } else {
       return Scaffold(
         appBar: FAppBar(
@@ -106,13 +120,16 @@ class _RecipeEditorIngredientPageState
               color: context.colorScheme.onSurface,
               getProgress: (instruction) => instruction.validPercent,
             ),
-            M3EIconButton(
-              variant: .standard,
+            FSymbolButton(
               onPressed: deleteInstruction,
-              icon: Icon(
-                Symbols.delete_rounded,
+              label: context.l10n.btn_delete,
+              icon: FProgressIcon(
+                isRunning: isRunning('delete'),
+                icon: Icon(
+                  Symbols.delete_rounded,
 
-                color: context.blendedColors.error,
+                  color: context.colorScheme.error,
+                ),
               ),
             ),
           ],
@@ -130,6 +147,9 @@ class _RecipeEditorIngredientPageState
                     label: context
                         .l10n
                         .recipe_editor_item_ingredient_groups_item_ingredient_page__amount,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     onChanged: setAmount,
                     clear: () => setAmount(''),
                   ),
@@ -150,11 +170,7 @@ class _RecipeEditorIngredientPageState
 
                   M3EButton.icon(
                     onPressed: openNutrition,
-                    icon: Icon(
-                      (_nutrition?.exists ?? false)
-                          ? Symbols.check_circle_rounded
-                          : Symbols.circle_rounded,
-                    ),
+                    icon: FStatusIcon(active: _nutrition?.exists ?? false),
                     label: Text(
                       context
                           .l10n
@@ -191,9 +207,8 @@ class _RecipeEditorIngredientPageState
 
   void openNutrition() async {
     final response =
-        await showDialog<RecipeDraftIngredientGroupItemNutritionDto>(
-          context: context,
-          useSafeArea: false,
+        await openFullScreenDialog<RecipeDraftIngredientGroupItemNutritionDto>(
+          context,
           builder: (_) =>
               RecipeEditorItemIngredientGroupsItemIngredientPageNutritionPicker(
                 amount: UDouble.tryParsePositive(_amountController.text),
@@ -221,12 +236,16 @@ class _RecipeEditorIngredientPageState
     );
 
     if (response != true || !mounted) return;
-    context.showLoadingDialog();
+    // Saving a pending change would create the deleted item again
+    _amountDebouncer.cancel();
+    _labelDebouncer.cancel();
 
-    await ref.read(widget.provider.notifier).delete();
+    final deleted = await runWithProgress(
+      'delete',
+      () => ref.read(widget.provider.notifier).delete(),
+    );
 
-    if (!mounted) return;
-    context.pop();
-    context.pop();
+    if (!mounted || deleted == null) return;
+    if (deleted) context.pop();
   }
 }

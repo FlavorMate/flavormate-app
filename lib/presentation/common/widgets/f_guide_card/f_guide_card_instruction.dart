@@ -2,6 +2,7 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_string.dart';
 import 'package:flavormate/presentation/common/widgets/f_guide_card/f_guide_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FGuideCardInstruction extends FGuideCard {
@@ -39,7 +40,7 @@ class FGuideCardInstruction extends FGuideCard {
               style: .titleMedium,
               color: .onPrimaryContainer,
             ),
-            const Divider(),
+            const M3EDivider(),
           ],
           Expanded(
             child: Center(

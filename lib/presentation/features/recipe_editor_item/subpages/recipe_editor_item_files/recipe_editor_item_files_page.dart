@@ -3,21 +3,29 @@ import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/constants/icon_constants.dart';
 import 'package:flavormate/core/constants/shape_constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
-import 'package:flavormate/core/riverpod/pageable_state/p_pageable_state.dart';
 import 'package:flavormate/core/riverpod/pageable_state/pageable_state.dart';
-import 'package:flavormate/data/models/shared/enums/order_by.dart';
+import 'package:flavormate/core/storage/shared_preferences/providers/settings/p_settings_image_mode.dart';
+import 'package:flavormate/core/utils/u_image.dart';
+import 'package:flavormate/core/utils/u_optimistic_value.dart';
+import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_file_dto.dart';
+import 'package:flavormate/data/repositories/features/recipe_drafts/p_rest_recipe_drafts_id.dart';
 import 'package:flavormate/data/repositories/features/recipe_drafts/p_rest_recipe_drafts_id_files.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
-import 'package:flavormate/presentation/common/mixins/f_order_mixin.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
-import 'package:flavormate/presentation/common/slivers/f_lazy_sliver_grid.dart';
 import 'package:flavormate/presentation/common/slivers/f_page_introduction_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
-import 'package:flavormate/presentation/common/widgets/f_content_image_card.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
+import 'package:flavormate/presentation/common/widgets/f_image/f_image.dart';
+import 'package:flavormate/presentation/common/widgets/f_photo_hero.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
+import 'package:flavormate/presentation/common/widgets/f_sortable_list/f_sortable_sliver_list.dart';
+import 'package:flavormate/presentation/common/widgets/f_sortable_list/f_sortable_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_builder.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
+import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -30,10 +38,16 @@ class RecipeEditorItemFilesPage extends ConsumerStatefulWidget {
 
   const RecipeEditorItemFilesPage({super.key, required this.draftId});
 
-  String get pageProviderId => PageableState.recipeDraftFiles.getId(draftId);
+  PRestRecipeDraftsIdProvider get draftProvider =>
+      pRestRecipeDraftsIdProvider(draftId);
 
-  PPageableStateProvider get pageProvider =>
-      pPageableStateProvider(pageProviderId);
+  /// All photos in the order chosen by the user.
+  PRestRecipeDraftsIdFilesProvider get provider =>
+      pRestRecipeDraftsIdFilesProvider(
+        pageProviderId: PageableState.unused.name,
+        recipeDraftId: draftId,
+        pageSize: -1,
+      );
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() =>
@@ -42,25 +56,12 @@ class RecipeEditorItemFilesPage extends ConsumerStatefulWidget {
 
 class _RecipeEditorItemFilesPageState
     extends ConsumerState<RecipeEditorItemFilesPage>
-    with FOrderMixin<RecipeEditorItemFilesPage> {
+    with FProgressMixin {
   final _scrollController = ScrollController();
 
-  PRestRecipeDraftsIdFilesProvider get provider =>
-      pRestRecipeDraftsIdFilesProvider(
-        pageProviderId: widget.pageProviderId,
-        recipeDraftId: widget.draftId,
-        orderBy: orderBy,
-        orderDirection: orderDirection,
-      );
-
-  PRestRecipeDraftsIdFilesProvider get allProvider =>
-      pRestRecipeDraftsIdFilesProvider(
-        pageProviderId: widget.pageProviderId,
-        recipeDraftId: widget.draftId,
-        orderBy: orderBy,
-        orderDirection: orderDirection,
-        pageSize: -1,
-      );
+  late final _cover = UOptimisticValue<String?>(() {
+    if (mounted) setState(() {});
+  });
 
   @override
   void dispose() {
@@ -70,13 +71,17 @@ class _RecipeEditorItemFilesPageState
 
   @override
   Widget build(BuildContext context) {
+    final coverId = _cover.resolve(
+      ref.watch(widget.draftProvider.select((it) => it.value?.cover?.id)),
+    );
+
     return Scaffold(
       appBar: FAppBar(
         scrollController: _scrollController,
         title: context.l10n.recipe_editor_item_files_page__title,
         actions: [
           FProgress(
-            provider: provider,
+            provider: widget.provider,
             color: context.colorScheme.onSurface,
             optional: true,
             getProgress: (data) => data.data.isEmpty ? 0 : 1,
@@ -86,11 +91,12 @@ class _RecipeEditorItemFilesPageState
       floatingActionButton: M3EFab(
         size: .regular,
         onPressed: () => addImage(),
+        tooltip: context.l10n.btn_add,
         icon: const Icon(Symbols.add_rounded),
       ),
       body: SafeArea(
         child: FProviderBuilder(
-          provider: allProvider,
+          provider: widget.provider,
           onError: FEmptyMessage(
             title: context.l10n.recipe_editor_item_files_page__on_error,
             icon: IconConstants.errorIcon,
@@ -122,48 +128,27 @@ class _RecipeEditorItemFilesPageState
 
                       const FSizedBoxSliver(height: PADDING),
 
-                      FLazySliverGrid(
-                        key: null,
-                        provider: provider,
-                        pageProvider: widget.pageProvider,
-                        rowHeight: FContentImageCard.HEIGHT,
-                        itemBuilder:
-                            (
-                              item, {
-                              required index,
-                              required topLeft,
-                              required topRight,
-                              required bottomLeft,
-                              required bottomRight,
-                            }) => FContentImageCard(
-                              key: ValueKey(item.id),
-                              imageSelector: item.url,
-                              onTap: () => context.showFullscreenImage(
-                                urls: allUrls,
-                                index: index,
-                              ),
-                              topLeft: topLeft,
-                              topRight: topRight,
-                              bottomLeft: bottomLeft,
-                              bottomRight: bottomRight,
-                              children: [
-                                Positioned(
-                                  top: PADDING / 2,
-                                  right: PADDING / 2,
-                                  child: M3EIconButton(
-                                    variant: .standard,
-                                    decoration: .new(
-                                      backgroundColor: .all(
-                                        context.colorScheme.primaryContainer,
-                                      ),
-                                    ),
-                                    onPressed: () => deleteImage(item.id),
-                                    icon: const Icon(Symbols.delete_rounded),
-                                  ),
-                                ),
-                              ],
+                      FSortableSliverList(
+                        items: allFiles.data,
+                        onReorder: reorder,
+                        itemBuilder: (file, index) {
+                          return _FileTile(
+                            key: ValueKey(file.id),
+                            file: file,
+                            isCover: file.id == coverId,
+                            isRunning: isRunning(file.id),
+                            index: index,
+                            length: allFiles.data.length,
+                            onTap: () => context.showFullscreenImage(
+                              urls: allUrls,
+                              index: index,
                             ),
-                        scrollController: _scrollController,
+                            setCover: (isCover) =>
+                                setCover(isCover ? file.id : null),
+                            move: (newIndex) => reorder(index, newIndex),
+                            delete: () => deleteImage(file.id),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -190,7 +175,7 @@ class _RecipeEditorItemFilesPageState
     if (!mounted) return;
 
     if (fileSize >= 10) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_item_files_page__file_add_too_large,
       );
       return;
@@ -198,13 +183,13 @@ class _RecipeEditorItemFilesPageState
 
     context.showLoadingDialog(hint: true);
 
-    final response = await ref.read(provider.notifier).addImage(image);
+    final response = await ref.read(widget.provider.notifier).addImage(image);
 
     if (!mounted) return;
     context.pop();
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_item_files_page__file_add_on_error,
       );
     } else {
@@ -223,15 +208,15 @@ class _RecipeEditorItemFilesPageState
     );
 
     if (!mounted || result != true) return;
-    context.showLoadingDialog();
+    final response = await runWithProgress(
+      id,
+      () => ref.read(widget.provider.notifier).deleteImage(id),
+    );
 
-    final response = await ref.read(provider.notifier).deleteImage(id);
-
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || response == null) return;
 
     if (response.hasError) {
-      context.showTextSnackBar(
+      context.showErrorSnackBar(
         context.l10n.recipe_editor_item_files_page__file_delete_on_error,
       );
     } else {
@@ -241,6 +226,182 @@ class _RecipeEditorItemFilesPageState
     }
   }
 
+  /// If saving fails, `PSaveState` shows a message.
+  Future<void> setCover(String? id) async {
+    final notifier = ref.read(widget.draftProvider.notifier);
+
+    // The server chooses the next cover
+    if (id == null) {
+      await notifier.setCover(null);
+      return;
+    }
+
+    await _cover.choose(id, () => notifier.setCover(id));
+  }
+
+  /// If saving fails, `PSaveState` shows a message.
+  void reorder(int oldIndex, int newIndex) {
+    ref.read(widget.provider.notifier).reorder(oldIndex, newIndex);
+  }
+}
+
+/// A photo as a row of the list.
+class _FileTile extends ConsumerWidget {
+  final RecipeDraftFileDto file;
+  final bool isCover;
+
+  /// Whether the photo is being deleted.
+  final bool isRunning;
+
+  final int index;
+  final int length;
+
+  final VoidCallback onTap;
+  final void Function(bool isCover) setCover;
+  final void Function(int newIndex) move;
+  final VoidCallback delete;
+
+  const _FileTile({
+    super.key,
+    required this.file,
+    required this.isCover,
+    required this.isRunning,
+    required this.index,
+    required this.length,
+    required this.onTap,
+    required this.setCover,
+    required this.move,
+    required this.delete,
+  });
+
   @override
-  OrderBy get defaultOrderBy => OrderBy.CreatedOn;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final resolution = UImage.getResolution(
+      ref,
+      context,
+      ref.watch(pSettingsImageModeProvider),
+      M3ETheme.of(context).listTheme.item.leadingImageSize,
+    );
+
+    return FSortableTile(
+      index: index,
+      length: length,
+      onTap: onTap,
+      leading: M3EListImage(
+        child: FPhotoHero(
+          photo: file.url(.Original),
+          preview: file.url(resolution),
+          borderRadius: .circular(PADDING / 2),
+          child: FImage(imageSrc: file.url(resolution), type: .secure),
+        ),
+      ),
+      label: context.l10n.recipe_editor_item_files_page__photo(index + 1),
+      details: isCover ? const _CoverBadge() : null,
+      trailing: _FileMenu(
+        isCover: isCover,
+        isRunning: isRunning,
+        index: index,
+        length: length,
+        setCover: setCover,
+        move: move,
+        delete: delete,
+      ),
+    );
+  }
+}
+
+class _CoverBadge extends StatelessWidget {
+  const _CoverBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.colorScheme.primaryContainer,
+        borderRadius: .circular(PADDING),
+      ),
+      child: Padding(
+        padding: const .symmetric(
+          horizontal: PADDING * 0.75,
+          vertical: PADDING / 4,
+        ),
+        child: FText(
+          context.l10n.recipe_editor_item_files_page__cover,
+          style: .bodyMedium,
+          color: .onPrimaryContainer,
+        ),
+      ),
+    );
+  }
+}
+
+class _FileMenu extends StatelessWidget {
+  final bool isCover;
+
+  /// Whether the photo is being deleted.
+  final bool isRunning;
+
+  final int index;
+  final int length;
+
+  final void Function(bool isCover) setCover;
+  final void Function(int newIndex) move;
+  final VoidCallback delete;
+
+  const _FileMenu({
+    required this.isCover,
+    required this.isRunning,
+    required this.index,
+    required this.length,
+    required this.setCover,
+    required this.move,
+    required this.delete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return M3EMenu.entries(
+      // Otherwise, the label would become part of the row
+      anchorBuilder: (_, open) => MergeSemantics(
+        child: FSymbolButton(
+          showTooltip: false,
+          label: MaterialLocalizations.of(context).showMenuTooltip,
+          onPressed: open,
+          icon: FProgressIcon(
+            isRunning: isRunning,
+            icon: const Icon(Symbols.more_vert_rounded),
+          ),
+        ),
+      ),
+      entries: [
+        M3EMenuEntry(
+          leading: Icon(
+            isCover ? Symbols.hdr_auto_rounded : Symbols.star_rounded,
+          ),
+          label: isCover
+              ? context.l10n.recipe_editor_item_files_page__reset_cover
+              : context.l10n.recipe_editor_item_files_page__set_cover,
+          onPressed: () => setCover(!isCover),
+        ),
+        if (index > 0)
+          M3EMenuEntry(
+            leading: const Icon(Symbols.arrow_upward_rounded),
+            label: context.l10n.recipe_editor_item_files_page__move_forward,
+            onPressed: () => move(index - 1),
+          ),
+        if (index < length - 1)
+          M3EMenuEntry(
+            leading: const Icon(Symbols.arrow_downward_rounded),
+            label: context.l10n.recipe_editor_item_files_page__move_back,
+            onPressed: () => move(index + 1),
+          ),
+        M3EMenuEntry(
+          leading: const Icon(Symbols.delete_rounded),
+          label: context.l10n.btn_delete,
+          onPressed: delete,
+          isDestructive: true,
+        ),
+      ],
+    );
+  }
 }

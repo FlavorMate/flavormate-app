@@ -18,10 +18,10 @@ class PRecipeEditorItemCategories extends _$PRecipeEditorItemCategories {
     return c;
   }
 
-  Future<void> setCategories(List<CategoryDto> categories) async {
+  Future<bool> setCategories(List<CategoryDto> categories) async {
     final ids = categories.map((c) => c.id).toList();
 
-    await ref.read(_parentProvider.notifier).setForm({
+    return await ref.read(_parentProvider.notifier).setForm({
       'categories': ids,
     });
   }

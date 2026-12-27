@@ -9,12 +9,12 @@ import 'package:flavormate/presentation/common/slivers/f_page_introduction_slive
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
-import 'package:flavormate/presentation/common/widgets/f_states/f_loading_page.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_group.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_icon.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_durations/providers/p_recipe_editor_item_durations.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_durations/widgets/recipe_editor_item_durations_page_duration_picker.dart';
+import 'package:flavormate/presentation/features/recipe_editor_item/widgets/recipe_editor_item_loading_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,10 +63,10 @@ class _RecipeEditorItemDurationsPageState
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(widget.provider);
+    final state = ref.watch(widget.provider);
 
     if (!_ready) {
-      return const FLoadingPage();
+      return RecipeEditorItemLoadingPage(state: state);
     } else {
       return Scaffold(
         appBar: FAppBar(
@@ -109,7 +109,7 @@ class _RecipeEditorItemDurationsPageState
                                 label: context
                                     .l10n
                                     .recipe_editor_item_durations_page__prep_time,
-                                subLabel: _prepTime.beautify2(context),
+                                subLabel: _describe(_prepTime),
                                 leading: const FTileIcon(
                                   icon: Symbols.countertops_rounded,
                                 ),
@@ -119,7 +119,7 @@ class _RecipeEditorItemDurationsPageState
                                 label: context
                                     .l10n
                                     .recipe_editor_item_durations_page__cook_time,
-                                subLabel: _cookTime.beautify2(context),
+                                subLabel: _describe(_cookTime),
                                 leading: const FTileIcon(
                                   icon: Symbols.skillet_rounded,
                                 ),
@@ -129,7 +129,7 @@ class _RecipeEditorItemDurationsPageState
                                 label: context
                                     .l10n
                                     .recipe_editor_item_durations_page__rest_time,
-                                subLabel: _restTime.beautify2(context),
+                                subLabel: _describe(_restTime),
                                 leading: const FTileIcon(
                                   icon: Symbols.snooze_rounded,
                                 ),
@@ -150,6 +150,13 @@ class _RecipeEditorItemDurationsPageState
     }
   }
 
+  String _describe(Duration duration) {
+    if (duration == Duration.zero) {
+      return context.l10n.recipe_editor_item_durations_page__not_set;
+    }
+    return duration.beautify(context);
+  }
+
   void setPrepTime() async {
     final response =
         await RecipeEditorItemDurationsPageDurationPicker.openDialog(
@@ -157,10 +164,11 @@ class _RecipeEditorItemDurationsPageState
           duration: _prepTime,
         );
 
-    if (response == null) return;
+    if (response == null || !mounted) return;
 
     await ref.read(widget.provider.notifier).setPrepTime(response);
 
+    if (!mounted) return;
     setState(() => _prepTime = response);
   }
 
@@ -171,10 +179,11 @@ class _RecipeEditorItemDurationsPageState
           duration: _cookTime,
         );
 
-    if (response == null) return;
+    if (response == null || !mounted) return;
 
     await ref.read(widget.provider.notifier).setCookTime(response);
 
+    if (!mounted) return;
     setState(() => _cookTime = response);
   }
 
@@ -185,10 +194,11 @@ class _RecipeEditorItemDurationsPageState
           duration: _restTime,
         );
 
-    if (response == null) return;
+    if (response == null || !mounted) return;
 
     await ref.read(widget.provider.notifier).setRestTime(response);
 
+    if (!mounted) return;
     setState(() => _restTime = response);
   }
 }

@@ -1,10 +1,9 @@
-import 'dart:async';
-
 import 'package:app_links/app_links.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_string.dart';
 import 'package:flavormate/core/navigation/p_go_router.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_current_server.dart';
+import 'package:flavormate/core/utils/u_server.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -47,7 +46,7 @@ class PAppLinks extends _$PAppLinks {
 
     final currentServer = ref.read(pSPCurrentServerProvider);
 
-    if (currentServer != server!) {
+    if (currentServer != UServer.clean(server!)) {
       _context.showErrorSnackBar(_context.l10n.p_app_links__foreign_server);
       return;
     }
@@ -84,22 +83,5 @@ class PAppLinks extends _$PAppLinks {
     }
 
     return true;
-  }
-
-  Future<Uri> waitForNextElement() async {
-    // Create a Completer
-    Completer<Uri> completer = Completer<Uri>();
-
-    // Listen to the stream
-    late StreamSubscription<Uri> subscription;
-
-    subscription = state.uriLinkStream.listen((data) {
-      // Complete the future with the first element received
-      completer.complete(data);
-      subscription.cancel(); // Cancel the subscription to stop listening
-    });
-
-    // Return the value when it's available
-    return completer.future.timeout(const Duration(minutes: 1));
   }
 }

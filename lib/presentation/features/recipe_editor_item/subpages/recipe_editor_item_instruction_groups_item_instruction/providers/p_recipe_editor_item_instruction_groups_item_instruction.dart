@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flavormate/core/extensions/e_string.dart';
 import 'package:flavormate/data/models/features/recipe_draft/recipe_draft_instruction_group_dto.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_instruction_groups_item/providers/p_recipe_editor_item_instruction_groups_item.dart';
@@ -22,28 +23,34 @@ class PRecipeEditorItemInstructionGroupsItemInstruction
     String instructionGroupId,
     String instructionId,
   ) async {
-    return ref.watch(
+    final previous = state.value;
+
+    final instruction = await ref.watch(
       _parentProvider.selectAsync(
-        (group) => group.instructions
-            .where((instruction) => instruction.id == instructionId)
-            .first,
+        (group) =>
+            group.instructions.firstWhereOrNull((it) => it.id == instructionId),
       ),
     );
+
+    // After deleting the instruction, its page is still open for a moment
+    return instruction ?? previous ?? (throw StateError('Unknown instruction'));
   }
 
-  Future<void> setLabel(String label) async {
+  Future<bool> setLabel(String label) async {
     final form = _baseForm;
 
     form['label'] = label.trimToNull;
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref.read(_parentProvider.notifier).updateChild(form);
   }
 
-  Future<void> delete() async {
+  Future<bool> delete() async {
     final form = _baseForm;
 
     form['delete'] = true;
 
-    await ref.read(_parentProvider.notifier).updateChild(form);
+    return await ref
+        .read(_parentProvider.notifier)
+        .updateChild(form, retry: false);
   }
 }

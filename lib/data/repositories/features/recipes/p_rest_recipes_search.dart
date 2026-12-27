@@ -26,6 +26,9 @@ class PRestRecipesSearch extends _$PRestRecipesSearch {
 
     final query = ref.watch(pSearchStateProvider(queryProviderId));
 
+    // The server rejects an empty search
+    if (query.trim().isEmpty) return PageableDto.empty();
+
     final client = RecipeControllerApi(dio);
 
     final response = await client.getRecipesSearch(

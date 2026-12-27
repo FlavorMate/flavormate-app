@@ -3,14 +3,17 @@ import 'package:flavormate/core/constants/shape_constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/utils/u_validator.dart';
 import 'package:flavormate/data/models/features/accounts/account_update_dto.dart';
+import 'package:flavormate/data/models/shared/models/api_error.dart';
 import 'package:flavormate/data/repositories/features/accounts/p_rest_accounts_self.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_page_introduction.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
+import 'package:flavormate/presentation/common/widgets/f_status_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,7 +29,8 @@ class SettingsAccountPasswordPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsAccountPasswordPageState
-    extends ConsumerState<SettingsAccountPasswordPage> {
+    extends ConsumerState<SettingsAccountPasswordPage>
+    with FProgressMixin {
   final _scrollController = ScrollController();
 
   final _oldPasswordController = TextEditingController();
@@ -64,7 +68,11 @@ class _SettingsAccountPasswordPageState
       floatingActionButton: M3EFab(
         size: .regular,
         onPressed: updateValue,
-        icon: const Icon(Symbols.save_rounded),
+        tooltip: context.l10n.btn_save,
+        icon: FProgressIcon(
+          isRunning: isRunning('save'),
+          icon: const Icon(Symbols.save_rounded),
+        ),
       ),
       body: SafeArea(
         child: FResponsive(
@@ -100,7 +108,7 @@ class _SettingsAccountPasswordPageState
                         return null;
                       },
                     ),
-                    const Divider(),
+                    const M3EDivider(),
 
                     Column(
                       spacing: PADDING / 2,
@@ -147,29 +155,7 @@ class _SettingsAccountPasswordPageState
                           .l10n
                           .settings_account_password_page__new_password_1,
                       obscureText: true,
-                      onChanged: (_) {
-                        setState(() {
-                          validLength = RegExp(
-                            r'.{8,}',
-                          ).hasMatch(_newPassword1Controller.text);
-
-                          validUppercase = RegExp(
-                            r'(?=.*[A-Z])',
-                          ).hasMatch(_newPassword1Controller.text);
-
-                          validLowercase = RegExp(
-                            r'(?=.*[a-z])',
-                          ).hasMatch(_newPassword1Controller.text);
-
-                          validNumber = RegExp(
-                            r'(?=.*[0-9])',
-                          ).hasMatch(_newPassword1Controller.text);
-
-                          validChars = RegExp(
-                            r'(?=.*\W)',
-                          ).hasMatch(_newPassword1Controller.text);
-                        });
-                      },
+                      onChanged: (_) => updateRequirements(),
                       validators: (value) {
                         if (UValidator.isEmpty(value)) {
                           return context.l10n.validator__is_empty;
@@ -218,37 +204,66 @@ class _SettingsAccountPasswordPageState
     );
   }
 
+  void updateRequirements() {
+    setState(() {
+      validLength = RegExp(
+        r'.{8,}',
+      ).hasMatch(_newPassword1Controller.text);
+
+      validUppercase = RegExp(
+        r'(?=.*[A-Z])',
+      ).hasMatch(_newPassword1Controller.text);
+
+      validLowercase = RegExp(
+        r'(?=.*[a-z])',
+      ).hasMatch(_newPassword1Controller.text);
+
+      validNumber = RegExp(
+        r'(?=.*[0-9])',
+      ).hasMatch(_newPassword1Controller.text);
+
+      validChars = RegExp(
+        r'(?=.*\W)',
+      ).hasMatch(_newPassword1Controller.text);
+    });
+  }
+
   void updateValue() async {
     if (!_formKey.currentState!.validate()) return;
 
-    context.showLoadingDialog();
-
-    final result = await ref
-        .read(widget.provider.notifier)
-        .putAccountsId(
-          AccountUpdateDto(
-            oldPassword: _oldPasswordController.text,
-            newPassword: _newPassword1Controller.text,
+    final result = await runWithProgress(
+      'save',
+      () => ref
+          .read(widget.provider.notifier)
+          .putAccountsId(
+            AccountUpdateDto(
+              oldPassword: _oldPasswordController.text,
+              newPassword: _newPassword1Controller.text,
+            ),
           ),
-        );
+    );
 
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || result == null) return;
 
     if (!result.hasError) {
       _oldPasswordController.clear();
       _newPassword1Controller.clear();
       _newPassword2Controller.clear();
+      updateRequirements();
 
       context.showTextSnackBar(
         context.l10n.settings_account_page__change_password_success,
       );
     } else {
-      context.showTextSnackBar(
-        context.l10n.settings_account_page__change_password_failure,
-      );
+      context.showErrorSnackBar(getErrorMessage(result.error!));
     }
   }
+
+  String getErrorMessage(ApiError error) => switch (error.code) {
+    ApiErrorCode.passwordWrong => context.l10n.common__password_wrong,
+    _ when error.isUnreachable => context.l10n.common__no_connection,
+    _ => context.l10n.settings_account_page__change_password_failure,
+  };
 }
 
 class _RequirementCard extends StatelessWidget {
@@ -262,7 +277,7 @@ class _RequirementCard extends StatelessWidget {
     return Row(
       spacing: PADDING / 2,
       children: [
-        Icon(selected ? Symbols.check_circle_rounded : Symbols.circle_rounded),
+        FStatusIcon(active: selected),
         FText(
           label,
           style: .bodyMedium,

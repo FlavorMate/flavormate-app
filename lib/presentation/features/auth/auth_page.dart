@@ -4,6 +4,7 @@ import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_ref.dart';
 import 'package:flavormate/core/utils/u_validator.dart';
 import 'package:flavormate/data/models/core/auth/oidc/oidc_provider.dart';
+import 'package:flavormate/presentation/common/dialogs/f_full_screen_dialog.dart';
 import 'package:flavormate/presentation/common/layouts/auth_page_template.dart';
 import 'package:flavormate/presentation/common/widgets/f_logo.dart';
 import 'package:flavormate/presentation/common/widgets/f_oidc/f_oidc_icon.dart';
@@ -86,18 +87,21 @@ class _LoginPageState extends ConsumerState<AuthPage> {
         spacing: PADDING / 4,
         mainAxisSize: .min,
         children: [
-          Row(
-            spacing: PADDING / 2,
-            mainAxisAlignment: .center,
-            children: [
-              Icon(
-                Symbols.cloud_rounded,
-                size: 16,
-                fill: 1,
-                color: context.colorScheme.primary,
-              ),
-              Text(data.server),
-            ],
+          Padding(
+            padding: const .symmetric(horizontal: PADDING),
+            child: Row(
+              spacing: PADDING / 2,
+              mainAxisAlignment: .center,
+              children: [
+                Icon(
+                  Symbols.cloud_rounded,
+                  size: 16,
+                  fill: 1,
+                  color: context.colorScheme.primary,
+                ),
+                Flexible(child: Text(data.server)),
+              ],
+            ),
           ),
           if (!data.isStatic)
             FTextButton(
@@ -121,8 +125,10 @@ class _LoginPageState extends ConsumerState<AuthPage> {
             ),
           ),
         ),
-        Row(
-          mainAxisAlignment: .spaceBetween,
+        OverflowBar(
+          alignment: .spaceBetween,
+          overflowAlignment: .end,
+          overflowDirection: .up,
           children: [
             if (data.enableRegistration)
               M3EButton(
@@ -145,9 +151,9 @@ class _LoginPageState extends ConsumerState<AuthPage> {
               Row(
                 spacing: PADDING / 4,
                 children: [
-                  const Expanded(child: Divider()),
+                  const Expanded(child: M3EDivider()),
                   Text(context.l10n.auth_page__or),
-                  const Expanded(child: Divider()),
+                  const Expanded(child: M3EDivider()),
                 ],
               ),
               const SizedBox(height: PADDING),
@@ -227,7 +233,14 @@ class _LoginPageState extends ConsumerState<AuthPage> {
   }
 
   void openOIDC(OIDCProvider provider) async {
-    context.showLoadingDialog();
+    bool cancelled = false;
+
+    context.showLoadingDialog(
+      onCancel: () {
+        cancelled = true;
+        ref.read(pOIDCProvider.notifier).cancelRequest();
+      },
+    );
 
     final accessToken = await ref
         .read(pOIDCProvider.notifier)
@@ -236,7 +249,8 @@ class _LoginPageState extends ConsumerState<AuthPage> {
     if (accessToken == null) {
       if (!mounted) return;
       context.pop();
-      context.showTextSnackBar(
+      if (cancelled) return;
+      context.showErrorSnackBar(
         context.l10n.auth_page__oidc_error(provider.label),
       );
       return;
@@ -250,8 +264,8 @@ class _LoginPageState extends ConsumerState<AuthPage> {
     context.pop();
 
     if (!loginSuccessful) {
-      await showDialog(
-        context: context,
+      await openFullScreenDialog(
+        context,
         builder: (_) => LoginOIDCLinkDialog(
           accessToken: accessToken,
           provider: provider,

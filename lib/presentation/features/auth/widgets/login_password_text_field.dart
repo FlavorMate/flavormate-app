@@ -8,10 +8,12 @@ class LoginPasswordTextField extends StatelessWidget {
     super.key,
     required this._passwordController,
     required this.onFieldSubmitted,
+    this.autofocus = false,
   });
 
   final TextEditingController _passwordController;
   final void Function() onFieldSubmitted;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +21,7 @@ class LoginPasswordTextField extends StatelessWidget {
       controller: _passwordController,
       label: context.l10n.login_password_text_field__label,
       obscureText: true,
+      autofocus: autofocus,
       autofillHints: const [AutofillHints.password],
       validators: (input) {
         if (UValidator.isEmpty(input)) {

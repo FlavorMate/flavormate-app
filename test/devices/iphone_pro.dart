@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:golden_screenshot/golden_screenshot.dart';
 
 import 'device.dart';
+import 'status_bar.dart';
 
 Device iPhone17ProBuilder(AssetBundle assets) => Device(
   label: 'iPhone 17 Pro',
@@ -46,23 +47,24 @@ class _IPhoneFrame extends StatelessWidget {
             height: 2622 / pixelRatio,
             child: ClipRRect(
               borderRadius: .circular(64),
-              child: Scaffold(
-                appBar: PreferredSize(
-                  preferredSize: .new(1206 / pixelRatio, 192 / pixelRatio),
-                  child: Image.asset(
-                    Theme.brightnessOf(context) == .light
-                        ? 'device_frames/iPhone_topbar_light.png'
-                        : 'device_frames/iPhone_topbar_dark.png',
-                    bundle: assets,
-                  ),
+              child: StatusBar(
+                height: 192 / pixelRatio,
+                image: Image.asset(
+                  Theme.brightnessOf(context) == .light
+                      ? 'device_frames/iPhone_topbar_light.png'
+                      : 'device_frames/iPhone_topbar_dark.png',
+                  bundle: assets,
                 ),
-                body: child,
+                child: child,
               ),
             ),
           ),
-          Image.asset(
-            'device_frames/insert/iPhone_17_Pro.png',
-            bundle: assets,
+          // Covers the whole app, so it must not catch taps
+          IgnorePointer(
+            child: Image.asset(
+              'device_frames/insert/iPhone_17_Pro.png',
+              bundle: assets,
+            ),
           ),
         ],
       ),

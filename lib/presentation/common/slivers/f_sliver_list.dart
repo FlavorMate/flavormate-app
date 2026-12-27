@@ -1,6 +1,7 @@
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/riverpod/pageable_state/p_pageable_state.dart';
 import 'package:flavormate/data/models/local/pageable_dto.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -66,7 +67,7 @@ class _FSliverList<T> extends ConsumerState<FSliverList<T>> {
             padding: .all(PADDING),
             sliver: SliverToBoxAdapter(
               child: Center(
-                child: CircularProgressIndicator(),
+                child: M3ELoadingIndicator(),
               ),
             ),
           ),

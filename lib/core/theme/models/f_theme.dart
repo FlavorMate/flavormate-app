@@ -1,5 +1,5 @@
-import 'package:flavormate/core/theme/models/blended_colors.dart';
 import 'package:flex_seed_scheme/flex_seed_scheme.dart';
+import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract class FTheme {
@@ -32,8 +32,14 @@ abstract class FTheme {
       ),
       brightness: brightness,
       colorScheme: colorScheme,
-      extensions: [BlendedColors.fromPrimary(color)],
       fontFamily: 'GoogleSansFlex',
+      snackBarTheme: const SnackBarThemeData(
+        behavior: .floating,
+        insetPadding: .fromLTRB(16, 8, 16, 16),
+        shape: RoundedRectangleBorder(
+          borderRadius: M3EShapes.radiusExtraSmall,
+        ),
+      ),
     );
   }
 }

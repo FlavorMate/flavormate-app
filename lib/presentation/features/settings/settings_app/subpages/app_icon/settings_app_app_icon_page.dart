@@ -11,7 +11,6 @@ import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile_group.dart';
 import 'package:flutter/foundation.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -104,8 +103,6 @@ class SettingsAppAppIconPage extends StatelessWidget {
   void setIcon(BuildContext context, AppIcon icon) async {
     if (_notSupported) return;
 
-    context.showLoadingDialog();
-
     bool success = true;
     try {
       await UAppIcon.changeIcon(icon);
@@ -114,7 +111,6 @@ class SettingsAppAppIconPage extends StatelessWidget {
     }
 
     if (!context.mounted) return;
-    context.pop();
 
     if (success) {
       context.showTextSnackBar(

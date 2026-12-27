@@ -8,23 +8,24 @@ import 'package:flavormate/core/extensions/e_date_time.dart';
 import 'package:flavormate/core/riverpod/pageable_state/p_pageable_state.dart';
 import 'package:flavormate/core/riverpod/pageable_state/pageable_state.dart';
 import 'package:flavormate/core/storage/secure_storage/providers/p_ss_jwt.dart';
-import 'package:flavormate/core/utils/u_jwt.dart';
 import 'package:flavormate/data/models/core/auth/session_dto.dart';
 import 'package:flavormate/data/models/shared/enums/order_by.dart';
 import 'package:flavormate/data/repositories/core/auth/p_sessions.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/mixins/f_order_mixin.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_lazy_sliver_list.dart';
 import 'package:flavormate/presentation/common/slivers/f_page_introduction_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_tile_group/f_tile.dart';
 import 'package:flavormate/presentation/features/settings/settings_account/settings_account_sessions/dialogs/settings_account_sessions_info_dialog.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,7 +46,7 @@ class SettingsAccountSessionsPage extends ConsumerStatefulWidget {
 
 class _SettingsAccountSessionsPageState
     extends ConsumerState<SettingsAccountSessionsPage>
-    with FOrderMixin {
+    with FOrderMixin, FProgressMixin {
   late String seed;
 
   PSessionsProvider get provider => pSessionsProvider(
@@ -70,17 +71,19 @@ class _SettingsAccountSessionsPageState
 
   @override
   Widget build(BuildContext context) {
-    final refreshToken = ref.watch(pSSJwtProvider).requireValue!.refreshToken;
-    final hashedToken = UJWT.hashToken(refreshToken);
+    final currentSessionId = ref.watch(
+      // Without a login while logging out
+      pSSJwtProvider.select((it) => it.value?.sessionId),
+    );
 
     return Scaffold(
       appBar: FAppBar(
         scrollController: _scrollController,
         title: context.l10n.settings_account_sessions_page__title,
         actions: [
-          M3EIconButton(
-            variant: .standard,
+          FSymbolButton(
             onPressed: handleFilterDialog,
+            label: context.l10n.btn_filter,
             icon: const Icon(Symbols.filter_alt_rounded),
           ),
         ],
@@ -88,7 +91,11 @@ class _SettingsAccountSessionsPageState
       floatingActionButton: M3EFab(
         size: .regular,
         onPressed: () => deleteAllSessionsButCurrent(),
-        icon: const Icon(Symbols.logout_rounded),
+        tooltip: context.l10n.settings_account_sessions_page__delete_all,
+        icon: FProgressIcon(
+          isRunning: isRunning('all'),
+          icon: const Icon(Symbols.logout_rounded),
+        ),
       ),
       body: SafeArea(
         child: FProviderState(
@@ -128,7 +135,7 @@ class _SettingsAccountSessionsPageState
                       itemBuilder: (item, index, first, last) {
                         final link = item;
 
-                        final currentSession = hashedToken == link.tokenHash;
+                        final currentSession = link.id == currentSessionId;
 
                         return FTile.manual(
                           first: first,
@@ -136,19 +143,29 @@ class _SettingsAccountSessionsPageState
                           context: context,
                           tile: FTile(
                             label: link.userAgent?.device ?? '-',
-                            subLabel: link.createdAt.formatter.dateTime
-                                .yyMMddHHmm(context),
-                            onTap: () => openInfoDialog(context, link),
-                            trailing: M3EIconButton(
-                              variant: .standard,
-                              onPressed: currentSession
-                                  ? null
-                                  : () => deleteSession(link),
-                              icon: Icon(
-                                Symbols.delete_rounded,
-                                color: context.blendedColors.error,
+                            subLabel: [
+                              if (currentSession)
+                                context
+                                    .l10n
+                                    .settings_account_sessions_page__current,
+                              link.createdAt.formatter.dateTime.yyMMddHHmm(
+                                context,
                               ),
-                            ),
+                            ].join(' · '),
+                            onTap: () => openInfoDialog(context, link),
+                            trailing: currentSession
+                                ? null
+                                : FSymbolButton(
+                                    onPressed: () => deleteSession(link),
+                                    label: context.l10n.btn_delete,
+                                    icon: FProgressIcon(
+                                      isRunning: isRunning(link.id),
+                                      icon: Icon(
+                                        Symbols.delete_rounded,
+                                        color: context.colorScheme.error,
+                                      ),
+                                    ),
+                                  ),
                           ),
                         );
                       },
@@ -183,12 +200,12 @@ class _SettingsAccountSessionsPageState
 
     if (!mounted || result != true) return;
 
-    context.showLoadingDialog();
+    final response = await runWithProgress(
+      session.id,
+      () => ref.read(provider.notifier).delete(id: session.id),
+    );
 
-    final response = await ref.read(provider.notifier).delete(id: session.id);
-
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || response == null) return;
 
     if (response.hasError) {
       context.showErrorSnackBar(
@@ -214,14 +231,12 @@ class _SettingsAccountSessionsPageState
 
     if (!mounted || result != true) return;
 
-    context.showLoadingDialog();
+    final response = await runWithProgress(
+      'all',
+      () => ref.read(provider.notifier).deleteAllSessionsButCurrent(),
+    );
 
-    final response = await ref
-        .read(provider.notifier)
-        .deleteAllSessionsButCurrent();
-
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || response == null) return;
 
     if (response.hasError) {
       context.showErrorSnackBar(

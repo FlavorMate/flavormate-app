@@ -8,9 +8,11 @@ import 'package:flavormate/presentation/common/slivers/f_constrained_box_sliver.
 import 'package:flavormate/presentation/common/slivers/f_page_introduction_sliver.dart';
 import 'package:flavormate/presentation/common/slivers/f_sized_box_sliver.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
+import 'package:flavormate/presentation/common/widgets/f_click_cursor.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_progress/f_progress.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_struct.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text_form_field.dart';
 import 'package:flavormate/presentation/common/widgets/f_wrap.dart';
 import 'package:flavormate/presentation/features/recipe_editor_item/subpages/recipe_editor_item_tags/providers/p_recipe_editor_item_tags.dart';
@@ -38,6 +40,10 @@ class _RecipeEditorItemTagsPageState
 
   final _formKey = GlobalKey<FormState>();
   final _tagController = TextEditingController();
+
+  /// Tags that are being saved. The provider only knows them after that.
+  List<String>? _changedTags;
+  int _saving = 0;
 
   @override
   void dispose() {
@@ -85,14 +91,18 @@ class _RecipeEditorItemTagsPageState
                       child: FTextFormField(
                         controller: _tagController,
                         label: context.l10n.recipe_editor_item_tags__add_tag,
-                        suffix: MouseRegion(
-                          cursor: SystemMouseCursors.click,
-                          child: GestureDetector(
-                            onTap: addTag,
-                            child: const Icon(Symbols.add_rounded),
+                        // Keeps the focus in the text field, as the button is
+                        // only there while it has the focus
+                        suffix: ExcludeFocus(
+                          child: FSymbolButton(
+                            onPressed: addTag,
+                            label: context.l10n.btn_add,
+                            icon: const Icon(Symbols.add_rounded),
                           ),
                         ),
                         onFieldSubmitted: (_) => addTag(),
+                        // Keeps the focus to add the next tag
+                        onEditingComplete: _tagController.clearComposing,
                         validators: (input) =>
                             UValidatorPresets.isNotEmpty(context, input),
                       ),
@@ -106,11 +116,13 @@ class _RecipeEditorItemTagsPageState
                       provider: widget.provider,
                       builder: (_, data) => FWrap(
                         children: [
-                          for (final tag in data)
-                            M3EChip(
-                              type: .input,
-                              label: ('#$tag'),
-                              onDeleted: () => deleteTag(tag),
+                          for (final tag in _changedTags ?? data)
+                            FClickCursor(
+                              child: M3EChip(
+                                type: .input,
+                                label: ('#$tag'),
+                                onDeleted: () => deleteTag(tag),
+                              ),
                             ),
                         ],
                       ),
@@ -129,17 +141,43 @@ class _RecipeEditorItemTagsPageState
     );
   }
 
+  List<String>? get _tags => _changedTags ?? ref.read(widget.provider).value;
+
   void addTag() {
     if (!_formKey.currentState!.validate()) return;
 
-    ref
-        .read(widget.provider.notifier)
-        .addTag(_tagController.text.toLowerCase());
+    final tags = _tags;
+    if (tags == null) return;
+
+    final tag = _tagController.text.toLowerCase();
+    if (!tags.contains(tag)) saveTags([...tags, tag]);
 
     _tagController.clear();
   }
 
-  void deleteTag(String draft) {
-    ref.read(widget.provider.notifier).deleteTag(draft);
+  void deleteTag(String tag) {
+    final tags = _tags;
+    if (tags == null) return;
+
+    saveTags(tags.where((it) => it != tag).toList());
+  }
+
+  /// If saving fails, `PSaveState` shows a message.
+  Future<void> saveTags(List<String> tags) async {
+    setState(() => _changedTags = tags);
+
+    _saving++;
+    await ref.read(widget.provider.notifier).setTags(tags);
+
+    // Wait for the reloaded draft, otherwise the old tags would appear for a moment
+    if (mounted) {
+      await ref
+          .read(widget.provider.notifier)
+          .waitForReload()
+          .onError((_, _) {});
+    }
+    _saving--;
+
+    if (mounted && _saving == 0) setState(() => _changedTags = null);
   }
 }

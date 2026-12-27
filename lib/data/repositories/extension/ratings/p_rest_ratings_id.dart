@@ -2,6 +2,8 @@ import 'package:flavormate/core/apis/rest/p_dio_private.dart';
 import 'package:flavormate/data/datasources/extensions/ratings_controller_api.dart';
 import 'package:flavormate/data/models/extensions/ratings/recipe_rating_dto.dart';
 import 'package:flavormate/data/models/shared/models/api_response.dart';
+import 'package:flavormate/data/repositories/features/websockets/common/p_socket_common.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'p_rest_ratings_id.g.dart';
@@ -10,6 +12,13 @@ part 'p_rest_ratings_id.g.dart';
 class PRestRatingsId extends _$PRestRatingsId {
   @override
   Future<RecipeRatingDto?> build(String recipeId) async {
+    // If somebody rates a recipe, refresh. Watching it would show the loading
+    // indicator instead of the current ratings.
+    ref.listen(
+      pSocketCommonProvider.select((it) => it.value?.ratings),
+      (_, _) => ref.invalidateSelf(),
+    );
+
     final dio = ref.read(pDioPrivateProvider);
 
     final client = RatingsControllerApi(dio);
@@ -37,7 +46,8 @@ class PRestRatingsId extends _$PRestRatingsId {
       );
     }
 
-    ref.invalidateSelf();
+    // Without a connection, loading would replace the ratings by an error
+    if (!response.hasError) ref.invalidateSelf();
 
     return response;
   }
@@ -49,7 +59,8 @@ class PRestRatingsId extends _$PRestRatingsId {
 
     final response = await client.deleteRecipesIdRating(id: recipeId);
 
-    ref.invalidateSelf();
+    // Without a connection, loading would replace the ratings by an error
+    if (!response.hasError) ref.invalidateSelf();
 
     return response;
   }

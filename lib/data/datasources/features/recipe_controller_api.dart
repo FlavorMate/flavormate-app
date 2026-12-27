@@ -136,11 +136,8 @@ class RecipeControllerApi extends ControllerApi {
     return await post<String>(url: '$_root/$id', mapper: (id) => id);
   }
 
-  Future<ApiResponse<bool>> deleteRecipesId({required String id}) async {
-    return await delete<bool>(
-      url: '$_root/$id',
-      mapper: (res) => bool.parse(res),
-    );
+  Future<ApiResponse<void>> deleteRecipesId({required String id}) async {
+    return await delete(url: '$_root/$id', mapper: ControllerApi.nullMapper);
   }
 
   Future<ApiResponse<void>> putRecipesIdTransfer({

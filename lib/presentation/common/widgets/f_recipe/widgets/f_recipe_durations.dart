@@ -1,6 +1,7 @@
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:flavormate/core/extensions/e_duration.dart';
+import 'package:flavormate/presentation/common/widgets/f_chip.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -65,9 +66,9 @@ class RecipeDuration extends StatelessWidget {
       RecipeDurationType.cook => Symbols.skillet_rounded,
       RecipeDurationType.rest => Symbols.snooze_rounded,
     };
-    return Chip(
-      avatar: Icon(icon),
-      label: Text('$label: ${duration.beautify(context)}'),
+    return FChip(
+      leading: Icon(icon),
+      label: '$label: ${duration.beautify(context)}',
     );
   }
 }

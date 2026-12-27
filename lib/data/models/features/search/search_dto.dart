@@ -52,7 +52,7 @@ enum SearchDtoSource {
 
   IconData get icon => switch (this) {
     .Account => Symbols.group_rounded,
-    .Book => Symbols.book,
+    .Book => Symbols.book_rounded,
     .Category => Symbols.inventory_2_rounded,
     .Recipe => Symbols.grocery_rounded,
     .Story => Symbols.chat_rounded,

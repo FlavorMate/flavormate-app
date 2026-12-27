@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flavormate/core/extensions/e_build_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -152,11 +154,19 @@ enum DefaultColor implements CustomColor {
   };
 }
 
-Color calcColorForText(Color input) {
-  // Compute the relative luminance of the color.
-  final double luminance = input.computeLuminance();
+/// The contrast ratio as defined by WCAG, from 1 to 21. Text needs at least 4.5.
+double calcContrast(Color a, Color b) {
+  final luminanceA = a.computeLuminance();
+  final luminanceB = b.computeLuminance();
 
-  // Material recommends white text for dark colors and black text for light colors.
-  // The threshold 0.5 is a commonly used heuristic that matches Material behavior.
-  return luminance > 0.5 ? Colors.black : Colors.white;
+  return (max(luminanceA, luminanceB) + 0.05) /
+      (min(luminanceA, luminanceB) + 0.05);
+}
+
+/// Black or white, whichever is easier to read on [input].
+Color calcColorForText(Color input) {
+  final contrastWithBlack = calcContrast(input, Colors.black);
+  final contrastWithWhite = calcContrast(input, Colors.white);
+
+  return contrastWithBlack > contrastWithWhite ? Colors.black : Colors.white;
 }

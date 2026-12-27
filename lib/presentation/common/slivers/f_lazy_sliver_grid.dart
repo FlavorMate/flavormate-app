@@ -2,6 +2,7 @@ import 'package:flavormate/core/constants/breakpoint_constants.dart';
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/riverpod/pageable_state/p_pageable_state.dart';
 import 'package:flavormate/data/models/local/pageable_dto.dart';
+import 'package:flavormate/presentation/common/mixins/f_lazy_pages_mixin.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_3_expressive/components/loading_indicator/m3e_loading_indicator.dart';
 import 'package:material_3_expressive/foundations/foundations.dart';
@@ -39,85 +40,17 @@ class FLazySliverGrid<T> extends ConsumerStatefulWidget {
   ConsumerState<ConsumerStatefulWidget> createState() => _FLazySliverGrid<T>();
 }
 
-class _FLazySliverGrid<T> extends ConsumerState<FLazySliverGrid<T>> {
-  int _currentPage = -1;
-  int _maxPages = 0;
-
-  bool _loadingInProgress = true;
-
-  final List<T> _data = [];
-
-  static const double _loadMoreThresholdPx = 50;
-
-  ScrollPosition get _scrollPosition => widget.scrollController.position;
-
-  double get _loadMoreTriggerOffset =>
-      _scrollPosition.maxScrollExtent - _loadMoreThresholdPx;
-
-  bool get _hasScrollableContent => _scrollPosition.maxScrollExtent > 0;
-
-  bool get _listAtEnd => _scrollPosition.pixels >= _loadMoreTriggerOffset;
+class _FLazySliverGrid<T> extends ConsumerState<FLazySliverGrid<T>>
+    with FLazyPagesMixin<T, FLazySliverGrid<T>> {
+  @override
+  ProviderListenable<AsyncValue<PageableDto<T>>> get lazyProvider =>
+      widget.provider;
 
   @override
-  void initState() {
-    ref.listenManual(widget.provider, fireImmediately: true, (_, asyncData) {
-      if (asyncData.isLoading) return;
-
-      final value = asyncData.value;
-      if (value == null) return;
-
-      final metadata = value.metadata;
-      final nextPage = metadata.currentPage;
-
-      if (_currentPage == nextPage) return;
-
-      setState(() {
-        _loadingInProgress = false;
-        _currentPage = nextPage;
-        _maxPages = metadata.totalPages;
-
-        if (nextPage == 0) {
-          _data.clear();
-        }
-
-        _data.addAll(value.data);
-
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!_hasScrollableContent) {
-            _loadMoreItems();
-          }
-        });
-      });
-    });
-
-    widget.scrollController.addListener(_onScrollMaybeLoadMore);
-
-    super.initState();
-  }
+  PPageableStateProvider get lazyPageProvider => widget.pageProvider;
 
   @override
-  void dispose() {
-    widget.scrollController.removeListener(_onScrollMaybeLoadMore);
-    super.dispose();
-  }
-
-  void _onScrollMaybeLoadMore() {
-    final shouldLoadMore = _listAtEnd && _hasScrollableContent;
-    if (shouldLoadMore) {
-      _loadMoreItems();
-    }
-  }
-
-  void _loadMoreItems() {
-    final canLoadMore =
-        !_loadingInProgress && _maxPages > 0 && _currentPage < _maxPages;
-
-    if (!canLoadMore) return;
-
-    setState(() => _loadingInProgress = true);
-
-    ref.read(widget.pageProvider.notifier).increment();
-  }
+  ScrollController get lazyScrollController => widget.scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -135,24 +68,24 @@ class _FLazySliverGrid<T> extends ConsumerState<FLazySliverGrid<T>> {
           slivers: [
             SliverGrid.builder(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: _data.length == 1 ? 1 : crossAxisCount,
+                crossAxisCount: items.length == 1 ? 1 : crossAxisCount,
                 mainAxisExtent: widget.rowHeight,
                 mainAxisSpacing: theme.gap,
                 crossAxisSpacing: theme.gap,
               ),
-              itemCount: _data.length,
+              itemCount: items.length,
               itemBuilder: (context, index) {
-                final effectiveCrossAxisCount = _data.length == 1
+                final effectiveCrossAxisCount = items.length == 1
                     ? 1
                     : crossAxisCount;
 
                 final columnIndex = index % effectiveCrossAxisCount;
                 final isFirstRow = index < effectiveCrossAxisCount;
                 final hasItemBelow =
-                    index + effectiveCrossAxisCount < _data.length;
+                    index + effectiveCrossAxisCount < items.length;
                 final hasItemToRight =
                     columnIndex < effectiveCrossAxisCount - 1 &&
-                    index + 1 < _data.length;
+                    index + 1 < items.length;
 
                 final topLeft = index == 0;
                 final topRight = isFirstRow && !hasItemToRight;
@@ -160,7 +93,7 @@ class _FLazySliverGrid<T> extends ConsumerState<FLazySliverGrid<T>> {
                 final bottomRight = !hasItemBelow && !hasItemToRight;
 
                 return widget.itemBuilder.call(
-                  _data[index],
+                  items[index],
                   index: index,
                   topLeft: topLeft,
                   topRight: topRight,
@@ -170,7 +103,7 @@ class _FLazySliverGrid<T> extends ConsumerState<FLazySliverGrid<T>> {
               },
             ),
 
-            if (_loadingInProgress)
+            if (loadingInProgress)
               const SliverPadding(
                 padding: .all(PADDING),
                 sliver: SliverToBoxAdapter(

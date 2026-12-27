@@ -59,30 +59,39 @@ class _CheckedIndex extends StatefulWidget {
 }
 
 class _CheckedIndexState extends State<_CheckedIndex> {
-  final double radius = 20;
+  static const double radius = 20;
   bool _selected = false;
 
   @override
   Widget build(BuildContext context) {
-    return M3EButton(
-      style: .text,
-      onPressed: toggle,
-      decoration: .styleFrom(
-        backgroundColor: context.colorScheme.primaryContainer,
-        minimumSize: .new(radius * 2, radius * 2),
-        maximumSize: .new(radius * 2, radius * 2),
-        padding: .zero,
-      ),
+    final colorScheme = context.colorScheme;
+    final number = '${widget.instruction.index + 1}.';
 
-      child: _selected
-          ? const Icon(Symbols.check_rounded)
-          : Center(
-              child: FText(
-                '${widget.instruction.index + 1}.',
-                style: .titleMedium,
-                color: .onPrimaryContainer,
-              ),
-            ),
+    // Otherwise the name and the state don't belong to the button
+    return MergeSemantics(
+      child: M3EButton(
+        onPressed: toggle,
+        isSelected: _selected,
+        semanticLabel: number,
+        decoration: M3EButtonDecoration(
+          backgroundColor: .resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colorScheme.primary
+                : colorScheme.primaryContainer,
+          ),
+          foregroundColor: .resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colorScheme.onPrimary
+                : colorScheme.onPrimaryContainer,
+          ),
+          minimumSize: const .square(radius * 2),
+          maximumSize: const .square(radius * 2),
+          padding: .zero,
+        ),
+        child: _selected
+            ? const Icon(Symbols.check_rounded)
+            : Text(number, style: context.textTheme.titleMedium),
+      ),
     );
   }
 

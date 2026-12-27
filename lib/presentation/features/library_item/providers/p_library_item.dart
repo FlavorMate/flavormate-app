@@ -28,8 +28,8 @@ class PLibraryItem extends _$PLibraryItem {
     );
   }
 
-  Future<ApiResponse<void>> subscribeToBook() async {
-    return await ref.read(_parentProvider.notifier).subscribeToBook();
+  Future<ApiResponse<void>> setSubscribed(bool subscribed) async {
+    return await ref.read(_parentProvider.notifier).setSubscribed(subscribed);
   }
 
   Future<ApiResponse<void>> setVisibility(bool visible) async {

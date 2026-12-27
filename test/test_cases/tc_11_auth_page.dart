@@ -27,7 +27,7 @@ class TC11AuthPage extends TC {
           enableRecovery: true,
           oidcProviders: [
             const OIDCProvider('Authentik', '', '', '', 'auth', null),
-            const OIDCProvider('Goolge', '', '', '', 'google', null),
+            const OIDCProvider('Google', '', '', '', 'google', null),
             const OIDCProvider('PocketID', '', '', '', 'pid', null),
           ],
         ),

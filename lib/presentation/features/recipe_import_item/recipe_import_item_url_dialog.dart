@@ -48,7 +48,7 @@ class _RecipeImportItemUrlDialogState extends State<RecipeImportItemUrlDialog> {
               return context.l10n.validator__is_empty;
             }
 
-            if (!UValidator.isHttpUrl(input!)) {
+            if (!UValidator.isHttpUrl(withScheme(input!))) {
               return context.l10n.validator__is_http_url;
             }
 
@@ -62,6 +62,13 @@ class _RecipeImportItemUrlDialogState extends State<RecipeImportItemUrlDialog> {
   void submit() {
     if (!formState.currentState!.validate()) return;
 
-    context.pop(controller.text);
+    context.pop(withScheme(controller.text));
+  }
+
+  /// Most people type `example.com` instead of `https://example.com`.
+  String withScheme(String input) {
+    final address = input.trim();
+    final isDomain = RegExp(r'^[^\s/:@]+\.[^\s/:@]+(:\d+)?(/\S*)?$');
+    return isDomain.hasMatch(address) ? 'https://$address' : address;
   }
 }

@@ -54,22 +54,18 @@ class AuthControllerApi extends ControllerApi {
     return response.data!;
   }
 
-  Future<ApiResponse<bool>> deleteSession({required String id}) async {
-    final response = await delete(
+  Future<ApiResponse<void>> deleteSession({required String id}) async {
+    return await delete(
       url: '$_root/sessions/$id',
-      mapper: (data) => bool.parse(data),
+      mapper: ControllerApi.nullMapper,
     );
-
-    return response;
   }
 
-  Future<ApiResponse<bool>> deleteAllSessionsButCurrent() async {
-    final response = await delete(
+  Future<ApiResponse<void>> deleteAllSessionsButCurrent() async {
+    return await delete(
       url: '$_root/sessions',
-      mapper: (data) => bool.parse(data),
+      mapper: ControllerApi.nullMapper,
     );
-
-    return response;
   }
 
   Future<ApiResponse<bool>> logout() async {

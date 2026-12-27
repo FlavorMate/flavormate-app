@@ -1,0 +1,13 @@
+/* Phone and tablet screenshots side by side, scaled to the same height */
+.screenshots p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.md-typeset .screenshots img {
+  height: 17rem;
+  max-width: 100%;
+  object-fit: contain;
+  width: auto;
+}

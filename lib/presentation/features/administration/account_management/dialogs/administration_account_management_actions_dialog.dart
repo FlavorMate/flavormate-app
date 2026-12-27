@@ -109,6 +109,14 @@ class AdministrationAccountManagementActionsDialog extends StatelessWidget {
               FTile(
                 label: context
                     .l10n
+                    .administration_account_management_actions_dialog__actions_roles,
+                subLabel: null,
+                leading: const FTileIcon(icon: Symbols.shield_person_rounded),
+                onTap: () => pop(context, .Roles),
+              ),
+              FTile(
+                label: context
+                    .l10n
                     .administration_account_management_actions_dialog__actions_delete,
                 subLabel: null,
                 leading: const FTileIcon(icon: Symbols.delete_rounded),

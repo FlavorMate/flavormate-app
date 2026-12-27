@@ -20,10 +20,9 @@ extension EList<T> on List<T> {
     }
   }
 
+  /// Moves an item. [newIndex] is its position in the finished list, as passed by
+  /// `onReorderItem`.
   List<T> swapItems(int oldIndex, int newIndex) {
-    if (oldIndex < newIndex) {
-      newIndex -= 1;
-    }
     final item = removeAt(oldIndex);
     insert(newIndex, item);
 

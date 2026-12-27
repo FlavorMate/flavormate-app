@@ -46,7 +46,7 @@ class PRestRecipeDrafts extends _$PRestRecipeDrafts {
 
     final response = await client.postRecipeDrafts();
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }
@@ -86,7 +86,7 @@ class PRestRecipeDrafts extends _$PRestRecipeDrafts {
 
     final response = await client.deleteRecipeDraftsId(id: id);
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }

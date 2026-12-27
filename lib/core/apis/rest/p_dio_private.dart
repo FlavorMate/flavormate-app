@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flavormate/core/apis/rest/p_http_client_adapter.dart';
 import 'package:flavormate/core/auth/providers/p_auth.dart';
 import 'package:flavormate/core/auth/providers/p_auth_header.dart';
 import 'package:flavormate/core/storage/shared_preferences/providers/p_sp_current_server.dart';
@@ -23,7 +24,8 @@ class PDioPrivate extends _$PDioPrivate {
 
     final language = currentLanguage().name;
 
-    final dio = Dio();
+    final dio = Dio()
+      ..httpClientAdapter = ref.watch(pHttpClientAdapterProvider)();
     // Add base configuration
     dio.options.baseUrl = server;
     dio.options.connectTimeout = const Duration(seconds: 15);
@@ -32,6 +34,11 @@ class PDioPrivate extends _$PDioPrivate {
         'application/json, text/plain, image/webp, application/zip';
     dio.options.headers['Accept-Language'] = language;
     dio.options.headers['User-Agent'] = userAgent;
+
+    // Retries need their own Dio. In `dio`, a failed retry would wait in the error
+    // queue behind the handler that is waiting for the retry.
+    final retryDio = Dio(dio.options)
+      ..httpClientAdapter = dio.httpClientAdapter;
 
     // Add interceptors for token management
     dio.interceptors.addAll([
@@ -48,33 +55,38 @@ class PDioPrivate extends _$PDioPrivate {
       ),
       QueuedInterceptorsWrapper(
         onError: (error, handler) async {
-          int retryCount = 0;
-
           if (!_shouldRetry(error)) return handler.next(error);
-          while (retryCount < maxRetries) {
+
+          final options = error.requestOptions;
+
+          for (var attempt = 1; attempt <= maxRetries; attempt++) {
+            await Future.delayed(retryDuration * attempt);
+
             try {
-              retryCount++;
-
-              await Future.delayed(retryDuration * retryCount);
-
-              // Retry the original request
-              final opts = error.requestOptions;
-
-              opts.headers['Authorization'] = await ref
+              final authHeader = await ref
                   .read(pAuthHeaderProvider.notifier)
                   .authHeader(forceRefresh: true);
 
-              final response = await dio.fetch(opts);
+              // The refresh token was rejected and the user is logged out
+              if (authHeader == null) return handler.next(error);
 
-              return handler.resolve(response);
-            } on DioException catch (_) {
-              if (retryCount >= maxRetries) {
-                // Handle refresh token failure
-                await ref.read(pAuthProvider.notifier).logout();
-                return handler.reject(error);
-              }
+              options.headers['Authorization'] = authHeader;
+
+              // Form data can only be sent once
+              final data = options.data;
+              if (data is FormData) options.data = data.clone();
+
+              return handler.resolve(await retryDio.fetch(options));
+            } on DioException catch (e) {
+              // Only a 401 is about the login, so pass on everything else
+              if (!_shouldRetry(e)) return handler.next(e);
+            } catch (_) {
+              return handler.next(error);
             }
           }
+
+          // The server keeps rejecting new tokens
+          await ref.read(pAuthProvider.notifier).expireSession();
 
           return handler.next(error);
         },

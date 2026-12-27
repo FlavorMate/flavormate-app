@@ -35,14 +35,16 @@ class PRestStoryDrafts extends _$PRestStoryDrafts {
     return response;
   }
 
-  Future<void> deleteDraft(String id) async {
+  Future<ApiResponse<void>> deleteDraft(String id) async {
     final dio = ref.watch(pDioPrivateProvider);
 
     final client = StoryDraftControllerApi(dio);
 
-    await client.deleteStoryDraftsId(id: id);
+    final response = await client.deleteStoryDraftsId(id: id);
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
+
+    return response;
   }
 
   Future<ApiResponse<String>> createDraft() async {
@@ -52,7 +54,7 @@ class PRestStoryDrafts extends _$PRestStoryDrafts {
 
     final response = await client.postStoryDrafts();
 
-    ref.invalidateSelf();
+    if (!response.isUnreachable) ref.invalidateSelf();
 
     return response;
   }

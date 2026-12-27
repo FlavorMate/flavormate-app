@@ -4,3 +4,4 @@ template-arb-file: app_en.arb
 output-localization-file: l10n.dart
 output-class: L10n
 nullable-getter: false
+preferred-supported-locales: [ en ]

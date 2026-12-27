@@ -68,6 +68,9 @@ class RecipeDraftFullDto extends RecipeDraftDto
   final String? url;
   final List<RecipeDraftFileDto> files;
 
+  /// Only set if a cover was chosen. Otherwise, the newest image is used.
+  final RecipeDraftFileDto? cover;
+
   const RecipeDraftFullDto({
     required super.id,
     required super.version,
@@ -89,6 +92,7 @@ class RecipeDraftFullDto extends RecipeDraftDto
     required this.diet,
     required this.url,
     required this.files,
+    this.cover,
   });
 
   double get commonProgress {
@@ -129,13 +133,4 @@ class RecipeDraftFullDto extends RecipeDraftDto
   double get imageProgress => files.isEmpty ? 0 : 1;
 
   double get originProgress => (url?.isEmpty ?? true) ? 0 : 1;
-
-  bool get isValid =>
-      commonProgress >= 1 &&
-      servingProgress >= 1 &&
-      durationProgress >= 1 &&
-      ingredientsProgress >= 1 &&
-      instructionsProgress >= 1 &&
-      courseProgress >= 1 &&
-      dietProgress >= 1;
 }

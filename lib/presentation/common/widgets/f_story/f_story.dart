@@ -1,12 +1,10 @@
 import 'package:flavormate/core/constants/constants.dart';
 import 'package:flavormate/core/extensions/e_build_context.dart';
-import 'package:flavormate/core/extensions/e_date_time.dart';
 import 'package:flavormate/data/models/local/common_story/common_story.dart';
 import 'package:flavormate/presentation/common/widgets/f_message/f_message_group.dart';
 import 'package:flavormate/presentation/common/widgets/f_message/f_message_link.dart';
 import 'package:flavormate/presentation/common/widgets/f_message/f_message_text.dart';
 import 'package:flavormate/presentation/common/widgets/f_responsive.dart';
-import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FStory extends StatelessWidget {
@@ -28,21 +26,14 @@ class FStory extends StatelessWidget {
       child: Column(
         spacing: PADDING,
         children: [
-          FText(
-            DateTime.now().formatter.date.yyyyMMMMdd(context),
-            style: .bodyMedium,
-            color: .grey,
-            fontWeight: .w400,
-          ),
           FMessageGroup(
             account: story.ownedBy,
             messages: [
-              if (story.cover != null)
-                FMessageLink(
-                  linkLabel: story.recipe.label,
-                  imageBuilder: (resolution) => story.cover!.url(resolution),
-                  onTap: () => context.routes.recipesItem(story.recipe.id),
-                ),
+              FMessageLink(
+                linkLabel: story.recipe.label,
+                imageBuilder: story.cover?.url,
+                onTap: () => context.routes.recipesItem(story.recipe.id),
+              ),
               FMessageText(
                 content: story.label,
                 textStyle: .bodyLarge,

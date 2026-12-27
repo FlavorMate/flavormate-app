@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flavormate/core/constants/api_constants.dart';
 import 'package:flavormate/data/datasources/controller_api.dart';
@@ -78,6 +80,17 @@ class AccountControllerApi extends ControllerApi {
     return await delete(
       url: '$_root/$id/avatar',
       mapper: ControllerApi.nullMapper,
+    );
+  }
+
+  Future<ApiResponse<void>> deleteAccountsSelf({
+    required String password,
+  }) async {
+    return await post(
+      url: '$_root/self/delete',
+      data: jsonEncode({'password': password}),
+      mapper: ControllerApi.nullMapper,
+      timeout: const Duration(minutes: 2),
     );
   }
 

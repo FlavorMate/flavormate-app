@@ -12,19 +12,23 @@ import 'package:flavormate/data/repositories/features/accounts/p_rest_accounts_s
 import 'package:flavormate/data/repositories/features/admin/p_rest_admin_accounts.dart';
 import 'package:flavormate/presentation/common/dialogs/f_confirm_dialog.dart';
 import 'package:flavormate/presentation/common/mixins/f_order_mixin.dart';
+import 'package:flavormate/presentation/common/mixins/f_progress_mixin.dart';
 import 'package:flavormate/presentation/common/widgets/f_2d_table.dart';
 import 'package:flavormate/presentation/common/widgets/f_app_bar.dart';
 import 'package:flavormate/presentation/common/widgets/f_circle_avatar.dart';
 import 'package:flavormate/presentation/common/widgets/f_empty_message.dart';
 import 'package:flavormate/presentation/common/widgets/f_lazy_table.dart';
+import 'package:flavormate/presentation/common/widgets/f_progress/f_progress_icon.dart';
 import 'package:flavormate/presentation/common/widgets/f_states/f_provider_state.dart';
+import 'package:flavormate/presentation/common/widgets/f_status_icon.dart';
+import 'package:flavormate/presentation/common/widgets/f_symbol_button.dart';
 import 'package:flavormate/presentation/common/widgets/f_text/f_text.dart';
 import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_actions_dialog.dart';
 import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_new_account_dialog.dart';
 import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_password_dialog.dart';
+import 'package:flavormate/presentation/features/administration/account_management/dialogs/administration_account_management_roles_dialog.dart';
 import 'package:flavormate/presentation/features/administration/account_management/enums/administration_account_management_actions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,7 +49,7 @@ class AdministrationAccountManagementPage extends ConsumerStatefulWidget {
 
 class _AccountManagementPageState
     extends ConsumerState<AdministrationAccountManagementPage>
-    with FOrderMixin<AdministrationAccountManagementPage> {
+    with FOrderMixin<AdministrationAccountManagementPage>, FProgressMixin {
   final _scrollController = ScrollController();
 
   PRestAdminAccountsProvider get provider => pRestAdminAccountsProvider(
@@ -69,9 +73,9 @@ class _AccountManagementPageState
         scrollController: _scrollController,
         title: context.l10n.administration_account_management_page__title,
         actions: [
-          M3EIconButton(
-            variant: .standard,
+          FSymbolButton(
             onPressed: handleFilterDialog,
+            label: context.l10n.btn_filter,
             icon: const Icon(Symbols.filter_alt_rounded),
           ),
         ],
@@ -79,6 +83,7 @@ class _AccountManagementPageState
       floatingActionButton: M3EFab(
         size: .regular,
         onPressed: createAccount,
+        tooltip: context.l10n.btn_add,
         icon: const Icon(Symbols.add_rounded),
       ),
       body: SafeArea(
@@ -117,10 +122,13 @@ class _AccountManagementPageState
               ),
               FExpressiveTableColumn(
                 fixedWidth: 64,
-                header: const Center(child: Icon(Symbols.person)),
-                cellBuilder: (context, item, rowIndex) => FCircleAvatar(
-                  account: item,
-                  radius: 32 - 16,
+                header: const Center(child: Icon(Symbols.person_rounded)),
+                cellBuilder: (context, item, rowIndex) => FProgressIcon(
+                  isRunning: isRunning(item.id),
+                  icon: FCircleAvatar(
+                    account: item,
+                    radius: 32 - 16,
+                  ),
                 ),
               ),
               FExpressiveTableColumn(
@@ -155,11 +163,8 @@ class _AccountManagementPageState
                       .l10n
                       .administration_account_management_page__account_enabled,
                 ),
-                cellBuilder: (context, item, rowIndex) => Icon(
-                  item.enabled
-                      ? Symbols.check_circle_rounded
-                      : Symbols.circle_rounded,
-                ),
+                cellBuilder: (context, item, rowIndex) =>
+                    FStatusIcon(active: item.enabled),
               ),
               FExpressiveTableColumn(
                 fixedWidth: 128,
@@ -169,11 +174,8 @@ class _AccountManagementPageState
                       .l10n
                       .administration_account_management_page__account_verified,
                 ),
-                cellBuilder: (context, item, rowIndex) => Icon(
-                  item.verified
-                      ? Symbols.check_circle_rounded
-                      : Symbols.circle_rounded,
-                ),
+                cellBuilder: (context, item, rowIndex) =>
+                    FStatusIcon(active: item.verified),
               ),
               FExpressiveTableColumn(
                 fixedWidth: 192,
@@ -238,10 +240,13 @@ class _AccountManagementPageState
         await changeAvatar(account);
         break;
       case AdministrationAccountManagementActions.Enable:
-        await toggleActiveState(account);
+        await setActiveState(account, enabled: !account.enabled);
         break;
       case AdministrationAccountManagementActions.ResetPassword:
         await setPassword(account);
+        break;
+      case AdministrationAccountManagementActions.Roles:
+        await setRoles(account, isCurrent: isCurrent);
         break;
       case AdministrationAccountManagementActions.Delete:
         await deleteAccount(account);
@@ -264,21 +269,23 @@ class _AccountManagementPageState
 
     if (confirmation != true || !mounted) return;
 
-    context.showLoadingDialog();
+    final result = await runWithProgress(
+      account.id,
+      () => ref.read(provider.notifier).deleteAccount(account.id),
+    );
 
-    final result = await ref.read(provider.notifier).deleteAccount(account.id);
-
+    if (!mounted || result == null) return;
     if (result.hasError) {
-      if (!mounted) return;
-      context.pop();
-      context.showTextSnackBar(
-        context.l10n.recipes_item_page__delete_failure,
+      context.showErrorSnackBar(
+        context
+            .l10n
+            .administration_account_management_page__delete_account_failure,
       );
     } else {
-      if (!mounted) return;
-      context.pop();
       context.showTextSnackBar(
-        context.l10n.recipes_item_page__delete_success,
+        context
+            .l10n
+            .administration_account_management_page__delete_account_success,
       );
     }
   }
@@ -289,60 +296,93 @@ class _AccountManagementPageState
 
     if (EString.isEmpty(newPassword) || !mounted) return;
 
-    context.showLoadingDialog();
+    final result = await runWithProgress(
+      account.id,
+      () => ref.read(provider.notifier).setPassword(account.id, newPassword!),
+    );
 
-    final result = await ref
-        .read(provider.notifier)
-        .setPassword(account.id, newPassword!);
-
+    if (!mounted || result == null) return;
     if (result.hasError) {
-      if (!mounted) return;
-      context.pop();
-      context.showTextSnackBar(
-        context.l10n.recipes_item_page__delete_failure,
+      context.showErrorSnackBar(
+        context.l10n.administration_account_management_page__password_failure,
       );
     } else {
-      if (!mounted) return;
-      context.pop();
       context.showTextSnackBar(
-        context.l10n.recipes_item_page__delete_success,
+        context.l10n.administration_account_management_page__password_success,
       );
     }
   }
 
-  Future<void> toggleActiveState(AccountFullDto account) async {
-    context.showLoadingDialog();
-    await ref.read(provider.notifier).toggleActiveState(account.id);
+  Future<void> setActiveState(
+    AccountFullDto account, {
+    required bool enabled,
+  }) async {
+    final response = await runWithProgress(
+      account.id,
+      () => ref
+          .read(provider.notifier)
+          .setActiveState(account.id, enabled: enabled),
+    );
 
-    if (!mounted) return;
-    context.pop();
+    if (!mounted || response == null) return;
+
+    if (response.hasError) {
+      context.showErrorSnackBar(context.l10n.common__save_on_error);
+    } else {
+      context.showTextSnackBar(
+        enabled
+            ? context.l10n
+                  .administration_account_management_page__enable_success(
+                    account.displayName,
+                  )
+            : context.l10n
+                  .administration_account_management_page__disable_success(
+                    account.displayName,
+                  ),
+      );
+    }
+  }
+
+  Future<void> setRoles(
+    AccountFullDto account, {
+    required bool isCurrent,
+  }) async {
+    final changes = await AdministrationAccountManagementRolesDialog.openDialog(
+      context,
+      account: account,
+      isCurrent: isCurrent,
+    );
+
+    if (changes == null || changes.isEmpty || !mounted) return;
+
+    final response = await runWithProgress(
+      account.id,
+      () => ref.read(provider.notifier).setRoles(account.id, changes),
+    );
+
+    if (!mounted || response == null) return;
+
+    if (response.hasError) {
+      context.showErrorSnackBar(context.l10n.common__save_on_error);
+    } else {
+      context.showTextSnackBar(
+        context.l10n.administration_account_management_page__roles_success(
+          account.displayName,
+        ),
+      );
+    }
   }
 
   Future<void> createAccount() async {
-    final form =
+    final created =
         await AdministrationAccountManagementNewAccountDialog.openDialog(
           context,
+          onSubmit: (form) => ref.read(provider.notifier).createAccount(form),
         );
 
-    if (form == null || !mounted) return;
+    if (created != true || !mounted) return;
 
-    context.showLoadingDialog();
-
-    final result = await ref.read(provider.notifier).createAccount(form);
-
-    if (result.hasError) {
-      if (!mounted) return;
-      context.pop();
-      context.showTextSnackBar(
-        context.l10n.recipes_item_page__create_failure,
-      );
-    } else {
-      if (!mounted) return;
-      context.pop();
-      context.showTextSnackBar(
-        context.l10n.recipes_item_page__create_success,
-      );
-    }
+    context.showTextSnackBar(context.l10n.recipes_item_page__create_success);
   }
 
   Future<void> openAccount(AccountFullDto account) async {

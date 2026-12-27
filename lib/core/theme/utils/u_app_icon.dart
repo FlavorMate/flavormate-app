@@ -1,7 +1,8 @@
 import 'package:flutter/services.dart';
 
 class UAppIcon {
-  static Future<dynamic> changeIcon(AppIcon icon) async {
+  /// Throws an exception if the icon can't be changed.
+  static Future<void> changeIcon(AppIcon icon) async {
     const platform = MethodChannel('flavormate/icon');
 
     final response = await platform
@@ -10,7 +11,7 @@ class UAppIcon {
         })
         .timeout(const Duration(seconds: 5));
 
-    return response;
+    if (response == false) throw Exception('Unknown icon: ${icon.value}');
   }
 }
 

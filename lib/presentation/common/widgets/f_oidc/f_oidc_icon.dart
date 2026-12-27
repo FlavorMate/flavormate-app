@@ -45,7 +45,7 @@ class FOidcIcon extends ConsumerWidget {
         minRadius: radius - (radius * 0.075),
         maxRadius: radius - (radius * 0.075),
         child: Text(
-          label[0],
+          label.characters.firstOrNull ?? '?',
           style: context.textTheme.bodyMedium!.copyWith(
             fontSize: radius,
           ),

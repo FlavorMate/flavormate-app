@@ -17,6 +17,10 @@ class TokensDto with TokensDtoMappable {
 
   const TokensDto({required this.accessToken, required this.refreshToken});
 
+  /// The id of the session these tokens belong to. It stays the same when they are
+  /// renewed.
+  String? get sessionId => JwtDecoder.tryDecode(accessToken)?['sid'] as String?;
+
   Duration get accessTokenExpires => JwtDecoder.getRemainingTime(accessToken);
 
   Duration get refreshTokenExpires => JwtDecoder.getRemainingTime(refreshToken);

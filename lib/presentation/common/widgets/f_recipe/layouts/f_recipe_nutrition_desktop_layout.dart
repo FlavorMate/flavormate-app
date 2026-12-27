@@ -9,12 +9,12 @@ class FRecipeNutritionDesktopLayout extends StatefulWidget {
   const FRecipeNutritionDesktopLayout({
     super.key,
     required this.nutrition,
-    required this.amountFactor,
+    required this.amount,
     required this.servingLabel,
   });
 
   final CommonNutrition? nutrition;
-  final double amountFactor;
+  final double amount;
   final String servingLabel;
 
   @override
@@ -52,7 +52,7 @@ class _FRecipeNutritionDesktopLayoutState
             Expanded(
               child: FRecipeNutritionTable(
                 servingLabel: widget.servingLabel,
-                amountFactor: widget.amountFactor,
+                amount: widget.amount,
                 nutrition: widget.nutrition!,
                 selected: _selectedIndex,
               ),

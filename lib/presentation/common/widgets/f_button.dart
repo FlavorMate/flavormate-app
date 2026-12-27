@@ -1,3 +1,4 @@
+import 'package:flavormate/core/constants/constants.dart';
 import 'package:material_3_expressive/material_3_expressive.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,9 +69,11 @@ class _FButtonInternal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: .min,
+      spacing: PADDING / 2,
       children: [
         ?leading,
-        Expanded(child: Text(label, textAlign: TextAlign.center)),
+        Flexible(child: Text(label, textAlign: .center)),
         ?trailing,
       ],
     );

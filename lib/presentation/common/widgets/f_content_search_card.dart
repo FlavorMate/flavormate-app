@@ -115,6 +115,7 @@ class FContentSearchCard extends ConsumerWidget {
                     child: Material(
                       color: Colors.transparent,
                       child: InkWell(
+                        mouseCursor: SystemMouseCursors.click,
                         onTap: onTap,
                       ),
                     ),
