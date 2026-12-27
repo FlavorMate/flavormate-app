@@ -2,11 +2,16 @@
 # Preview: zensical serve | Build: zensical build --clean --strict
 
 [project]
-site_name = "FlavorMate"
+site_name = "FlavorMate App"
 site_description = "Documentation for the FlavorMate app, a self-hosted, open-source recipe manager."
+copyright = "Licensed under the AGPLv3"
+
+site_url = "https://flavormate.github.io/flavormate-app/"
+
 repo_url = "https://github.com/FlavorMate/flavormate-app"
 repo_name = "FlavorMate/flavormate-app"
-edit_uri = "edit/main/docs/"
+edit_uri = "edit/dev/docs/"
+
 docs_dir = "docs"
 site_dir = "site"
 extra_css = ["stylesheets/extra.css"]
